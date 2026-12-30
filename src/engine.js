@@ -182,10 +182,22 @@ function make3(){
  // purely for show: a made-up way the ball could have got there
  // curve: + bulges right then comes back left (draw), - the reverse (fade); late: when the bend peaks; roll: never leaves the ground
  const SHAPES={'High and straight':{h:.2},'Draw':{h:.17,curve:.08},'Fade':{h:.17,curve:-.08},'Kisser cut':{h:.13,curve:-.045,carry:.95},'Stinger':{h:.075,carry:.8},'Pitch':{h:.3,carry:.93},'Bump and run':{h:.06,carry:.5},'Flop with spin':{h:.6,carry:1.12},
-  'Moon ball':{h:.8,max:70,carry:.98},'Texas wedge':{h:0,carry:.9,roll:true},'Banana slice':{h:.2,curve:-.15,late:1.5},'Duck hook':{h:.08,curve:.13,late:1.6,carry:.68},'Worm burner':{h:.006,carry:.4,hops:7},'Chunk':{h:.22,carry:.32},'Hosel rocket':{h:.07,curve:.18,late:.55,carry:.7}};
- const MEMES=['Kisser cut','Stinger','Moon ball','Texas wedge','Banana slice','Duck hook','Worm burner','Chunk','Hosel rocket'];
+  'Moon ball':{h:.8,max:70,carry:.98},'Texas wedge':{h:0,carry:.9,roll:true},'Banana slice':{h:.2,curve:-.15,late:1.5},'Duck hook':{h:.08,curve:.13,late:1.6,carry:.68},'Worm burner':{h:.006,carry:.4,hops:7},'Chunk':{h:.24,carry:.88},'Hosel rocket':{h:.07,curve:.18,late:.55,carry:.7},
+  'Top':{h:.014,carry:.4,hops:6},'Duff':{h:.09,carry:.55},'Skull':{h:.045,carry:.6},'Sky ball':{h:1.1,max:75,carry:.97},'Power fade':{h:.13,curve:-.11,late:1.3},'Baby draw':{h:.19,curve:.04},'Snap hook':{h:.11,curve:.16,late:1.8,carry:.75},'Knuckleball':{h:.12,curve:.03,late:.5,carry:.85},'Towering cut':{h:.32,curve:-.07,carry:.98}};
+ const MEMES=['Kisser cut','Stinger','Moon ball','Texas wedge','Banana slice','Duck hook','Worm burner','Chunk','Hosel rocket','Top','Duff','Skull','Sky ball','Snap hook','Knuckleball'];
  // Auto only deals out shots you might mean to hit; the mis-hits are chosen from the list
  const pick=(d,r)=>{const l=d<30?['Bump and run','Flop with spin','Pitch','Texas wedge']:d<45?['Bump and run','Flop with spin','Pitch']:d<130?['Pitch','Bump and run','Flop with spin','High and straight','Draw','Fade','Kisser cut']:['High and straight','Draw','Fade','Kisser cut','Stinger'];return l[Math.floor(r*l.length)]};
+ // unplanned shots: d is how far it went, want is how far that player would have been trying to hit it. The shorter it finished, the uglier it gets
+ const want=(h,p,i,from)=>{const b=bag(p).filter(c=>!i&&PAR[h]>3||c.id!=='D');return Math.min(dist(from,geo(h).pin),b.length?b[0].yd:200)};
+ function deal(d,w,r){const r2=(r*7919.37)%1,one=l=>l[Math.floor(r2*l.length)],q=d/Math.max(1,w);
+  if(w>25&&q<.35)return r<.85?one(['Top','Duff','Worm burner','Chunk','Sky ball','Hosel rocket']):pick(d,r2);
+  if(w>25&&q<.6)return r<.7?one(['Chunk','Duff','Worm burner','Top','Sky ball','Hosel rocket','Skull']):pick(d,r2);
+  if(w>25&&q<.82)return r<.45?one(['Chunk','Sky ball','Snap hook','Banana slice','Duck hook','Skull','Knuckleball','Hosel rocket']):pick(d,r2);
+  if(d<45)return r<.28?one(['Skull','Chunk','Worm burner','Hosel rocket','Duff']):r<.4?'Moon ball':pick(d,r2);
+  if(d<130)return r<.16?one(['Skull','Banana slice','Snap hook','Knuckleball']):r<.45?one(['Moon ball','Towering cut','Baby draw','Stinger','Kisser cut']):pick(d,r2);
+  return r<.2?one(['Banana slice','Duck hook','Snap hook','Skull','Knuckleball']):r<.55?one(['Power fade','Baby draw','Towering cut','Stinger','Moon ball','Kisser cut']):pick(d,r2)}
+ // no two alike: nudge height, bend and roll. Seeded by where it was hit from and finished, so every phone draws the same one
+ function vary(n,a,b){const s=SHAPES[n];if(!s||s.roll)return n;const r=dice(...a,...b),m=(x,y)=>x+(y-x)*r(),o={...s,h:s.h*m(.75,1.35),curve:(s.curve||0)*m(.55,1.6)+m(-.02,.02),late:(s.late||1)*m(.8,1.25)},c=s.carry||.94;o.carry=c>1?c*m(.97,1.03):Math.min(.99,Math.max(.25,c*m(.9,1.06)));if(s.hops)o.hops=Math.round(s.hops*m(.7,1.5));return o}
  const shotSel=document.createElement('select');shotSel.id='shot';shotSel.setAttribute('aria-label','Shot type');
  {const opt=(g,v,t)=>g.append(new Option(t||v,v));opt(shotSel,'','Shot: Auto');
   [['Proper',Object.keys(SHAPES).filter(k=>!MEMES.includes(k))],['Trendy and tragic',MEMES]].forEach(([n,l])=>{const g=document.createElement('optgroup');g.label=n;l.forEach(k=>opt(g,k,'Shot: '+k));shotSel.append(g)});
@@ -198,7 +210,7 @@ function make3(){
    p.y=(hgt(a[0],a[1])+.4)*(1-u)+(hgt(L[0],L[1])+.4)*u+4*u*(1-u)*Math.min(S0.max||42,S0.h*Math.max(14,d*carry));if(S0.hops)p.y+=Math.abs(Math.sin(u*Math.PI*S0.hops))*.7*(1-u);p.y=Math.max(p.y,floor);return p}
   const v=(t-f)/(1-f),e=1-(1-v)*(1-v),o=S0.veer!=null&&carry<1?veer(S0,d,carry+(1-carry)*e,carry):0,p=V([L[0]+(b[0]-L[0])*e-(b[1]-a[1])/(d||1)*o,L[1]+(b[1]-L[1])*e+(b[0]-a[0])/(d||1)*o],.4);p.y+=Math.abs(Math.sin(v*Math.PI*3))*(1-v)*(1-v)*Math.min(3,d*.03);return p}
  // a shot type picked by hand wins; a planned shot flies the way it was struck; anything else keeps its own shape
- const shapeOf=(h,p,i)=>{const k=h+'-'+p+'-'+i,n=(S.sty||{})[k];if(n&&n!=='Auto')return n;const t=strike(k);if(!t)return n==='Auto'?'High and straight':n;const c=cmp(k),b0=SHAPES[pick(c.act,t.shape.seed)],b=b0.roll||b0.carry<.7&&c.act>45?SHAPES['High and straight']:b0;return{...b,...t.shape,h:t.shape.h??b.h,carry:t.shape.carry??b.carry}};
+ const shapeOf=(h,p,i)=>{const k=h+'-'+p+'-'+i,n=(S.sty||{})[k];const x=spot(k);if(n&&n!=='Auto')return x.q?vary(n,x.from,x.q[2]||x.q):n;const t=strike(k);if(!t){if(!x.q)return n;const q=x.q[2]||x.q;return vary(deal(dist(x.from,q),want(h,p,i,x.from),dice(...q,...x.from)()),x.from,q)}const c=cmp(k),b0=SHAPES[pick(c.act,t.shape.seed)],b=b0.roll||b0.carry<.7&&c.act>45?SHAPES['High and straight']:b0;return{...b,...t.shape,h:t.shape.h??b.h,carry:t.shape.carry??b.carry}};
  // lift the camera until no tree sits between it and the ball
  function clearOf(c,b){let y=c.y;for(const s of[.3,.45,.6,.75,.9,1]){const x=b.x+(c.x-b.x)*s,z=b.z+(c.z-b.z)*s;let top=-1e9;for(const t of WTREES)if(Math.abs(t.x-x)<12&&Math.abs(t.z-z)<12&&Math.hypot(t.x-x,t.z-z)<t.ht*.45)top=Math.max(top,hgt(t.x,t.z)+t.ht+3);if(top>-1e9)y=Math.max(y,b.y+(top-b.y)/s)}c.y=Math.min(y,c.y+55);return c}
  function view(){const h=S.h,G=geo(h),from=rec().s.at(-1)||G.tee,pin=G.pin,L=G.line;let aim=pin,c=0;
@@ -251,7 +263,7 @@ function make3(){
   if(club.ask){const x=spot(club.ask),pl=(S.plan||{})[club.ask];if(pl&&x.h===h&&x.q)arc(x.from,pl.q,'#ffe14a',true,pick(dist(x.from,pl.q),.1))}
   if(!extra&&live.tri&&rec().putts==null)extra=triPoint();
   if(extra){const c=COL[S.p],r=mesh(new T.RingGeometry(1.1,1.6,32),c,V(extra,.25),true);r.rotation.x=-Math.PI/2;r.material.depthTest=false;r.renderOrder=4;
-   const dot=mesh(new T.SphereGeometry(.4,12,10),c,V(extra,.4),true);dot.material.depthTest=false;dot.renderOrder=5;const a=rec().s.at(-1)||G.tee;if(dist(a,extra)>2){const name=shotSel.value||pick(dist(a,extra),st?st.r:.1),P=[];for(let i=0;i<=56;i++)P.push(path(a,extra,name,i/56));const curve=new T.CatmullRomCurve3(P),w=Math.max(.12,Math.min(.55,cam.position.distanceTo(P[28])*.0028));mesh(new T.TubeGeometry(curve,80,w,5),c,new T.Vector3(),true).material.depthTest=false;
+   const dot=mesh(new T.SphereGeometry(.4,12,10),c,V(extra,.4),true);dot.material.depthTest=false;dot.renderOrder=5;const a=rec().s.at(-1)||G.tee;if(dist(a,extra)>2){const name=shotSel.value||(live.tri||planNow()?pick(dist(a,extra),st?st.r:.1):deal(dist(a,extra),want(h,S.p,rec().s.length,a),st?st.r:.99)),P=[];for(let i=0;i<=56;i++)P.push(path(a,extra,name,i/56));const curve=new T.CatmullRomCurve3(P),w=Math.max(.12,Math.min(.55,cam.position.distanceTo(P[28])*.0028));mesh(new T.TubeGeometry(curve,80,w,5),c,new T.Vector3(),true).material.depthTest=false;
    // its shadow on the ground, so the height reads from above
    const q=[];for(const v of P)q.push(V([v.x,v.z],.2));const m=mesh(new T.TubeGeometry(new T.CatmullRomCurve3(q),80,w*.7,4),'#06210c',new T.Vector3(),true);m.material.transparent=true;m.material.opacity=.4;if(st)st.name=name}}}
  function sync(){const changed=built!==S.h;if(free&&!changed){scene();draw3();return}if(free){free=false;setFree(false)}cancel();if(changed)build(S.h);if(changed||!camT){set(view());scene();draw3()}else{scene();glide()}}
@@ -297,7 +309,7 @@ function fly(){flying=true;const G=geo(S.h),P=G.line,L=plen(P),a0=P[0],a1=P[1],z
  const release=e=>{if(live.drag===e.pointerId)live.drag=null;pts.delete(e.pointerId);const g=gesture;if(!pts.size)gesture=false;return g};
  cv.onpointerup=e=>{if(release(e)||!st)return;if(st.plan){end();scene();draw3();status();return}const a=st.a,back=st.back,roll=st.r;end();const from=rec().s.at(-1)||geo(S.h).tee;
   if(!a||dist(a,from)<=2){set(back);scene();draw3();return}
-  const c0=cam.position.clone(),t0=camT.clone(),name0=shotSel.value||pick(dist(from,a),roll),i=rec().s.length;(S.sty=S.sty||{})[S.h+'-'+S.p+'-'+i]=planNow()&&!shotSel.value?'Auto':name0;const res=commit(a),name=shapeOf(S.h,res.p,i);shotSel.value='';render();cancel();set([c0,t0]);
+  const c0=cam.position.clone(),t0=camT.clone(),name0=shotSel.value||deal(dist(from,a),want(S.h,S.p,rec().s.length,from),roll),i=rec().s.length;(S.sty=S.sty||{})[S.h+'-'+S.p+'-'+i]=planNow()&&!shotSel.value?'Auto':name0;const res=commit(a),name=shapeOf(S.h,res.p,i);shotSel.value='';render();cancel();set([c0,t0]);
   const d=dist(res.from,a),dir=V(a).sub(V(res.from)).setY(0).normalize(),behind=clearOf(safe(V(res.from,Math.max(15,Math.min(55,d*.16))).addScaledVector(dir,-Math.max(28,Math.min(70,d*.22)))),V(res.from,1));
   const trail=dyn.children.find(m=>m.userData.key===res.p+'-'+i),run0=[0];{let v=path(res.from,a,name,0);for(let k=1;k<=60;k++){const w=path(res.from,a,name,k/60);run0.push(run0[k-1]+w.distanceTo(v));v=w}}
   run(3000,q=>{const t=Math.min(1,q*1.2);if(trail){const n=trail.geometry.index.count,u=t*60,k=Math.min(59,u|0);trail.geometry.setDrawRange(0,Math.floor((run0[k]+(run0[k+1]-run0[k])*(u-k))/run0[60]*n/30)*30)}const ball=path(res.from,a,name,t),e=Math.min(1,q*4),k=e*e*(3-2*e);balls[res.p].position.copy(ball);

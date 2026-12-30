@@ -33,7 +33,7 @@ $('here').onclick=()=>{const f=live.fix;if(!f||rec().putts!=null)return;if(Date.
 // where a ball finished: the finger spot, or where you stand once you reach it. S.gw lists shots waiting for GPS
 const spot=k=>{const[h,p,i]=k.split('-').map(Number),r=rec(h,p);return{h,p,i,r,q:r.s[i],from:i?r.s[i-1]:geo(h).tee}};
 const gpsGood=()=>live.fix&&live.fix.acc<=20&&Date.now()-live.fix.t<30000&&offHole(live.fix.q)<150;
-function moveBall(k){const x=spot(k);if(!x.q||x.q[2]||x.h!==S.h||!gpsGood())return false;const q=live.fix.q.map(v=>+v.toFixed(1));(S.hist=S.hist||[]).push([x.h,x.p,'move',x.i,x.q,(S.gw||{})[k]?1:0]);x.r.s[x.i]=q;if(S.gw)delete S.gw[k];
+function moveBall(k){const x=spot(k);if(!x.q||x.q[2]||x.h!==S.h||!gpsGood())return false;const q=live.fix.q.map(v=>+v.toFixed(1));(S.hist=S.hist||[]).push([x.h,x.p,'move',x.i,x.q,(S.gw||{})[k]?1:0]);x.r.s[x.i]=q;if(S.sty&&Math.abs(dist(x.from,q)-dist(x.from,x.q))>.12*dist(x.from,q))delete S.sty[k];if(S.gw)delete S.gw[k];
  const v=shot(x.h,x.from,q);S.last=`${S.n[x.p]}: ${v.yd} yd by GPS, ${side(v.off)}`+(cmp(k)?'. '+cmpText(k):'');picked=null;S.p=turn();save();render();return true}
 const waits=()=>Object.keys(S.gw||{}).filter(k=>{const x=spot(k);return x.h===S.h&&x.q&&!x.q[2]&&x.r.putts==null});
 function askSpot(){const k=club.ask,g=!!(S.gw||{})[k];$('askgps').hidden=!CANGPS||club.gps===k;$('useF').className=g?'':'on';$('useG').className=g?'on':''}
