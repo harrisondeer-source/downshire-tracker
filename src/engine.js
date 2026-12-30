@@ -190,12 +190,15 @@ function make3(){
  {const opt=(g,v,t)=>g.append(new Option(t||v,v));opt(shotSel,'','Shot: Auto');
   [['Proper',Object.keys(SHAPES).filter(k=>!MEMES.includes(k))],['Trendy and tragic',MEMES]].forEach(([n,l])=>{const g=document.createElement('optgroup');g.label=n;l.forEach(k=>opt(g,k,'Shot: '+k));shotSel.append(g)});
   const row=document.createElement('div');row.className='row';row.append(shotSel);$('undo').parentNode.before(row)}
- function path(a,b,name,t){const S0=SHAPES[name];if(!S0)return fly3(a,b,t);const d=dist(a,b),carry=S0.carry||.94,f=S0.roll?0:.76,L=[a[0]+(b[0]-a[0])*carry,a[1]+(b[1]-a[1])*carry];
+ // a struck shot leaves on its own line and bends more as it slows, carrying the bend into the roll
+ const veer=(S0,d,s,carry)=>{const x=Math.max(1,carry),u=s/x;return S0.veer*d*x*(u-Math.pow(u,S0.late))};
+ function path(a,b,name,t){const S0=name&&typeof name==='object'?name:SHAPES[name];if(!S0)return fly3(a,b,t);const d=dist(a,b),carry=S0.carry||.94,f=S0.roll?0:S0.veer!=null&&carry<1?carry/(2-carry):.76,L=[a[0]+(b[0]-a[0])*carry,a[1]+(b[1]-a[1])*carry];
   if(S0.roll){const e=1-(1-t)*(1-t);return V([a[0]+(b[0]-a[0])*e,a[1]+(b[1]-a[1])*e],.4)}
-  if(t<f){const u=t/f,off=(S0.curve||0)*d*Math.sin(Math.PI*Math.pow(u,S0.late||1)),n=[-(b[1]-a[1])/(d||1),(b[0]-a[0])/(d||1)],p=V([a[0]+(L[0]-a[0])*u+n[0]*off,a[1]+(L[1]-a[1])*u+n[1]*off],.4),floor=p.y;
+  if(t<f){const u=t/f,off=S0.veer!=null?veer(S0,d,carry*u,carry):(S0.curve||0)*d*Math.sin(Math.PI*Math.pow(u,S0.late||1)),n=[-(b[1]-a[1])/(d||1),(b[0]-a[0])/(d||1)],p=V([a[0]+(L[0]-a[0])*u+n[0]*off,a[1]+(L[1]-a[1])*u+n[1]*off],.4),floor=p.y;
    p.y=(hgt(a[0],a[1])+.4)*(1-u)+(hgt(L[0],L[1])+.4)*u+4*u*(1-u)*Math.min(S0.max||42,S0.h*Math.max(14,d*carry));if(S0.hops)p.y+=Math.abs(Math.sin(u*Math.PI*S0.hops))*.7*(1-u);p.y=Math.max(p.y,floor);return p}
-  const v=(t-f)/(1-f),e=1-(1-v)*(1-v),p=V([L[0]+(b[0]-L[0])*e,L[1]+(b[1]-L[1])*e],.4);p.y+=Math.abs(Math.sin(v*Math.PI*3))*(1-v)*(1-v)*Math.min(3,d*.03);return p}
- const shapeOf=(h,p,i)=>(S.sty||{})[h+'-'+p+'-'+i];
+  const v=(t-f)/(1-f),e=1-(1-v)*(1-v),o=S0.veer!=null&&carry<1?veer(S0,d,carry+(1-carry)*e,carry):0,p=V([L[0]+(b[0]-L[0])*e-(b[1]-a[1])/(d||1)*o,L[1]+(b[1]-L[1])*e+(b[0]-a[0])/(d||1)*o],.4);p.y+=Math.abs(Math.sin(v*Math.PI*3))*(1-v)*(1-v)*Math.min(3,d*.03);return p}
+ // a shot type picked by hand wins; a planned shot flies the way it was struck; anything else keeps its own shape
+ const shapeOf=(h,p,i)=>{const k=h+'-'+p+'-'+i,n=(S.sty||{})[k];if(n&&n!=='Auto')return n;const t=strike(k);if(!t)return n==='Auto'?'High and straight':n;const c=cmp(k),b0=SHAPES[pick(c.act,t.shape.seed)],b=b0.roll||b0.carry<.7&&c.act>45?SHAPES['High and straight']:b0;return{...b,...t.shape,h:t.shape.h??b.h,carry:t.shape.carry??b.carry}};
  // lift the camera until no tree sits between it and the ball
  function clearOf(c,b){let y=c.y;for(const s of[.3,.45,.6,.75,.9,1]){const x=b.x+(c.x-b.x)*s,z=b.z+(c.z-b.z)*s;let top=-1e9;for(const t of WTREES)if(Math.abs(t.x-x)<12&&Math.abs(t.z-z)<12&&Math.hypot(t.x-x,t.z-z)<t.ht*.45)top=Math.max(top,hgt(t.x,t.z)+t.ht+3);if(top>-1e9)y=Math.max(y,b.y+(top-b.y)/s)}c.y=Math.min(y,c.y+55);return c}
  function view(){const h=S.h,G=geo(h),from=rec().s.at(-1)||G.tee,pin=G.pin,L=G.line;let aim=pin,c=0;
@@ -244,6 +247,8 @@ function make3(){
   [0,1,2,3].forEach(p=>{const s=rec(h,p).s;let a=G.tee;s.forEach((b,i)=>{if(p===S.p||b===s.at(-1))arc(a,b,COL[p],false,shapeOf(h,p,i)).userData.key=p+'-'+i;a=b});
    const b=mesh(new T.SphereGeometry(1,16,12),COL[p],V(where(h,p),.6),true);b.userData={me:p===S.p};b.visible=IN().includes(p)||s.length>0;b.material.depthTest=false;b.renderOrder=p===S.p?3:2;balls.push(b)});
   oldShots(h);
+  // the planned flight, faint, beside the real one while you confirm the shot
+  if(club.ask){const x=spot(club.ask),pl=(S.plan||{})[club.ask];if(pl&&x.h===h&&x.q)arc(x.from,pl.q,'#ffe14a',true,pick(dist(x.from,pl.q),.1))}
   if(!extra&&live.tri&&rec().putts==null)extra=triPoint();
   if(extra){const c=COL[S.p],r=mesh(new T.RingGeometry(1.1,1.6,32),c,V(extra,.25),true);r.rotation.x=-Math.PI/2;r.material.depthTest=false;r.renderOrder=4;
    const dot=mesh(new T.SphereGeometry(.4,12,10),c,V(extra,.4),true);dot.material.depthTest=false;dot.renderOrder=5;const a=rec().s.at(-1)||G.tee;if(dist(a,extra)>2){const name=shotSel.value||pick(dist(a,extra),st?st.r:.1),P=[];for(let i=0;i<=56;i++)P.push(path(a,extra,name,i/56));const curve=new T.CatmullRomCurve3(P),w=Math.max(.12,Math.min(.55,cam.position.distanceTo(P[28])*.0028));mesh(new T.TubeGeometry(curve,80,w,5),c,new T.Vector3(),true).material.depthTest=false;
@@ -292,7 +297,7 @@ function fly(){flying=true;const G=geo(S.h),P=G.line,L=plen(P),a0=P[0],a1=P[1],z
  const release=e=>{if(live.drag===e.pointerId)live.drag=null;pts.delete(e.pointerId);const g=gesture;if(!pts.size)gesture=false;return g};
  cv.onpointerup=e=>{if(release(e)||!st)return;if(st.plan){end();scene();draw3();status();return}const a=st.a,back=st.back,roll=st.r;end();const from=rec().s.at(-1)||geo(S.h).tee;
   if(!a||dist(a,from)<=2){set(back);scene();draw3();return}
-  const c0=cam.position.clone(),t0=camT.clone(),name=shotSel.value||pick(dist(from,a),roll),i=rec().s.length;(S.sty=S.sty||{})[S.h+'-'+S.p+'-'+i]=name;const res=commit(a);shotSel.value='';render();cancel();set([c0,t0]);
+  const c0=cam.position.clone(),t0=camT.clone(),name0=shotSel.value||pick(dist(from,a),roll),i=rec().s.length;(S.sty=S.sty||{})[S.h+'-'+S.p+'-'+i]=planNow()&&!shotSel.value?'Auto':name0;const res=commit(a),name=shapeOf(S.h,res.p,i);shotSel.value='';render();cancel();set([c0,t0]);
   const d=dist(res.from,a),dir=V(a).sub(V(res.from)).setY(0).normalize(),behind=clearOf(safe(V(res.from,Math.max(15,Math.min(55,d*.16))).addScaledVector(dir,-Math.max(28,Math.min(70,d*.22)))),V(res.from,1));
   const trail=dyn.children.find(m=>m.userData.key===res.p+'-'+i),run0=[0];{let v=path(res.from,a,name,0);for(let k=1;k<=60;k++){const w=path(res.from,a,name,k/60);run0.push(run0[k-1]+w.distanceTo(v));v=w}}
   run(3000,q=>{const t=Math.min(1,q*1.2);if(trail){const n=trail.geometry.index.count,u=t*60,k=Math.min(59,u|0);trail.geometry.setDrawRange(0,Math.floor((run0[k]+(run0[k+1]-run0[k])*(u-k))/run0[60]*n/30)*30)}const ball=path(res.from,a,name,t),e=Math.min(1,q*4),k=e*e*(3-2*e);balls[res.p].position.copy(ball);

@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Downshire shot tracker</title>
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Downshire"><meta name="theme-color" content="#0d2a1f"><link rel="apple-touch-icon" href="icon.png"><link rel="icon" href="icon.png">
 <meta name="claude:search" content="A golf shot tracker for Downshire in Wokingham. Drag each player's ball on a map of each hole to log shots and approximate yardages, then read a report per player. A scorecard and shot map for a fourball.">
 <style>
 body{margin:0;background:#0d2a1f;color:#f4f1e6;font:16px system-ui,sans-serif}main{max-width:480px;margin:auto;padding:10px}
@@ -37,6 +38,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}td,th{border-bottom:1px
  <div id="prof3" hidden><h2 id="proft3"></h2><button id="profnext" style="width:100%;margin-bottom:6px"></button><button id="profplay" style="width:100%">Play</button></div>
 </section>
 <section id="fam" hidden>
+ <p id="famhome" hidden><small>Want this on your Home Screen? Add it first, open it from the icon, then join there. The icon keeps its own rounds, separate from Safari.</small></p>
  <div id="famoff"><h2>Play on your own phones</h2><p>Start a round and send the link. Everyone logs their own shots and sees everyone else's.</p><button id="famstart" style="width:100%">Start a shared round</button>
   <div class="row"><input id="famin" placeholder="Or type a code" aria-label="Round code" autocomplete="off" autocapitalize="characters" maxlength="120"><button id="famjoin" style="flex:0 0 90px">Join</button></div></div>
  <div id="famon" hidden><h2>Round code <span id="famcode" style="font-size:26px;letter-spacing:2px"></span></h2><button id="famshare" style="width:100%">Send the link</button><p id="famask"></p><div class="row" id="famme"></div><p><small id="famstate"></small></p><button id="famleave">Leave round</button></div>
@@ -50,13 +52,14 @@ table{width:100%;border-collapse:collapse;font-size:14px}td,th{border-bottom:1px
   <div id="track" hidden aria-label="Move along the hole"><i>⚑</i><b></b><i>tee</i></div>
   <div id="stickL" class="stick" hidden aria-label="Move"><b></b></div><div id="stickR" class="stick" hidden aria-label="Look"><b></b></div>
   <button id="ctl" hidden></button></div>
- <div id="fixes" style="display:grid;gap:6px;margin-top:6px"></div>
  <div id="gpsinfo" aria-live="polite" style="margin:6px 0" hidden></div>
- <div class="row"><button id="fly">Fly-through</button><button id="topv">Top view</button><button id="free">Free cam</button><button id="zoom">Zoom to green</button></div>
- <div class="row"><button id="gps">GPS</button><button id="here" hidden></button></div>
+ <button id="here" style="width:100%;margin-top:6px;background:#2f8cff;color:#fff;font-weight:700" hidden></button>
+ <div id="fixes" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:6px;margin-top:6px"></div>
  <div id="info" style="min-height:2.6em;margin:6px 0"></div>
  <div class="row"><button id="undo">Undo</button><button id="lost">Lost ball</button><button id="pen">+1 penalty</button></div>
  <div class="row"><select id="putts" aria-label="Putts"></select><button id="done">Finish hole</button></div>
+ <div class="row"><button id="fly">Fly-through</button><button id="topv">Top view</button><button id="free">Free cam</button><button id="zoom">Zoom to green</button></div>
+ <div class="row"><button id="gps">GPS</button></div>
  <small>Drag from your ball to where it finished and let go. Next up is whoever is furthest from the pin. Pinch to zoom, two fingers to turn or slide. Free cam: thumb sticks or the hole slider (switch top right); on a computer, W A S D to move, Q and E for height. All 18 holes are traced from top-down course maps (pocketyardage.com) and styled from the TrackMan fly-throughs; holes are placed on real tee platforms and greens from laser survey, and yardages are off the yellow tees. Plan shot: drag the yellow ball, or turn the wheel, to try a shot without it counting, then compare it with the real one. Ground heights: © Environment Agency, LIDAR 2023, Open Government Licence v3.0.</small>
  <details><summary>Who's playing / new round</summary><div id="names"></div><button id="reset">Clear all shots</button></details>
  

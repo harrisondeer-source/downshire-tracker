@@ -23,8 +23,20 @@ function logClub(h,p,i,d){const k=h+'-'+p+'-'+i;(S.clb=S.clb||{})[k]=club.key===
 // planned against actual: along the planned line, then across it
 function cmp(k){const pl=(S.plan||{})[k];if(!pl)return null;const x=spot(k);if(!x.q)return null;const q=x.q[2]||x.q,f=x.from,u=[pl.q[0]-f[0],pl.q[1]-f[1]],n=Math.hypot(...u)||1,v=[q[0]-f[0],q[1]-f[1]];
  return{plan:Math.round(n),act:Math.round(Math.hypot(...v)),along:Math.round((v[0]*u[0]+v[1]*u[1])/n-n),side:Math.round((u[0]*v[1]-u[1]*v[0])/n),gap:Math.round(dist(q,pl.q)),c:pl.c}}
-function cmpText(k){const c=cmp(k);if(!c)return'';const a=[];if(Math.abs(c.along)>2)a.push(Math.abs(c.along)+(c.along>0?' long':' short'));if(Math.abs(c.side)>2)a.push(Math.abs(c.side)+(c.side>0?' right':' left'));return`Plan ${c.plan}, hit ${c.act}: ${a.length?a.join(', '):'spot on'}`}
-function askDone(){club.ask=null;wheel()}
+// what sort of strike turns the plan into what happened. The dice are seeded by the two spots, so every phone sees the same shot but no two shots match
+const dice=(...n)=>{let x=1;for(const v of n)x=(x*31+Math.round((v+5000)*10))%2147483647;x=x%2147483646+1;return()=>(x=x*16807%2147483647)/2147483647};
+function strike(k){const c=cmp(k);if(!c||c.plan<5)return null;const x=spot(k),q=x.q[2]||x.q,pl=S.plan[k].q,rnd=dice(...x.from,...q,...pl),m=(a,b)=>a+(b-a)*rnd(),r=(c.plan+c.along)/c.plan,off=c.act-c.plan,close=Math.abs(off)<Math.max(6,c.plan*.07);
+ // angle between where it was aimed and where it went, + right
+ let turn=Math.atan2(c.side,Math.max(1,c.plan+c.along));turn=Math.max(-1.1,Math.min(1.1,turn));
+ const kind=close?'pure':r<.27?(rnd()<.75?'top':'duff'):r<.5?(rnd()<.55?'duff':'top'):r<.8?(rnd()<.8?'chunk':'top'):off<0?(rnd()<.7?'heavy':'toe'):r>1.07?(rnd()<.75||r>1.3?'thin':'flier'):'pure';
+ const F={pure:{},heavy:{h:m(.2,.27),carry:m(.96,.99)},toe:{h:m(.13,.18),carry:m(.85,.92)},chunk:{h:m(.15,.25),carry:m(.86,.97)},duff:{h:m(.05,.12),carry:m(.45,.7)},top:{h:m(.008,.03),carry:m(.3,.5),hops:Math.round(m(4,8))},thin:{h:m(.05,.09),carry:m(.6,.76)},flier:{h:m(.17,.22),carry:m(.82,.88)}}[kind];
+ // some of a miss starts off line, the rest bends there. Topped shots hardly curve
+ const bend=m(.55,1)*(kind==='top'||kind==='duff'?.35:1),veer=-Math.tan(Math.max(-.28,Math.min(.28,turn*bend)))+m(-.035,.035),deg=Math.abs(turn)*57.3;
+ return{kind,shape:{...F,veer,late:m(1.9,2.6),seed:rnd()},side:deg<4||Math.abs(c.side)<5?'':(turn>0?(bend>.78&&deg>9?'sliced it':bend>.78?'leaked right':'pushed it'):(bend>.78&&deg>9?'hooked it':bend>.78?'turned left':'pulled it')),
+  word:{pure:'',heavy:'A touch heavy',toe:'Out of the toe',chunk:'Chunked it',duff:'Duffed it',top:'Topped it',thin:'Thinned it',flier:'Caught a flier'}[kind]}}
+function cmpText(k){const c=cmp(k);if(!c)return'';const a=[],t=strike(k);if(Math.abs(c.along)>2)a.push(Math.abs(c.along)+(c.along>0?' long':' short'));if(Math.abs(c.side)>2)a.push(Math.abs(c.side)+(c.side>0?' right':' left'));
+ let w=t?[t.word,t.side].filter(Boolean).join(' and '):'';if(w)w=w[0].toUpperCase()+w.slice(1)+'. ';return`${w}Plan ${c.plan}, hit ${c.act}: ${a.length?a.join(', '):'spot on'}`}
+function askDone(){club.ask=null;wheel();if(G3&&G3.busy&&!G3.busy()&&G3.refresh())G3.draw()}
 function wheel(){const el=$('wheel'),off=!G3||(G3.isFree&&G3.isFree())||rec().putts!=null&&!club.ask;el.hidden=!!off;$('ask').hidden=!club.ask||!!off;if(off)return;
  const p=club.ask?+club.ask.split('-')[1]:S.p,b=bag(p),id=clubNow();let s=Math.max(0,b.findIndex(c=>c.id===id));club.at=s;
  const key=[p,id,club.pick,club.ask,club.ask?cmpText(club.ask):'',b.map(c=>c.id+c.yd)].join();if(el.dataset.k===key)return;el.dataset.k=key;
