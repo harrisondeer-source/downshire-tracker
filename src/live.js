@@ -18,7 +18,7 @@ function liveText(){$('gps').textContent=live.on?'GPS on':'GPS';$('gps').classNa
  if(live.on&&!f&&!t)t='Finding you…';
  if(f&&!ok)t=far>1760?`You're ${(far/1760).toFixed(1)} miles from this hole`:`You're ${Math.round(far)} yd from this hole. Check the hole number`;
  if(ok){const g=greenFrom(f.q);t=`<b class="big">${g.m}</b> to middle · front <b>${g.f}</b> · back <b>${g.b}</b><br><small>From where you stand, accurate to about ${f.acc} yd${f.acc>12?'. Wait for a better signal':''}</small>`}
- $('gpsinfo').innerHTML=t;$('gpsinfo').hidden=!t;$('here').hidden=!ok||done;$('here').textContent=`${S.n[S.p]}'s ball is here`}
+ $('gpsinfo').innerHTML=t;$('gpsinfo').hidden=!t;$('here').hidden=!ok||done;$('here').textContent=S.n[S.p]==='Me'?'My ball is here':S.n[S.p]+"'s ball is here"}
 $('gps').hidden=!CANGPS;$('gps').onclick=()=>gpsOn(!live.on);
 // log the shot where you are standing, instead of dragging
 $('here').onclick=()=>{const f=live.fix;if(!f||rec().putts!=null)return;if(Date.now()-f.t>15000){live.err='';$('gpsinfo').textContent='That position is old. Wait a moment';return}
