@@ -39,14 +39,14 @@ m.onpointercancel=()=>{drag=null;render()};
 for(let i=0;i<=8;i++)$('putts').add(new Option(i+(i===1?' putt':' putts'),i));
 $('putts').onchange=()=>{const r=rec();if(r.putts!=null){r.putts=+$('putts').value;save();render()}};
 $('done').onclick=()=>putt(+$('putts').value);
-$('undo').onclick=()=>{const a=(S.hist||[]).pop();if(!a)return;const[h,p,t]=a,r=rec(h,p,true);if(t==='putt')r.putts=null;else if(t==='pen')r.pen=Math.max(0,r.pen-1);else if(t==='lost'){const q=r.s.at(-1);if(q&&q[2]){r.s[r.s.length-1]=q[2];r.pen=Math.max(0,r.pen-1)}}else{r.s.pop();r.putts=null}S.h=h;S.p=p;S.last='';save();render()};
+$('undo').onclick=()=>{club.ask=null;const a=(S.hist||[]).pop();if(!a)return;const[h,p,t]=a,r=rec(h,p,true);if(t==='putt')r.putts=null;else if(t==='pen')r.pen=Math.max(0,r.pen-1);else if(t==='move'){if(r.s[a[3]])r.s[a[3]]=a[4]}else if(t==='lost'){const q=r.s.at(-1);if(q&&q[2]){r.s[r.s.length-1]=q[2];r.pen=Math.max(0,r.pen-1)}}else{r.s.pop();r.putts=null}S.h=h;S.p=p;S.last='';save();render()};
 // a penalty belongs to whoever has just hit, unless another player's name has been tapped
 let picked=null;
 const penFor=()=>{if(picked!=null)return picked;const a=(S.hist||[]).filter(x=>x[0]===S.h).at(-1);return a&&a[2]!=='putt'?a[1]:S.p};
 $('pen').onclick=()=>{const p=penFor();if(rec(S.h,p).putts!=null)return;rec(S.h,p,true).pen++;(S.hist=S.hist||[]).push([S.h,p,'pen']);S.last=S.n[p]+': penalty';save();render()};
 $('lost').onclick=()=>{const p=penFor(),r=rec(S.h,p),q=r.s.at(-1);if(r.putts!=null||!q||q[2]){S.last=q&&q[2]?'Already back at the previous spot':'Log where it went first, then tap Lost ball';status();return}
  const f=r.s.at(-2)||geo(S.h).tee;r.s[r.s.length-1]=[+(f[0]+.2).toFixed(2),f[1],q];r.pen++;(S.hist=S.hist||[]).push([S.h,p,'lost']);picked=null;S.last=S.n[p]+': lost ball, +1, replaying';S.p=turn();save();render()};
-const go=d=>{triOff();picked=null;zoom=false;top3=false;$('topv').textContent='Top view';S.h=(S.h+d+18)%18;S.p=turn();S.last='';save();render();if(G3){G3.setFree(false);G3.fly()}};$('zoom').onclick=()=>{zoom=!zoom;render()};$('prev').onclick=()=>go(-1);$('next').onclick=()=>go(1);
+const go=d=>{triOff();club.ask=null;picked=null;zoom=false;top3=false;$('topv').textContent='Top view';S.h=(S.h+d+18)%18;S.p=turn();S.last='';save();render();if(G3){G3.setFree(false);G3.fly()}};$('zoom').onclick=()=>{zoom=!zoom;render()};$('prev').onclick=()=>go(-1);$('next').onclick=()=>go(1);
 PAR.forEach((p,i)=>$('hd').add(new Option(`Hole ${i+1} · par ${p} · ${Y[i]} yd`,i)));$('hd').onchange=()=>go(+$('hd').value-S.h);
 const labs=[],relabel=()=>labs.forEach(f=>f());
 S.n.forEach((n,p)=>{const w=document.createElement('div');w.className='row';const i=document.createElement('input');i.value=n;i.maxLength=20;i.setAttribute('aria-label','Player '+(p+1));i.style.margin='3px';i.oninput=()=>{S.n[p]=i.value;save();render()};
@@ -57,7 +57,7 @@ let text='';
 function report(){const out=$('out');out.innerHTML='';text='Downshire report\n';
  S.n.forEach((n,p)=>{let tot=0,par=0,held=0,putts=0,tee=[],rows='',maps='',lines=[];
   for(let h=0;h<18;h++){const r=rec(h,p);if(!r.s.length&&r.putts==null)continue;let from=geo(h).tee;
-   const d=r.s.map((to,i)=>{const q=shot(h,from,to[2]||to);from=to;if(!i&&PAR[h]>3)tee.push(q);return`${q.yd} yd (${side(q.off)}${to[2]?', lost':''})`}).join(', ');
+   const d=r.s.map((to,i)=>{const q=shot(h,from,to[2]||to);from=to;if(!i&&PAR[h]>3)tee.push(q);const c=clubOf(h,p,i);return`${c?c.name+' ':''}${q.yd} yd (${side(q.off)}${to[2]?', lost':''})`}).join(', ');
    const sc=score(r);if(sc!=null){tot+=sc;par+=PAR[h];held++;putts+=r.putts}
    rows+=`<tr><td>${h+1}</td><td>${PAR[h]}</td><td>${sc??'–'}</td><td>${d}${r.pen?' +'+r.pen+' pen':''}</td></tr>`;
    lines.push(`H${h+1} (par ${PAR[h]}) score ${sc??'-'}: ${d}`);
@@ -66,11 +66,11 @@ function report(){const out=$('out');out.innerHTML='';text='Downshire report\n';
   const avg=a=>Math.round(a.reduce((x,y)=>x+y,0)/a.length);
   let sum=held?`${tot} strokes over ${held} holes (${tot-par>=0?'+':''}${tot-par}), ${putts} putts. `:'No holes finished yet. ';
   if(tee.length)sum+=`Tee shots (par 4/5): average ${avg(tee.map(q=>q.yd))} yd; ${tee.filter(q=>q.off>=5).length} right, ${tee.filter(q=>q.off<=-5).length} left, ${tee.filter(q=>Math.abs(q.off)<5).length} on line.`;
-  const d=document.createElement('div');d.innerHTML=`<h2></h2><p>${sum}</p><table><tr><th>Hole</th><th>Par</th><th>Score</th><th>Shots</th></tr>${rows}</table><div class="minis">${maps}</div>`;d.querySelector('h2').textContent=n;d.querySelector('h2').style.color=COL[p];out.append(d);
-  text+=`\n${n}: ${sum}\n${lines.join('\n')}\n`});
+  const d=document.createElement('div');d.innerHTML=`<h2></h2><p>${sum}</p><table><tr><th>Hole</th><th>Par</th><th>Score</th><th>Shots</th></tr>${rows}</table>${clubTable(p)}<div class="minis">${maps}</div>`;d.querySelector('h2').textContent=n;d.querySelector('h2').style.color=COL[p];out.append(d);
+  const cl=clubLines(p);text+=`\n${n}: ${sum}\n${lines.join('\n')}\n${cl?'By club (yards)\n'+cl+'\n':''}`});
  if(!out.children.length)out.textContent='No shots logged yet.'}
 
-function tab(r){$('play').hidden=!!r;$('rep').hidden=r!==true;$('fam').hidden=r!=='fam';$('tRep').className=r===true?'on':'';$('tPlay').className=r?'':'on';$('tFam').className=r==='fam'?'on':'';if(r===true)report();else if(!r)render()}
+function tab(r){$('play').hidden=!!r;$('rep').hidden=r!==true;$('fam').hidden=r!=='fam';$('prof').hidden=r!=='prof';$('tProf').className=r==='prof'?'on':'';$('tRep').className=r===true?'on':'';$('tPlay').className=r?'':'on';$('tFam').className=r==='fam'?'on':'';if(r===true)report();else if(!r)render()}
 $('tPlay').onclick=()=>tab(false);$('tRep').onclick=()=>tab(true);
 $('copy').onclick=()=>{navigator.clipboard.writeText(text).then(()=>$('copy').textContent='Copied').catch(()=>$('copy').textContent='Copy blocked')};
 // ---- turn order: everyone tees off, then furthest from the pin plays ----
@@ -80,7 +80,7 @@ function turn(){return NET&&NET.me!=null&&IN().includes(NET.me)?NET.me:nextUp()}
 function nextUp(){const h=S.h,G=geo(h),open=IN().filter(p=>rec(h,p).putts==null);if(!open.length)return IN().includes(S.p)?S.p:IN()[0];
  const tee=open.find(p=>!rec(h,p).s.length);if(tee!=null)return tee;
  const key=p=>{const q=rec(h,p).s.at(-1);return dist(q,G.pin)};return open.sort((a,b)=>key(b)-key(a))[0]}
-function commit(q){picked=null;const from=rec().s.at(-1)||geo(S.h).tee,v=shot(S.h,from,q),p=S.p,r=rec(S.h,p,true);r.s.push(q);r.putts=null;(S.hist=S.hist||[]).push([S.h,p,'s']);S.last=`${S.n[p]}: ${v.yd} yd, ${side(v.off)}`;S.p=turn();save();return{p,from}}
+function commit(q){picked=null;const from=rec().s.at(-1)||geo(S.h).tee,v=shot(S.h,from,q),p=S.p,r=rec(S.h,p,true);logClub(S.h,p,r.s.length,v.yd);r.s.push(q);r.putts=null;(S.hist=S.hist||[]).push([S.h,p,'s']);S.last=`${S.n[p]}: ${v.yd} yd, ${side(v.off)}`;S.p=turn();save();return{p,from}}
 let lastPutt=0;
 function putt(n){if(Date.now()-lastPutt<900||rec().putts!=null)return;if(!rec().s.length){S.last='Log a shot for '+S.n[S.p]+' first';status();return}lastPutt=Date.now();picked=null;const h=S.h,r=rec(h,S.p,true);r.putts=n;(S.hist=S.hist||[]).push([h,S.p,'putt']);S.last=`${S.n[S.p]}: ${score(r)} on hole ${h+1}`;S.p=turn();save();render();
  if(IN().every(p=>rec(h,p).putts!=null)&&h<17)setTimeout(()=>{if(S.h===h&&IN().every(p=>rec(h,p).putts!=null))go(1)},1500)}

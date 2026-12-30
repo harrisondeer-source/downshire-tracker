@@ -206,7 +206,28 @@ function make3(){
  function draw3(){const w=cv.clientWidth,h=cv.clientHeight;if(!w||!camT)return;R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();
   const down=(cam.position.y-camT.y)/cam.position.distanceTo(camT)>.9;sc.fog.near=down?3000:free?800:300;sc.fog.far=down?6000:free?3200:2600;SKY.position.set(cam.position.x,-20,cam.position.z);
   balls.forEach(b=>b.scale.setScalar(Math.max(.35,cam.position.distanceTo(b.position)*(b.userData.me?.011:.0075))));
-  extras.forEach(s=>{const z=Math.max(3,cam.position.distanceTo(s.position)*.078);s.scale.set(z,z/2,1)});light();R.render(sc,cam);cam.updateMatrixWorld();overlay(p=>{const v=V(p,.5).project(cam);return v.z<1?[(v.x+1)/2*w,(1-v.y)/2*h]:null},w,h)}
+  extras.forEach(s=>{const z=Math.max(3,cam.position.distanceTo(s.position)*.078);s.scale.set(z,z/2,1)});bandSync();light();R.render(sc,cam);cam.updateMatrixWorld();const px=p=>{const v=V(p,.5).project(cam);return v.z<1?[(v.x+1)/2*w,(1-v.y)/2*h]:null};overlay(px,w,h);if(bandG.visible)$('ovl').insertAdjacentHTML('afterbegin',bandText(px,w,h))}
+ // ---- how far each club goes: soft rings on the ground around the ball, cached until the ball, hole, player or clubs change ----
+ const bandG=new T.Group(),bandAt=[];let bandKey='',bandSel=null;sc.add(bandG);
+ function bandBuild(from,list){bandG.children.slice().forEach(m=>{bandG.remove(m);m.geometry.dispose();m.material.dispose()});bandAt.length=0;
+  const G=geo(S.h),L=G.line,HALF=32*Math.PI/180,far=Math.max(...G.green.map(p=>dist(from,p)))+40;let aim=G.pin,c=0;
+  for(let i=1;i<L.length-1;i++){c+=dist(L[i-1],L[i]);if(dist(from,G.pin)>plen(L)-c+30){aim=L[i];break}}
+  const face=Math.atan2(aim[1]-from[1],aim[0]-from[0]),n=list.length;
+  list.forEach((q,i)=>{const lo=i<n-1?(q.yd+list[i+1].yd)/2:q.yd-(i?(list[i-1].yd-q.yd)/2:8),hi=Math.min(far,i?(q.yd+list[i-1].yd)/2:q.yd+(n>1?(q.yd-list[1].yd)/2:8)),r0=Math.max(3,lo);if(hi-r0<1)return;
+   const rows=Math.max(1,Math.ceil((hi-r0)/2.5)),cols=Math.max(12,Math.ceil(hi*HALF*2/3)),pos=[],rgb=[],ix=[],k=new T.Color(q.col);if(R.outputEncoding===T.sRGBEncoding)k.convertSRGBToLinear();
+   for(let a=0;a<=rows;a++)for(let b=0;b<=cols;b++){const r=r0+(hi-r0)*a/rows,u=b/cols*2-1,w=face+u*HALF,x=from[0]+Math.cos(w)*r,z=from[1]+Math.sin(w)*r,e=Math.min(1,(1-Math.abs(u))/.3);
+     pos.push(x,hgt(x,z)+.4,z);rgb.push(k.r,k.g,k.b,e*e*(3-2*e));if(a<rows&&b<cols){const v=a*(cols+1)+b;ix.push(v,v+1,v+cols+1,v+1,v+cols+2,v+cols+1)}}
+   const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('color',new T.Float32BufferAttribute(rgb,4));g.setIndex(ix);
+   const m=new T.Mesh(g,new T.MeshBasicMaterial({vertexColors:true,transparent:true,opacity:.42,depthWrite:false,side:2,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-4}));m.userData.id=q.id;m.renderOrder=-1;bandG.add(m);
+   // label a little left of the line, clear of the shot being drawn
+   const r=(r0+hi)/2,w=face-.2;bandAt.push({id:q.id,t:q.id+' '+q.yd,p:[from[0]+Math.cos(w)*r,from[1]+Math.sin(w)*r]})})}
+ function bandSync(){const on=typeof bandsOn==='function'&&bandsOn()&&rec().putts==null;bandG.visible=on;if(!on)return;const from=ballAt(),list=bag(S.p).filter(q=>q.yd>0&&(q.id!=='D'||!rec().s.length)).sort((a,b)=>b.yd-a.yd),key=[S.h,S.p,from[0],from[1],list.map(q=>q.id+q.yd+q.col)].join();
+  if(key!==bandKey){bandBuild(from,list);bandKey=key;bandSel=null}
+  const id=clubNow();if(id!==bandSel){bandSel=id;bandG.children.forEach(m=>m.material.opacity=m.userData.id===id?.72:.42)}}
+ const bandLabels=()=>bandG.visible?bandAt.map(q=>({p:q.p,t:q.t,sel:q.id===bandSel})):[];
+ function bandText(at,w,h){let s='';const used=[];for(const q of bandLabels().sort((a,b)=>b.sel-a.sel)){const v=at(q.p);if(!v)continue;const f=q.sel?15:12,W2=q.t.length*f*.3+4,x=v[0],y=v[1];
+   if(x<W2||x>w-W2-($('wheel').hidden?0:72)||y<46||y>h-10||used.some(o=>Math.abs(o[0]-x)<o[2]+W2&&Math.abs(o[1]-y)<(o[3]+f)/2+3))continue;used.push([x,y,W2,f]);
+   s+=`<text x="${x.toFixed(1)}" y="${(y+f*.35).toFixed(1)}" text-anchor="middle" fill="#fff" stroke="#000" stroke-opacity=".7" stroke-width="3" stroke-linejoin="round" paint-order="stroke" font-size="${f}" font-weight="700">${String(q.t).replace(/[<&]/g,'')}</text>`}return s}
  function set(v){cam.position.copy(v[0]);camT=v[1].clone();cam.lookAt(camT)}
  function run(ms,step,end){cancel();const t0=performance.now();const tick=t=>{const q=Math.max(0,Math.min(1,(t-t0)/ms));step(q);draw3();if(q<1)anim=requestAnimationFrame(tick);else{anim=null;end&&end()}};anim=requestAnimationFrame(tick)}
  const cancel=()=>{if(anim)cancelAnimationFrame(anim);anim=null};
@@ -261,7 +282,7 @@ function fly(){flying=true;const G=geo(S.h),P=G.line,L=plen(P),a0=P[0],a1=P[1],z
   if(live.tri){const rc=cv.getBoundingClientRect(),v=V(triPoint(),.5).project(cam);if(Math.hypot(e.clientX-rc.left-(v.x+1)/2*rc.width,e.clientY-rc.top-(1-v.y)/2*rc.height)<44){live.drag=e.pointerId;return}}
   // only a drag that starts on the player's ball counts, so a stray touch or swipe logs nothing
   {const rc=cv.getBoundingClientRect(),v=balls[S.p].position.clone().project(cam),bx=rc.left+(v.x+1)/2*rc.width,by=rc.top+(1-v.y)/2*rc.height;if(Math.hypot(e.clientX-bx,e.clientY-by)>60)return}
-  const c=cam.clone();c.updateMatrixWorld();st={cam:c,back:[cam.position.clone(),camT.clone()],a:null,r:Math.random(),x0:e.clientX,y0:e.clientY,span:Math.max(140,e.clientY-cv.getBoundingClientRect().top-24),full:Math.min(300,dist(rec().s.at(-1)||geo(S.h).tee,geo(S.h).pin)+25)};aimAt(e);chase()};
+  const c=cam.clone();c.updateMatrixWorld();if(club.ask)askDone();st={cam:c,back:[cam.position.clone(),camT.clone()],a:null,r:Math.random(),x0:e.clientX,y0:e.clientY,span:Math.max(140,e.clientY-cv.getBoundingClientRect().top-24),full:Math.min(300,dist(rec().s.at(-1)||geo(S.h).tee,geo(S.h).pin)+25)};aimAt(e);chase()};
  cv.onpointermove=e=>{const was=pts.get(e.pointerId);if(!was)return;
   if(pts.size>1){const p=pair();pts.set(e.pointerId,[e.clientX,e.clientY]);const q=pair();let da=q.a-p.a;da=Math.atan2(Math.sin(da),Math.cos(da));orbit(da,0,p.d/q.d,q.x-p.x,q.y-p.y);return}
   pts.set(e.pointerId,[e.clientX,e.clientY]);
@@ -309,7 +330,7 @@ function fly(){flying=true;const G=geo(S.h),P=G.line,L=plen(P),a0=P[0],a1=P[1],z
  const setFree=v=>{if(v&&anim){cancel();scene()}free=v;$('free').textContent=v?'Done':'Free cam';$('free').className=v?'on':'';keys.clear();stick.stickL=[0,0];stick.stickR=[0,0];show();
   if(v){cancel();flying=false;along=0;if(mode==='slider')seat();else{const f=camT.clone().sub(cam.position);camT.copy(cam.position).add(f);draw3()}}};
 
- return{sync,refresh:()=>{if(built!==S.h||!camT)return false;scene();return true},busy:()=>!!(st||anim||live.drag!=null),fly,draw:draw3,setFree,isFree:()=>free,
+ return{isFree:()=>free,sync,bandLabels,refresh:()=>{if(built!==S.h||!camT)return false;scene();return true},busy:()=>!!(st||anim||live.drag!=null),fly,draw:draw3,setFree,
   // used to compare renders against the video frames
   look:(u,v,y,u2,v2)=>{cancel();const k=H.k,a=H.T([v*k,-u*k]),b=H.T([v2*k,-u2*k]);set([V(a,y),V(b,1)]);draw3()},stop:cancel}
 }
@@ -320,3 +341,5 @@ $('topv').onclick=()=>{triOff();top3=!top3;zoom=false;$('topv').textContent=top3
 $('free').onclick=()=>{if(!G3)return;const v=!G3.isFree();G3.setFree(v);if(!v)render()};
 if(G3)$('zoom').hidden=true;
 S.p=turn();render();addEventListener('resize',()=>G3?G3.draw():render());if(G3&&!(S.hist||[]).some(a=>a[0]===S.h))G3.fly();
+// first time on this phone: ask for name, handicap and yardages
+if(!location.hash.startsWith('#join-')&&(NET?NET.me!=null&&!(S.prof||{})[NET.me]:!S.skip&&!Object.keys(S.prof||{}).length))profile(NET?NET.me:S.p);

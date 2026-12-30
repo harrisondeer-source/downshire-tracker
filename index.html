@@ -23,10 +23,18 @@ table{width:100%;border-collapse:collapse;font-size:14px}td,th{border-bottom:1px
 #view [hidden]{display:none}
 #view #ovl{position:absolute;inset:0;width:100%;height:100%;background:none;border-radius:0;pointer-events:none}
 #tri{position:absolute;left:10px;bottom:10px;background:#000a;padding:6px 12px}
+.wh{position:absolute;right:0;top:50%;width:84px;height:220px;margin-top:-110px;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}#view .wh svg{position:static;width:84px;height:220px;background:none;border-radius:0;display:block}
+#ask{position:absolute;left:10px;right:10px;top:10px;z-index:2;background:#000c;border-radius:10px;padding:6px 6px 6px 12px;font-weight:700}#ask>div{display:flex;gap:8px;align-items:center;justify-content:space-between}#ask>#askgps{margin-top:6px;font-weight:400;font-size:14px}#askgps button{flex:1;padding:8px 4px}#ask>#askgps[hidden]{display:none}#ask small{display:block;font-weight:400}#askok{background:#f4f1e6;color:#10231a;font-weight:800;flex:0 0 64px}
 .big{font-size:30px;line-height:1.1}
 
 </style></head><body><main>
-<div class="row"><button id="tPlay" class="on">Play</button><button id="tRep">Report</button><button id="tFam" hidden>Family</button></div>
+<div class="row"><button id="tPlay" class="on">Play</button><button id="tRep">Report</button><button id="tFam" hidden>Family</button><button id="tProf">Clubs</button></div>
+<section id="prof" hidden>
+ <div class="row" id="profwho"></div>
+ <div id="prof1"><label>Name<input id="profname" maxlength="20" placeholder="Your name" autocomplete="off" style="width:100%;margin:4px 0 12px"></label><label>Handicap<input id="profhcp" type="text" inputmode="decimal" maxlength="5" placeholder="Leave blank for 24" autocomplete="off" style="width:100%;margin:4px 0"></label><p id="profmsg" aria-live="polite"></p><button id="profgo" style="width:100%">Next: club yardages</button><p><button id="profskip">Skip, use 24 handicap for everyone not set up</button></p></div>
+ <div id="prof2" hidden><h2 id="proft" style="margin-bottom:4px"></h2><small id="profd"></small><div id="baglist" style="display:grid;grid-template-columns:1fr 1fr;gap:6px 14px;margin:10px 0"></div><p id="bagmsg" aria-live="polite" style="min-height:1.2em;margin:4px 0"></p><button id="profsave" style="width:100%;background:#f4f1e6;color:#10231a;font-weight:700">Save</button><div class="row"><button id="profback">Name and handicap</button><button id="bagreset">Reset yardages</button></div><button id="bagavg" style="width:100%">Use my averages</button><small id="bagavgt"></small></div>
+ <div id="prof3" hidden><h2 id="proft3"></h2><button id="profnext" style="width:100%;margin-bottom:6px"></button><button id="profplay" style="width:100%">Play</button></div>
+</section>
 <section id="fam" hidden>
  <div id="famoff"><h2>Play on your own phones</h2><p>Start a round and send the link. Everyone logs their own shots and sees everyone else's.</p><button id="famstart" style="width:100%">Start a shared round</button>
   <div class="row"><input id="famin" placeholder="Or type a code" aria-label="Round code" autocomplete="off" autocapitalize="characters" maxlength="120"><button id="famjoin" style="flex:0 0 90px">Join</button></div></div>
@@ -37,18 +45,20 @@ table{width:100%;border-collapse:collapse;font-size:14px}td,th{border-bottom:1px
 <section id="play">
  <div class="row"><button id="prev" style="flex:0 0 52px">‹</button><select id="hd" aria-label="Jump to hole"></select><button id="next" style="flex:0 0 52px">›</button></div>
  <div class="row" id="chips"></div>
- <div id="view"><canvas id="c3" aria-label="3D view of the hole. Drag to place your ball"></canvas><svg id="map" role="img" aria-label="Hole sketch" hidden></svg><svg id="ovl" aria-hidden="true"></svg><div id="tag" hidden></div><button id="tri">Plan shot</button>
+ <div id="view"><canvas id="c3" aria-label="3D view of the hole. Drag to place your ball"></canvas><svg id="map" role="img" aria-label="Hole sketch" hidden></svg><svg id="ovl" aria-hidden="true"></svg><div id="tag" hidden></div><button id="tri">Plan shot</button><div id="wheel" class="wh" role="slider" tabindex="0" aria-label="Club" hidden></div><div id="ask" hidden><div><span><span id="askt" aria-live="polite"></span><small>If not, turn the wheel</small></span><button id="askok">Yes</button></div><div id="askgps"><span>Ball finished at</span><button id="useF">Finger spot</button><button id="useG">GPS spot</button></div></div>
   <div id="track" hidden aria-label="Move along the hole"><i>⚑</i><b></b><i>tee</i></div>
   <div id="stickL" class="stick" hidden aria-label="Move"><b></b></div><div id="stickR" class="stick" hidden aria-label="Look"><b></b></div>
   <button id="ctl" hidden></button></div>
+ <div id="fixes" style="display:grid;gap:6px;margin-top:6px"></div>
+ <div id="gpsinfo" aria-live="polite" style="margin:6px 0" hidden></div>
  <div class="row"><button id="fly">Fly-through</button><button id="topv">Top view</button><button id="free">Free cam</button><button id="zoom">Zoom to green</button></div>
  <div class="row"><button id="gps">GPS</button><button id="here" hidden></button></div>
- <div id="gpsinfo" aria-live="polite" hidden></div>
  <div id="info" style="min-height:2.6em;margin:6px 0"></div>
  <div class="row"><button id="undo">Undo</button><button id="lost">Lost ball</button><button id="pen">+1 penalty</button></div>
  <div class="row"><select id="putts" aria-label="Putts"></select><button id="done">Finish hole</button></div>
  <small>Drag from your ball to where it finished and let go. Next up is whoever is furthest from the pin. Pinch to zoom, two fingers to turn or slide. Free cam: thumb sticks or the hole slider (switch top right); on a computer, W A S D to move, Q and E for height. All 18 holes are traced from top-down course maps (pocketyardage.com) and styled from the TrackMan fly-throughs; holes are placed on real tee platforms and greens from laser survey, and yardages are off the yellow tees. Plan shot: drag the yellow ball to see the distance to it and what it leaves. Ground heights: © Environment Agency, LIDAR 2023, Open Government Licence v3.0.</small>
  <details><summary>Who's playing / new round</summary><div id="names"></div><button id="reset">Clear all shots</button></details>
+ 
 </section>
 <section id="rep" hidden><button id="copy">Copy report text</button><div id="out"></div></section>
 </main><script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script><script>
@@ -282,14 +292,14 @@ m.onpointercancel=()=>{drag=null;render()};
 for(let i=0;i<=8;i++)$('putts').add(new Option(i+(i===1?' putt':' putts'),i));
 $('putts').onchange=()=>{const r=rec();if(r.putts!=null){r.putts=+$('putts').value;save();render()}};
 $('done').onclick=()=>putt(+$('putts').value);
-$('undo').onclick=()=>{const a=(S.hist||[]).pop();if(!a)return;const[h,p,t]=a,r=rec(h,p,true);if(t==='putt')r.putts=null;else if(t==='pen')r.pen=Math.max(0,r.pen-1);else if(t==='lost'){const q=r.s.at(-1);if(q&&q[2]){r.s[r.s.length-1]=q[2];r.pen=Math.max(0,r.pen-1)}}else{r.s.pop();r.putts=null}S.h=h;S.p=p;S.last='';save();render()};
+$('undo').onclick=()=>{club.ask=null;const a=(S.hist||[]).pop();if(!a)return;const[h,p,t]=a,r=rec(h,p,true);if(t==='putt')r.putts=null;else if(t==='pen')r.pen=Math.max(0,r.pen-1);else if(t==='move'){if(r.s[a[3]])r.s[a[3]]=a[4]}else if(t==='lost'){const q=r.s.at(-1);if(q&&q[2]){r.s[r.s.length-1]=q[2];r.pen=Math.max(0,r.pen-1)}}else{r.s.pop();r.putts=null}S.h=h;S.p=p;S.last='';save();render()};
 // a penalty belongs to whoever has just hit, unless another player's name has been tapped
 let picked=null;
 const penFor=()=>{if(picked!=null)return picked;const a=(S.hist||[]).filter(x=>x[0]===S.h).at(-1);return a&&a[2]!=='putt'?a[1]:S.p};
 $('pen').onclick=()=>{const p=penFor();if(rec(S.h,p).putts!=null)return;rec(S.h,p,true).pen++;(S.hist=S.hist||[]).push([S.h,p,'pen']);S.last=S.n[p]+': penalty';save();render()};
 $('lost').onclick=()=>{const p=penFor(),r=rec(S.h,p),q=r.s.at(-1);if(r.putts!=null||!q||q[2]){S.last=q&&q[2]?'Already back at the previous spot':'Log where it went first, then tap Lost ball';status();return}
  const f=r.s.at(-2)||geo(S.h).tee;r.s[r.s.length-1]=[+(f[0]+.2).toFixed(2),f[1],q];r.pen++;(S.hist=S.hist||[]).push([S.h,p,'lost']);picked=null;S.last=S.n[p]+': lost ball, +1, replaying';S.p=turn();save();render()};
-const go=d=>{triOff();picked=null;zoom=false;top3=false;$('topv').textContent='Top view';S.h=(S.h+d+18)%18;S.p=turn();S.last='';save();render();if(G3){G3.setFree(false);G3.fly()}};$('zoom').onclick=()=>{zoom=!zoom;render()};$('prev').onclick=()=>go(-1);$('next').onclick=()=>go(1);
+const go=d=>{triOff();club.ask=null;picked=null;zoom=false;top3=false;$('topv').textContent='Top view';S.h=(S.h+d+18)%18;S.p=turn();S.last='';save();render();if(G3){G3.setFree(false);G3.fly()}};$('zoom').onclick=()=>{zoom=!zoom;render()};$('prev').onclick=()=>go(-1);$('next').onclick=()=>go(1);
 PAR.forEach((p,i)=>$('hd').add(new Option(`Hole ${i+1} · par ${p} · ${Y[i]} yd`,i)));$('hd').onchange=()=>go(+$('hd').value-S.h);
 const labs=[],relabel=()=>labs.forEach(f=>f());
 S.n.forEach((n,p)=>{const w=document.createElement('div');w.className='row';const i=document.createElement('input');i.value=n;i.maxLength=20;i.setAttribute('aria-label','Player '+(p+1));i.style.margin='3px';i.oninput=()=>{S.n[p]=i.value;save();render()};
@@ -300,7 +310,7 @@ let text='';
 function report(){const out=$('out');out.innerHTML='';text='Downshire report\n';
  S.n.forEach((n,p)=>{let tot=0,par=0,held=0,putts=0,tee=[],rows='',maps='',lines=[];
   for(let h=0;h<18;h++){const r=rec(h,p);if(!r.s.length&&r.putts==null)continue;let from=geo(h).tee;
-   const d=r.s.map((to,i)=>{const q=shot(h,from,to[2]||to);from=to;if(!i&&PAR[h]>3)tee.push(q);return`${q.yd} yd (${side(q.off)}${to[2]?', lost':''})`}).join(', ');
+   const d=r.s.map((to,i)=>{const q=shot(h,from,to[2]||to);from=to;if(!i&&PAR[h]>3)tee.push(q);const c=clubOf(h,p,i);return`${c?c.name+' ':''}${q.yd} yd (${side(q.off)}${to[2]?', lost':''})`}).join(', ');
    const sc=score(r);if(sc!=null){tot+=sc;par+=PAR[h];held++;putts+=r.putts}
    rows+=`<tr><td>${h+1}</td><td>${PAR[h]}</td><td>${sc??'–'}</td><td>${d}${r.pen?' +'+r.pen+' pen':''}</td></tr>`;
    lines.push(`H${h+1} (par ${PAR[h]}) score ${sc??'-'}: ${d}`);
@@ -309,11 +319,11 @@ function report(){const out=$('out');out.innerHTML='';text='Downshire report\n';
   const avg=a=>Math.round(a.reduce((x,y)=>x+y,0)/a.length);
   let sum=held?`${tot} strokes over ${held} holes (${tot-par>=0?'+':''}${tot-par}), ${putts} putts. `:'No holes finished yet. ';
   if(tee.length)sum+=`Tee shots (par 4/5): average ${avg(tee.map(q=>q.yd))} yd; ${tee.filter(q=>q.off>=5).length} right, ${tee.filter(q=>q.off<=-5).length} left, ${tee.filter(q=>Math.abs(q.off)<5).length} on line.`;
-  const d=document.createElement('div');d.innerHTML=`<h2></h2><p>${sum}</p><table><tr><th>Hole</th><th>Par</th><th>Score</th><th>Shots</th></tr>${rows}</table><div class="minis">${maps}</div>`;d.querySelector('h2').textContent=n;d.querySelector('h2').style.color=COL[p];out.append(d);
-  text+=`\n${n}: ${sum}\n${lines.join('\n')}\n`});
+  const d=document.createElement('div');d.innerHTML=`<h2></h2><p>${sum}</p><table><tr><th>Hole</th><th>Par</th><th>Score</th><th>Shots</th></tr>${rows}</table>${clubTable(p)}<div class="minis">${maps}</div>`;d.querySelector('h2').textContent=n;d.querySelector('h2').style.color=COL[p];out.append(d);
+  const cl=clubLines(p);text+=`\n${n}: ${sum}\n${lines.join('\n')}\n${cl?'By club (yards)\n'+cl+'\n':''}`});
  if(!out.children.length)out.textContent='No shots logged yet.'}
 
-function tab(r){$('play').hidden=!!r;$('rep').hidden=r!==true;$('fam').hidden=r!=='fam';$('tRep').className=r===true?'on':'';$('tPlay').className=r?'':'on';$('tFam').className=r==='fam'?'on':'';if(r===true)report();else if(!r)render()}
+function tab(r){$('play').hidden=!!r;$('rep').hidden=r!==true;$('fam').hidden=r!=='fam';$('prof').hidden=r!=='prof';$('tProf').className=r==='prof'?'on':'';$('tRep').className=r===true?'on':'';$('tPlay').className=r?'':'on';$('tFam').className=r==='fam'?'on':'';if(r===true)report();else if(!r)render()}
 $('tPlay').onclick=()=>tab(false);$('tRep').onclick=()=>tab(true);
 $('copy').onclick=()=>{navigator.clipboard.writeText(text).then(()=>$('copy').textContent='Copied').catch(()=>$('copy').textContent='Copy blocked')};
 // ---- turn order: everyone tees off, then furthest from the pin plays ----
@@ -323,7 +333,7 @@ function turn(){return NET&&NET.me!=null&&IN().includes(NET.me)?NET.me:nextUp()}
 function nextUp(){const h=S.h,G=geo(h),open=IN().filter(p=>rec(h,p).putts==null);if(!open.length)return IN().includes(S.p)?S.p:IN()[0];
  const tee=open.find(p=>!rec(h,p).s.length);if(tee!=null)return tee;
  const key=p=>{const q=rec(h,p).s.at(-1);return dist(q,G.pin)};return open.sort((a,b)=>key(b)-key(a))[0]}
-function commit(q){picked=null;const from=rec().s.at(-1)||geo(S.h).tee,v=shot(S.h,from,q),p=S.p,r=rec(S.h,p,true);r.s.push(q);r.putts=null;(S.hist=S.hist||[]).push([S.h,p,'s']);S.last=`${S.n[p]}: ${v.yd} yd, ${side(v.off)}`;S.p=turn();save();return{p,from}}
+function commit(q){picked=null;const from=rec().s.at(-1)||geo(S.h).tee,v=shot(S.h,from,q),p=S.p,r=rec(S.h,p,true);logClub(S.h,p,r.s.length,v.yd);r.s.push(q);r.putts=null;(S.hist=S.hist||[]).push([S.h,p,'s']);S.last=`${S.n[p]}: ${v.yd} yd, ${side(v.off)}`;S.p=turn();save();return{p,from}}
 let lastPutt=0;
 function putt(n){if(Date.now()-lastPutt<900||rec().putts!=null)return;if(!rec().s.length){S.last='Log a shot for '+S.n[S.p]+' first';status();return}lastPutt=Date.now();picked=null;const h=S.h,r=rec(h,S.p,true);r.putts=n;(S.hist=S.hist||[]).push([h,S.p,'putt']);S.last=`${S.n[S.p]}: ${score(r)} on hole ${h+1}`;S.p=turn();save();render();
  if(IN().every(p=>rec(h,p).putts!=null)&&h<17)setTimeout(()=>{if(S.h===h&&IN().every(p=>rec(h,p).putts!=null))go(1)},1500)}
@@ -363,13 +373,29 @@ function liveText(){$('gps').textContent=live.on?'GPS on':'GPS';$('gps').classNa
  if(live.on&&!f&&!t)t='Finding you…';
  if(rough&&far-f.acc<150)t=`Rough position only, to about ${f.acc} yd. Waiting for GPS`;else if(f&&!ok)t=far>1760?`You're ${(far/1760).toFixed(1)} miles from this hole`:`You're ${Math.round(far)} yd from this hole. Check the hole number`;
  if(ok){const g=greenFrom(f.q);t=`<b class="big">${g.m}</b> to middle · front <b>${g.f}</b> · back <b>${g.b}</b><br><small>From where you stand, ${age>20?`but this position is ${age} seconds old. Waiting for signal`:`accurate to about ${f.acc} yd${f.acc>12?'. Wait for a better signal':''}`}</small>`}
- $('gpsinfo').innerHTML=t;$('gpsinfo').hidden=!t;$('here').hidden=!ok||done||age>30;$('here').textContent=S.n[S.p]==='Me'?'My ball is here':S.n[S.p]+"'s ball is here"}
+ $('gpsinfo').innerHTML=t;$('gpsinfo').hidden=!t;$('here').hidden=!ok||done||age>30||waits().some(k=>spot(k).p===S.p);fixText();$('here').textContent=S.n[S.p]==='Me'?'My ball is here':S.n[S.p]+"'s ball is here"}
 // a phone standing still can stop sending positions, so ask again, and say when the reading is old
 setInterval(()=>{if(!live.on)return;if(live.fix&&Date.now()-live.fix.t>8000)navigator.geolocation.getCurrentPosition(gotFix,()=>{},{enableHighAccuracy:true,maximumAge:0,timeout:9000});liveText()},5000);
 $('gps').hidden=!CANGPS;$('gps').onclick=()=>gpsOn(!live.on);
 // log the shot where you are standing, instead of dragging
 $('here').onclick=()=>{const f=live.fix;if(!f||rec().putts!=null)return;if(Date.now()-f.t>30000){live.err='';$('gpsinfo').textContent='That position is old. Wait a moment';return}
  if(dist(f.q,ballAt())<=2){$('gpsinfo').textContent='That is where the last shot was logged';return}commit(f.q.map(v=>+v.toFixed(1)));render()};
+// where a ball finished: the finger spot, or where you stand once you reach it. S.gw lists shots waiting for GPS
+const spot=k=>{const[h,p,i]=k.split('-').map(Number),r=rec(h,p);return{h,p,i,r,q:r.s[i],from:i?r.s[i-1]:geo(h).tee}};
+const gpsGood=()=>live.fix&&live.fix.acc<=20&&Date.now()-live.fix.t<30000&&offHole(live.fix.q)<150;
+function moveBall(k){const x=spot(k);if(!x.q||x.q[2]||x.h!==S.h||!gpsGood())return false;const q=live.fix.q.map(v=>+v.toFixed(1));(S.hist=S.hist||[]).push([x.h,x.p,'move',x.i,x.q]);x.r.s[x.i]=q;if(S.gw)delete S.gw[k];
+ const v=shot(x.h,x.from,q);S.last=`${S.n[x.p]}: ${v.yd} yd by GPS, ${side(v.off)}`;picked=null;S.p=turn();save();render();return true}
+const waits=()=>Object.keys(S.gw||{}).filter(k=>{const x=spot(k);return x.h===S.h&&x.q&&!x.q[2]&&x.r.putts==null});
+function askSpot(){const k=club.ask,g=!!(S.gw||{})[k];$('askgps').hidden=!CANGPS;$('useF').className=g?'':'on';$('useG').className=g?'on':''}
+$('useF').onclick=()=>{if(club.ask&&S.gw)delete S.gw[club.ask];save();askSpot();liveText()};
+$('useG').onclick=()=>{const k=club.ask;if(!k)return;(S.gw=S.gw||{})[k]=1;if(!live.on)gpsOn(true);save();
+ // already standing at the ball: take it now
+ if(gpsGood()&&dist(live.fix.q,spot(k).from)>25){moveBall(k);club.ask=k;render()}askSpot();liveText()};
+function fixText(){const w=waits(),own=x=>S.n[x.p]==='Me'?'My':S.n[x.p]+"'s",box=$('fixes'),good=gpsGood();
+ const last=S.d[S.h+'-'+S.p],k=last&&last.s.length?S.h+'-'+S.p+'-'+(last.s.length-1):null,list=w.map(k=>[k,1]);if(live.on&&good&&k&&!w.includes(k)&&last.putts==null&&!last.s.at(-1)[2]&&dist(live.fix.q,last.s.at(-1))>5)list.push([k,0]);
+ const sig=JSON.stringify([list,good,S.n,live.on]);if(box.dataset.k===sig)return;box.dataset.k=sig;box.innerHTML='';
+ for(const[k,wait]of list){const x=spot(k),b=document.createElement('button');b.textContent=wait?(good?`${own(x)} ball finished here`:`${own(x)} ball: waiting for GPS`):`Move ${own(x).replace('My','my')} last ball to here`;if(wait&&good)b.style.cssText='background:#2f8cff;color:#fff;font-weight:700';
+  b.onclick=()=>{if(!live.on){gpsOn(true);return}if(!gpsGood()){liveText();return}if(dist(live.fix.q,x.from)<=2){$('gpsinfo').hidden=false;$('gpsinfo').textContent='You are still where the shot was hit from. Walk to the ball, then tap';return}moveBall(k)};box.append(b)}}
 // planning ball: how far to a spot, and how far it leaves
 function triPoint(){const h=S.h,G=geo(h),from=ballAt(),k=h+'-'+S.p+'-'+rec().s.length;if(live.key!==k||!live.mid){live.key=k;const L=G.line,D=dist(from,G.pin);let c=0,m=null;
   for(let i=1;i<L.length-1;i++){c+=dist(L[i-1],L[i]);if(D>plen(L)-c+30){m=L[i];break}}live.mid=m||[(from[0]+G.pin[0])/2,(from[1]+G.pin[1])/2]}return live.mid}
@@ -382,9 +408,84 @@ function overlay(at,w,h){let s='';const pill=(x,y,t)=>`<g transform="translate($
    const off=(u,v)=>[(u[0]+v[0])/2+38,(u[1]+v[1])/2];s+=pill(...off(a,b),Math.round(dist(f,m)))+pill(...off(b,c),Math.round(dist(m,p)))}}
  // dragging a shot: dotted from where it lands to the hole
  if(live.aim&&dist(live.aim,ballAt())>2){const b=at(live.aim),c=at(geo(S.h).pin),dots=(u,v)=>u&&v?`<path d="M${u}L${v}" stroke="#000" stroke-opacity=".5" stroke-width="5" stroke-linecap="round" stroke-dasharray="0 9"/><path d="M${u}L${v}" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-dasharray="0 9"/>`:'';
-  s+=dots(b,c);if(b)s+=`<text x="${Math.max(44,Math.min(w-90,b[0]+14))}" y="${Math.max(60,Math.min(h-12,b[1]+6))}" fill="#fff" stroke="#000" stroke-width="4" stroke-linejoin="round" paint-order="stroke" font-size="17" font-weight="700">${Math.round(dist(live.aim,geo(S.h).pin))} left</text>`}
+  s+=dots(b,c);if(b)s+=`<text x="${Math.max(44,Math.min(w-(G3?170:90),b[0]+14))}" y="${Math.max(60,Math.min(h-12,b[1]+6))}" fill="#fff" stroke="#000" stroke-width="4" stroke-linejoin="round" paint-order="stroke" font-size="17" font-weight="700">${Math.round(dist(live.aim,geo(S.h).pin))} left</text>`}
  if(live.fix){const q=live.fix.q,a=at(q),e=at([q[0]+live.fix.acc,q[1]]);if(a){const r=e?Math.max(12,Math.min(90,Math.hypot(e[0]-a[0],e[1]-a[1]))):12;s+=`<circle cx="${a[0]}" cy="${a[1]}" r="${r}" fill="#2f8cff" fill-opacity=".22"/><circle cx="${a[0]}" cy="${a[1]}" r="8" fill="#2f8cff" stroke="#fff" stroke-width="3"/>`}}
- $('ovl').innerHTML=s}
+ $('ovl').innerHTML=s;wheel()}
+// ---- clubs: which one a shot needs, the wheel on the right, and confirming what was hit ----
+// Shot Scope's published men's averages (total yards) at handicap 0, 5, 10, 15, 20 and 25
+const HCP=[0,5,10,15,20,25],CLUBS=[['D','Driver','#f6a5a5',[285,261,259,236,225,204]],['3W','3 wood','#f9c49a',[261,234,227,215,195,178]],['Hy','Hybrid','#f8e29a',[237,216,214,197,180,162]],['4i','4 iron','#ebeb9c',[223,201,199,186,169,151]],['5i','5 iron','#d5ec9f',[200,183,187,169,162,143]],['6i','6 iron','#a9e3a6',[185,172,171,162,151,137]],['7i','7 iron','#9fe5cb',[178,164,161,154,146,132]],['8i','8 iron','#a0dcee',[166,153,150,146,138,122]],['9i','9 iron','#a6c1f4',[155,139,140,136,129,108]],['PW','Pitching wedge','#bdb0f3',[141,126,127,121,108,90]],['GW','Gap wedge','#d9b0ef',[126,109,110,104,94,79]],['SW','Sand wedge','#f3b0dc',[105,86,98,84,85,80]],['LW','Lob wedge','#f5bcc4',[86,71,79,75,78,49]]].map(([id,name,col,t])=>({id,name,col,t:t.map((_,i)=>Math.min(...t.slice(0,i+1)))}));
+// handicap to yards: straight between the published points, easing down beyond 25 (an estimate), and wedges kept apart
+const hcpOf=p=>{const h=(S.hcp||{})[p];return Number.isFinite(h)?h:24};
+function typical(id,h){const t=CLUBS.find(c=>c.id===id).t,k=Math.max(0,Math.min(25,h)),i=Math.min(4,Math.floor(k/5));let y=(t[i]+(t[i+1]-t[i])*(k/5-i))*(1-Math.max(0,Math.min(54,h)-25)*.006);
+ if(id==='SW')y=Math.min(y,typical('GW',h)-8);if(id==='LW')y=Math.min(y,typical('SW',h)-10);return Math.round(y)}
+// a 4 iron starts in the bag only below 15
+const defYd=(p,id)=>id==='4i'&&hcpOf(p)>=15?0:typical(id,hcpOf(p));
+const clubName=id=>(CLUBS.find(c=>c.id===id)||{}).name||'';
+const bag=p=>{const b=(S.bag||{})[p]||{};return CLUBS.map(c=>({...c,yd:b[c.id]??defYd(p,c.id)})).filter(c=>c.yd>0).sort((a,b)=>b.yd-a.yd)};
+const club={pick:null,aim:null,ask:null,touch:0,key:''};
+const onTee=()=>!rec().s.length;
+// nearest club to a distance; the driver only comes out on the tee
+function clubFor(d,p=S.p,tee=onTee()){const b=bag(p).filter(c=>tee||c.id!=='D');return(b.length?b:bag(p)).reduce((a,c)=>Math.abs(c.yd-d)<Math.abs(a.yd-d)?c:a).id}
+const shotKey=()=>S.h+'-'+S.p+'-'+rec().s.length;
+function clubNow(){if(club.key!==shotKey()){club.key=shotKey();club.pick=null}
+ if(club.ask)return(S.clb||{})[club.ask]||clubFor(100);
+ return club.pick||clubFor(live.aim?dist(ballAt(),live.aim):dist(ballAt(),geo(S.h).pin))}
+const bandsOn=()=>!club.ask&&rec().putts==null&&!live.tri&&(!!live.aim||Date.now()-club.touch<3500);
+// called by commit(): remember the club, then ask
+function logClub(h,p,i,d){const k=h+'-'+p+'-'+i;(S.clb=S.clb||{})[k]=club.key===k&&club.pick?club.pick:clubFor(d,p,i===0);club.ask=k;club.pick=null;club.touch=0}
+function askDone(){club.ask=null;wheel()}
+function wheel(){const el=$('wheel'),off=!G3||(G3.isFree&&G3.isFree())||live.tri||rec().putts!=null&&!club.ask;el.hidden=!!off;$('ask').hidden=!club.ask||!!off;if(off)return;
+ const p=club.ask?+club.ask.split('-')[1]:S.p,b=bag(p),id=clubNow();let s=Math.max(0,b.findIndex(c=>c.id===id));club.at=s;
+ const key=[p,id,club.pick,club.ask,b.map(c=>c.id+c.yd)].join();if(el.dataset.k===key)return;el.dataset.k=key;
+ el.innerHTML='<svg viewBox="0 0 84 220" aria-hidden="true"><circle cx="112" cy="110" r="108" fill="#000" fill-opacity=".55"/>'+b.map((c,i)=>{const a=(i-s)*19*Math.PI/180;if(Math.abs(i-s)>4)return'';const x=112-84*Math.cos(a),y=110+84*Math.sin(a)*1.12,on=i===s;return`<circle cx="${x}" cy="${y}" r="${on?21:13}" fill="${c.col}" fill-opacity="${on?1:.85-.12*Math.abs(i-s)}"${on?` stroke="#fff" stroke-width="${club.pick?4:2}"`:''}/><text x="${x}" y="${y+(on?1:4)}" text-anchor="middle" font-size="${on?16:11}" font-weight="800" fill="#10231a">${c.id}</text>${on?`<text x="${x}" y="${y+13}" text-anchor="middle" font-size="10" font-weight="700" fill="#10231a">${c.yd}</text>`:''}`}).join('')+'</svg>';
+ el.setAttribute('aria-valuetext',clubName(id));
+ if(club.ask){const who=S.n[p];$('askt').textContent=(who==='Me'?'You':who)+' hit '+clubName(id)+'?';askSpot();}}
+function setClub(id){if(club.ask){(S.clb=S.clb||{})[club.ask]=id;save()}else{clubNow();club.pick=id;club.touch=Date.now();clearTimeout(club.t);club.t=setTimeout(()=>{if(G3&&!live.aim)G3.draw()},3600)}wheel();if(G3&&!live.aim)G3.draw()}
+{const el=$('wheel');let id=null,y=0,at=0,moved=false;
+ const b=()=>bag(club.ask?+club.ask.split('-')[1]:S.p),go2=i=>{const l=b(),c=l[Math.max(0,Math.min(l.length-1,i))];if(c&&c.id!==clubNow())setClub(c.id)};
+ el.onpointerdown=e=>{id=e.pointerId;el.setPointerCapture(id);y=e.clientY;at=club.at||0;moved=false;if(!club.ask){club.touch=Date.now();if(G3)G3.draw()}};
+ el.onpointermove=e=>{if(e.pointerId!==id)return;const n=Math.round((y-e.clientY)/24);if(n)moved=true;if(moved)go2(at+n)};
+ el.onpointerup=e=>{if(e.pointerId!==id)return;id=null;if(!moved){const r=el.getBoundingClientRect();const n=Math.round((e.clientY-r.top-r.height/2)/(r.height/7.6));if(n)go2(at+n);else if(club.ask)askDone();else if(club.pick){club.pick=null;wheel();if(G3)G3.draw()}}};
+ el.onpointercancel=()=>id=null;
+ el.onkeydown=e=>{const d={ArrowUp:-1,ArrowDown:1}[e.key];if(d){e.preventDefault();go2((club.at||0)+d)}};
+ $('askok').onclick=askDone}
+// ---- clubs: averages from logged shots, and the editor for each player's bag ----
+const clubOf=(h,p,i)=>CLUBS.find(c=>c.id===(S.clb||{})[h+'-'+p+'-'+i]);
+// full shots only: a lost ball, or anything started within 40 yd of the pin, says nothing about how far a club goes
+function clubStats(p){const by=new Map();
+ for(let h=0;h<18;h++){let from=geo(h).tee;rec(h,p).s.forEach((to,i)=>{const c=clubOf(h,p,i);if(c&&!to[2]&&dist(from,geo(h).pin)>=40){const q=shot(h,from,to);if(!by.has(c.id))by.set(c.id,[]);by.get(c.id).push(q)}from=to})}
+ return CLUBS.filter(c=>by.has(c.id)).map(c=>{const a=by.get(c.id),n=a.length,mean=l=>Math.round(l.reduce((x,q)=>x+q,0)/l.length),R=a.filter(q=>q.off>=5).map(q=>q.off),L=a.filter(q=>q.off<=-5).map(q=>-q.off),ok=n-R.length-L.length;
+  const miss=R.length>L.length&&R.length>ok?`${mean(R)} right`:L.length>R.length&&L.length>ok?`${mean(L)} left`:ok>=R.length+L.length?'on line':'both sides';
+  return{id:c.id,name:c.name,n,avg:mean(a.map(q=>q.yd)),max:Math.max(...a.map(q=>q.yd)),miss}})}
+function clubTable(p){const a=clubStats(p);return a.length?`<h3 style="font-size:15px;margin:10px 0 2px">By club</h3><table><tr><th>Club</th><th>Shots</th><th>Average</th><th>Longest</th><th>Usual miss</th></tr>${a.map(c=>`<tr><td>${c.name}</td><td>${c.n}</td><td>${c.avg}</td><td>${c.max}</td><td>${c.miss}</td></tr>`).join('')}</table><small>Yards. Leaves out lost balls and shots from inside 40 yd.</small>`:''}
+const clubLines=p=>clubStats(p).map(c=>`${c.name}: ${c.n} shot${c.n>1?'s':''}, average ${c.avg}, longest ${c.max}, ${c.miss}`).join('\n');
+let bagP=0;const inBag=(p,id)=>{const v=((S.bag||{})[p]||{})[id];return v===undefined?defYd(p,id):v};
+function setBag(p,id,v){S.bag=S.bag||{};S.bag[p]=S.bag[p]||{};if(v===defYd(p,id))delete S.bag[p][id];else S.bag[p][id]=v}
+function bagSay(t){$('bagmsg').textContent=t}
+function bagEdit(){
+ const l=$('baglist');l.innerHTML='';CLUBS.forEach(c=>{const lab=document.createElement('label'),i=document.createElement('input');lab.textContent=c.name;lab.style.cssText='display:flex;align-items:center;justify-content:space-between;gap:6px;min-width:0';
+  i.type='number';i.inputMode='numeric';i.min=0;i.max=350;i.id='bag-'+c.id;i.value=inBag(bagP,c.id)||'';i.placeholder=typical(c.id,hcpOf(bagP));i.style.cssText='width:76px;font-size:16px';
+  i.onchange=()=>{let v=i.value.trim()===''?0:Math.round(+i.value);if(!Number.isFinite(v)||v<0)v=0;
+   if(!v&&CLUBS.filter(x=>x.id!==c.id&&inBag(bagP,x.id)>0).length<2){bagSay('Keep at least two clubs in the bag');i.value=inBag(bagP,c.id)||'';return}
+   const q=v?Math.max(10,Math.min(350,v)):0;bagSay(q!==v?'Yardages can be 10 to 350':q?'':c.name+' is out of the bag');i.value=q||'';setBag(bagP,c.id,q);save();render()};
+  lab.append(i);l.append(lab)});
+ const a=clubStats(bagP).filter(c=>c.n>=3);$('bagavg').disabled=!a.length;$('bagavg').style.opacity=a.length?'':'.5';$('bagavgt').textContent=a.length?'From your shots: '+a.map(c=>`${c.name} ${c.avg}`).join(', '):'Log 3 or more shots with a club to use your own average'}
+$('bagavg').onclick=()=>{const a=clubStats(bagP).filter(c=>c.n>=3);if(!a.length)return;a.forEach(c=>setBag(bagP,c.id,Math.max(10,Math.min(350,c.avg))));save();render();bagEdit();bagSay(`Updated ${a.length} club${a.length>1?'s':''}`)};
+$('bagreset').onclick=()=>{if(S.bag)delete S.bag[bagP];save();render();bagEdit();bagSay('Back to the yardages for handicap '+hcpOf(bagP))};
+// ---- profile: name, then handicap, then the yardages that handicap suggests ----
+const isMine=()=>NET&&NET.me!=null,shown=n=>n==='Me'?'':n;
+function profile(p=isMine()?NET.me:S.p,step=1){bagP=p;tab('prof');[1,2,3].forEach(k=>$('prof'+k).hidden=k!==step);
+ const w=$('profwho');w.innerHTML='';w.hidden=isMine();S.n.forEach((n,q)=>{if(!IN().includes(q))return;const b=document.createElement('button');b.textContent=n;b.className=q===p?'on':'';b.onclick=()=>profile(q);w.append(b)});
+ if(step===1){$('profname').value=shown(S.n[p]);const h=(S.hcp||{})[p];$('profhcp').value=Number.isFinite(h)?h:'';$('profmsg').textContent=''}
+ if(step===2){const own=Object.keys((S.bag||{})[p]||{}).length;$('proft').textContent=`${S.n[p]==='Me'?'Your':S.n[p]+"'s"} yardages`;$('profd').textContent=`Typical for a ${hcpOf(p)} handicap, roll included. Change any that are different, and clear any club not in the bag.`;bagSay(own?`${own} club${own>1?'s are':' is'} set by hand and kept`:'');bagEdit()}
+ if(step===3){const next=isMine()?undefined:IN().find(q=>!(S.prof||{})[q]);$('proft3').textContent=`${S.n[p]==='Me'?'You are':S.n[p]+' is'} set up`;$('profnext').hidden=next===undefined;if(next!==undefined){$('profnext').textContent='Set up '+S.n[next];$('profnext').onclick=()=>profile(next)}}
+ scrollTo(0,0)}
+$('profgo').onclick=()=>{const n=$('profname').value.trim().slice(0,20),t=$('profhcp').value.trim(),h=Math.round(parseFloat(t.replace(',','.'))*10)/10;if(t&&!(h>=0&&h<=54)){$('profmsg').textContent='Handicap should be 0 to 54';return}
+ if(n)S.n[bagP]=n;S.hcp=S.hcp||{};if(t)S.hcp[bagP]=h;else delete S.hcp[bagP];save();names();if(NET){note();famText()}profile(bagP,2)};
+$('profback').onclick=()=>profile(bagP,1);
+$('profsave').onclick=()=>{(S.prof=S.prof||{})[bagP]=1;save();if(isMine())tab(false);else profile(bagP,3)};
+$('profplay').onclick=()=>tab(false);$('tProf').onclick=()=>profile();
+$('profskip').onclick=()=>{S.skip=1;save();tab(false)};
 // ---- shared rounds: every phone keeps its own copy and swaps changes through Supabase ----
 const NKEY='downshire-net';let NET=null,rounds=[];
 try{const o=JSON.parse(localStorage.getItem(NKEY))||{};NET=o.net||null;rounds=o.rounds||[]}catch(e){}
@@ -394,12 +495,15 @@ const keepNet=()=>{if(CANSHARE)try{localStorage.setItem(NKEY,JSON.stringify({net
 async function rpc(fn,body){const c=new AbortController(),t=setTimeout(()=>c.abort(),12000);
  try{const r=await fetch(SB.url+'/rest/v1/rpc/'+fn,{method:'POST',headers:{apikey:SB.key,'Content-Type':'application/json'},body:JSON.stringify(body||{}),signal:c.signal});if(!r.ok)throw new Error('server '+r.status);return await r.json()}finally{clearTimeout(t)}}
 // the round as small pieces: one per player per hole, so two people never overwrite each other
-function pieces(){const o={};for(const k in S.d){const n=S.d[k].s.length,t=[];for(let i=0;i<n;i++)t.push((S.sty||{})[k+'-'+i]||null);o['d:'+k]=JSON.stringify({d:S.d[k],t})}
- S.n.forEach((n,p)=>o['n:'+p]=JSON.stringify(n));o.out=JSON.stringify(S.out||[]);return o}
+function pieces(){const o={};for(const k in S.d){const n=S.d[k].s.length,t=[],c=[];for(let i=0;i<n;i++){t.push((S.sty||{})[k+'-'+i]||null);c.push((S.clb||{})[k+'-'+i]||null)}o['d:'+k]=JSON.stringify({d:S.d[k],t,c})}
+ S.n.forEach((n,p)=>o['n:'+p]=JSON.stringify({n,h:(S.hcp||{})[p]??null,b:(S.bag||{})[p]||{},s:(S.prof||{})[p]?1:0}));o.out=JSON.stringify(S.out||[]);return o}
 const goodRec=d=>d&&Array.isArray(d.s)&&d.s.length<60&&d.s.every(q=>Array.isArray(q)&&Number.isFinite(q[0])&&Number.isFinite(q[1]))&&Number.isFinite(d.pen)&&(d.putts===null||Number.isFinite(d.putts));
-function putPiece(k,v){if(k[0]==='n'){if(typeof v==='string')S.n[+k[2]]=v.slice(0,20)}else if(k==='out'){if(Array.isArray(v)&&v.length<4)S.out=v.filter(p=>[0,1,2,3].includes(p))}
- else if(v&&goodRec(v.d)){const id=k.slice(2);S.d[id]=v.d;S.sty=S.sty||{};for(const x in S.sty)if(x.startsWith(id+'-'))delete S.sty[x];(v.t||[]).forEach((n,i)=>{if(SHAPE_OK(n))S.sty[id+'-'+i]=n})}}
+function putPiece(k,v){if(k[0]==='n'){const p=+k[2];if(typeof v==='string')v={n:v};if(!v||typeof v.n!=='string')return;S.n[p]=v.n.slice(0,20);S.hcp=S.hcp||{};S.bag=S.bag||{};S.prof=S.prof||{};
+  if(Number.isFinite(v.h)&&v.h>=0&&v.h<=54)S.hcp[p]=v.h;else delete S.hcp[p];const b={};for(const c of CLUBS){const y=v.b&&v.b[c.id];if(y===0||Number.isInteger(y)&&y>=10&&y<=350)b[c.id]=y}S.bag[p]=b;if(v.s)S.prof[p]=1;else delete S.prof[p]}else if(k==='out'){if(Array.isArray(v)&&v.length<4)S.out=v.filter(p=>[0,1,2,3].includes(p))}
+ else if(v&&goodRec(v.d)){const id=k.slice(2);S.d[id]=v.d;S.sty=S.sty||{};for(const x in S.sty)if(x.startsWith(id+'-'))delete S.sty[x];(v.t||[]).forEach((n,i)=>{if(SHAPE_OK(n))S.sty[id+'-'+i]=n});S.clb=S.clb||{};for(const x in S.clb)if(x.startsWith(id+'-'))delete S.clb[x];(v.c||[]).forEach((n,i)=>{if(CLUBS.some(c=>c.id===n))S.clb[id+'-'+i]=n})}}
 const SHAPE_OK=n=>typeof n==='string'&&/^[A-Z][a-z ]{2,24}$/.test(n);
+// a phone updated from before profiles existed: its bare names are not news, so don't send them over someone's profile
+if(NET)S.n.forEach((n,p)=>{if(NET.base['n:'+p]===JSON.stringify(n)&&!(S.prof||{})[p]){NET.base['n:'+p]=pieces()['n:'+p];NET.since=0}});
 const waiting=()=>{if(!NET)return[];const now=pieces();return Object.keys(now).filter(k=>now[k]!==NET.base[k])};
 async function swap(){if(!NET||busyNet)return;busyNet=true;const net=NET;
  try{const now=pieces(),dirty=waiting();
@@ -432,7 +536,7 @@ const btn=(t,f,on)=>{const b=document.createElement('button');b.textContent=t;b.
 function famText(){if(!CANSHARE)return;const w=waiting().length;$('famoff').hidden=!!NET;$('famon').hidden=!NET;$('reset').hidden=!!NET;
  $('tFam').textContent=NET?(netState==='off'||netState==='gone'?'Family !':'Family ●'):'Family';
  if(NET){$('famcode').textContent=NET.code;$('famstate').textContent=netState==='gone'?'This round no longer exists on the server':netState==='off'?`No connection. ${w} change${w===1?'':'s'} saved on this phone, waiting to send`:w?'Sending…':lastOk?'Everyone is up to date':'Connecting…';
-  const m=$('famme');m.innerHTML='';S.n.forEach((n,p)=>m.append(btn(n,()=>{NET.me=NET.me===p?null:p;picked=null;S.p=turn();note();keepNet();render();famText()},NET.me===p)));$('famask').textContent=NET.me==null?'Who are you? Tap your name':'This phone logs for '+S.n[NET.me]}
+  const m=$('famme');m.innerHTML='';S.n.forEach((n,p)=>m.append(btn(n,()=>{NET.me=NET.me===p?null:p;picked=null;S.p=turn();note();keepNet();render();famText();if(NET.me!=null&&!(S.prof||{})[NET.me])profile(NET.me)},NET.me===p)));$('famask').textContent=NET.me==null?'Who are you? Tap your name':'This phone logs for '+S.n[NET.me]}
  const l=$('famold');l.innerHTML='';rounds.filter(r=>!NET||r.code!==NET.code).forEach(r=>l.append(btn(`${r.date} · ${r.code}`,()=>{if(NET&&waiting().length){say('Wait until your changes are sent');return}joinRound(r.code,r.date)})));$('famoldt').hidden=!l.children.length}
 function names(){document.querySelectorAll('#names input').forEach((i,p)=>{if(document.activeElement!==i)i.value=S.n[p]});if(typeof relabel==='function')relabel()}
 if(CANSHARE){$('tFam').hidden=false;$('tFam').onclick=()=>{tab('fam');famText()};$('famstart').onclick=startRound;$('famjoin').onclick=()=>joinRound($('famin').value);$('famleave').onclick=leave;
@@ -648,7 +752,28 @@ function make3(){
  function draw3(){const w=cv.clientWidth,h=cv.clientHeight;if(!w||!camT)return;R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();
   const down=(cam.position.y-camT.y)/cam.position.distanceTo(camT)>.9;sc.fog.near=down?3000:free?800:300;sc.fog.far=down?6000:free?3200:2600;SKY.position.set(cam.position.x,-20,cam.position.z);
   balls.forEach(b=>b.scale.setScalar(Math.max(.35,cam.position.distanceTo(b.position)*(b.userData.me?.011:.0075))));
-  extras.forEach(s=>{const z=Math.max(3,cam.position.distanceTo(s.position)*.078);s.scale.set(z,z/2,1)});light();R.render(sc,cam);cam.updateMatrixWorld();overlay(p=>{const v=V(p,.5).project(cam);return v.z<1?[(v.x+1)/2*w,(1-v.y)/2*h]:null},w,h)}
+  extras.forEach(s=>{const z=Math.max(3,cam.position.distanceTo(s.position)*.078);s.scale.set(z,z/2,1)});bandSync();light();R.render(sc,cam);cam.updateMatrixWorld();const px=p=>{const v=V(p,.5).project(cam);return v.z<1?[(v.x+1)/2*w,(1-v.y)/2*h]:null};overlay(px,w,h);if(bandG.visible)$('ovl').insertAdjacentHTML('afterbegin',bandText(px,w,h))}
+ // ---- how far each club goes: soft rings on the ground around the ball, cached until the ball, hole, player or clubs change ----
+ const bandG=new T.Group(),bandAt=[];let bandKey='',bandSel=null;sc.add(bandG);
+ function bandBuild(from,list){bandG.children.slice().forEach(m=>{bandG.remove(m);m.geometry.dispose();m.material.dispose()});bandAt.length=0;
+  const G=geo(S.h),L=G.line,HALF=32*Math.PI/180,far=Math.max(...G.green.map(p=>dist(from,p)))+40;let aim=G.pin,c=0;
+  for(let i=1;i<L.length-1;i++){c+=dist(L[i-1],L[i]);if(dist(from,G.pin)>plen(L)-c+30){aim=L[i];break}}
+  const face=Math.atan2(aim[1]-from[1],aim[0]-from[0]),n=list.length;
+  list.forEach((q,i)=>{const lo=i<n-1?(q.yd+list[i+1].yd)/2:q.yd-(i?(list[i-1].yd-q.yd)/2:8),hi=Math.min(far,i?(q.yd+list[i-1].yd)/2:q.yd+(n>1?(q.yd-list[1].yd)/2:8)),r0=Math.max(3,lo);if(hi-r0<1)return;
+   const rows=Math.max(1,Math.ceil((hi-r0)/2.5)),cols=Math.max(12,Math.ceil(hi*HALF*2/3)),pos=[],rgb=[],ix=[],k=new T.Color(q.col);if(R.outputEncoding===T.sRGBEncoding)k.convertSRGBToLinear();
+   for(let a=0;a<=rows;a++)for(let b=0;b<=cols;b++){const r=r0+(hi-r0)*a/rows,u=b/cols*2-1,w=face+u*HALF,x=from[0]+Math.cos(w)*r,z=from[1]+Math.sin(w)*r,e=Math.min(1,(1-Math.abs(u))/.3);
+     pos.push(x,hgt(x,z)+.4,z);rgb.push(k.r,k.g,k.b,e*e*(3-2*e));if(a<rows&&b<cols){const v=a*(cols+1)+b;ix.push(v,v+1,v+cols+1,v+1,v+cols+2,v+cols+1)}}
+   const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('color',new T.Float32BufferAttribute(rgb,4));g.setIndex(ix);
+   const m=new T.Mesh(g,new T.MeshBasicMaterial({vertexColors:true,transparent:true,opacity:.42,depthWrite:false,side:2,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-4}));m.userData.id=q.id;m.renderOrder=-1;bandG.add(m);
+   // label a little left of the line, clear of the shot being drawn
+   const r=(r0+hi)/2,w=face-.2;bandAt.push({id:q.id,t:q.id+' '+q.yd,p:[from[0]+Math.cos(w)*r,from[1]+Math.sin(w)*r]})})}
+ function bandSync(){const on=typeof bandsOn==='function'&&bandsOn()&&rec().putts==null;bandG.visible=on;if(!on)return;const from=ballAt(),list=bag(S.p).filter(q=>q.yd>0&&(q.id!=='D'||!rec().s.length)).sort((a,b)=>b.yd-a.yd),key=[S.h,S.p,from[0],from[1],list.map(q=>q.id+q.yd+q.col)].join();
+  if(key!==bandKey){bandBuild(from,list);bandKey=key;bandSel=null}
+  const id=clubNow();if(id!==bandSel){bandSel=id;bandG.children.forEach(m=>m.material.opacity=m.userData.id===id?.72:.42)}}
+ const bandLabels=()=>bandG.visible?bandAt.map(q=>({p:q.p,t:q.t,sel:q.id===bandSel})):[];
+ function bandText(at,w,h){let s='';const used=[];for(const q of bandLabels().sort((a,b)=>b.sel-a.sel)){const v=at(q.p);if(!v)continue;const f=q.sel?15:12,W2=q.t.length*f*.3+4,x=v[0],y=v[1];
+   if(x<W2||x>w-W2-($('wheel').hidden?0:72)||y<46||y>h-10||used.some(o=>Math.abs(o[0]-x)<o[2]+W2&&Math.abs(o[1]-y)<(o[3]+f)/2+3))continue;used.push([x,y,W2,f]);
+   s+=`<text x="${x.toFixed(1)}" y="${(y+f*.35).toFixed(1)}" text-anchor="middle" fill="#fff" stroke="#000" stroke-opacity=".7" stroke-width="3" stroke-linejoin="round" paint-order="stroke" font-size="${f}" font-weight="700">${String(q.t).replace(/[<&]/g,'')}</text>`}return s}
  function set(v){cam.position.copy(v[0]);camT=v[1].clone();cam.lookAt(camT)}
  function run(ms,step,end){cancel();const t0=performance.now();const tick=t=>{const q=Math.max(0,Math.min(1,(t-t0)/ms));step(q);draw3();if(q<1)anim=requestAnimationFrame(tick);else{anim=null;end&&end()}};anim=requestAnimationFrame(tick)}
  const cancel=()=>{if(anim)cancelAnimationFrame(anim);anim=null};
@@ -703,7 +828,7 @@ function fly(){flying=true;const G=geo(S.h),P=G.line,L=plen(P),a0=P[0],a1=P[1],z
   if(live.tri){const rc=cv.getBoundingClientRect(),v=V(triPoint(),.5).project(cam);if(Math.hypot(e.clientX-rc.left-(v.x+1)/2*rc.width,e.clientY-rc.top-(1-v.y)/2*rc.height)<44){live.drag=e.pointerId;return}}
   // only a drag that starts on the player's ball counts, so a stray touch or swipe logs nothing
   {const rc=cv.getBoundingClientRect(),v=balls[S.p].position.clone().project(cam),bx=rc.left+(v.x+1)/2*rc.width,by=rc.top+(1-v.y)/2*rc.height;if(Math.hypot(e.clientX-bx,e.clientY-by)>60)return}
-  const c=cam.clone();c.updateMatrixWorld();st={cam:c,back:[cam.position.clone(),camT.clone()],a:null,r:Math.random(),x0:e.clientX,y0:e.clientY,span:Math.max(140,e.clientY-cv.getBoundingClientRect().top-24),full:Math.min(300,dist(rec().s.at(-1)||geo(S.h).tee,geo(S.h).pin)+25)};aimAt(e);chase()};
+  const c=cam.clone();c.updateMatrixWorld();if(club.ask)askDone();st={cam:c,back:[cam.position.clone(),camT.clone()],a:null,r:Math.random(),x0:e.clientX,y0:e.clientY,span:Math.max(140,e.clientY-cv.getBoundingClientRect().top-24),full:Math.min(300,dist(rec().s.at(-1)||geo(S.h).tee,geo(S.h).pin)+25)};aimAt(e);chase()};
  cv.onpointermove=e=>{const was=pts.get(e.pointerId);if(!was)return;
   if(pts.size>1){const p=pair();pts.set(e.pointerId,[e.clientX,e.clientY]);const q=pair();let da=q.a-p.a;da=Math.atan2(Math.sin(da),Math.cos(da));orbit(da,0,p.d/q.d,q.x-p.x,q.y-p.y);return}
   pts.set(e.pointerId,[e.clientX,e.clientY]);
@@ -751,7 +876,7 @@ function fly(){flying=true;const G=geo(S.h),P=G.line,L=plen(P),a0=P[0],a1=P[1],z
  const setFree=v=>{if(v&&anim){cancel();scene()}free=v;$('free').textContent=v?'Done':'Free cam';$('free').className=v?'on':'';keys.clear();stick.stickL=[0,0];stick.stickR=[0,0];show();
   if(v){cancel();flying=false;along=0;if(mode==='slider')seat();else{const f=camT.clone().sub(cam.position);camT.copy(cam.position).add(f);draw3()}}};
 
- return{sync,refresh:()=>{if(built!==S.h||!camT)return false;scene();return true},busy:()=>!!(st||anim||live.drag!=null),fly,draw:draw3,setFree,isFree:()=>free,
+ return{isFree:()=>free,sync,bandLabels,refresh:()=>{if(built!==S.h||!camT)return false;scene();return true},busy:()=>!!(st||anim||live.drag!=null),fly,draw:draw3,setFree,
   // used to compare renders against the video frames
   look:(u,v,y,u2,v2)=>{cancel();const k=H.k,a=H.T([v*k,-u*k]),b=H.T([v2*k,-u2*k]);set([V(a,y),V(b,1)]);draw3()},stop:cancel}
 }
@@ -762,5 +887,7 @@ $('topv').onclick=()=>{triOff();top3=!top3;zoom=false;$('topv').textContent=top3
 $('free').onclick=()=>{if(!G3)return;const v=!G3.isFree();G3.setFree(v);if(!v)render()};
 if(G3)$('zoom').hidden=true;
 S.p=turn();render();addEventListener('resize',()=>G3?G3.draw():render());if(G3&&!(S.hist||[]).some(a=>a[0]===S.h))G3.fly();
+// first time on this phone: ask for name, handicap and yardages
+if(!location.hash.startsWith('#join-')&&(NET?NET.me!=null&&!(S.prof||{})[NET.me]:!S.skip&&!Object.keys(S.prof||{}).length))profile(NET?NET.me:S.p);
 
 </script></body></html>

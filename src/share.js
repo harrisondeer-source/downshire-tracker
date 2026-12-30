@@ -7,12 +7,15 @@ const keepNet=()=>{if(CANSHARE)try{localStorage.setItem(NKEY,JSON.stringify({net
 async function rpc(fn,body){const c=new AbortController(),t=setTimeout(()=>c.abort(),12000);
  try{const r=await fetch(SB.url+'/rest/v1/rpc/'+fn,{method:'POST',headers:{apikey:SB.key,'Content-Type':'application/json'},body:JSON.stringify(body||{}),signal:c.signal});if(!r.ok)throw new Error('server '+r.status);return await r.json()}finally{clearTimeout(t)}}
 // the round as small pieces: one per player per hole, so two people never overwrite each other
-function pieces(){const o={};for(const k in S.d){const n=S.d[k].s.length,t=[];for(let i=0;i<n;i++)t.push((S.sty||{})[k+'-'+i]||null);o['d:'+k]=JSON.stringify({d:S.d[k],t})}
- S.n.forEach((n,p)=>o['n:'+p]=JSON.stringify(n));o.out=JSON.stringify(S.out||[]);return o}
+function pieces(){const o={};for(const k in S.d){const n=S.d[k].s.length,t=[],c=[];for(let i=0;i<n;i++){t.push((S.sty||{})[k+'-'+i]||null);c.push((S.clb||{})[k+'-'+i]||null)}o['d:'+k]=JSON.stringify({d:S.d[k],t,c})}
+ S.n.forEach((n,p)=>o['n:'+p]=JSON.stringify({n,h:(S.hcp||{})[p]??null,b:(S.bag||{})[p]||{},s:(S.prof||{})[p]?1:0}));o.out=JSON.stringify(S.out||[]);return o}
 const goodRec=d=>d&&Array.isArray(d.s)&&d.s.length<60&&d.s.every(q=>Array.isArray(q)&&Number.isFinite(q[0])&&Number.isFinite(q[1]))&&Number.isFinite(d.pen)&&(d.putts===null||Number.isFinite(d.putts));
-function putPiece(k,v){if(k[0]==='n'){if(typeof v==='string')S.n[+k[2]]=v.slice(0,20)}else if(k==='out'){if(Array.isArray(v)&&v.length<4)S.out=v.filter(p=>[0,1,2,3].includes(p))}
- else if(v&&goodRec(v.d)){const id=k.slice(2);S.d[id]=v.d;S.sty=S.sty||{};for(const x in S.sty)if(x.startsWith(id+'-'))delete S.sty[x];(v.t||[]).forEach((n,i)=>{if(SHAPE_OK(n))S.sty[id+'-'+i]=n})}}
+function putPiece(k,v){if(k[0]==='n'){const p=+k[2];if(typeof v==='string')v={n:v};if(!v||typeof v.n!=='string')return;S.n[p]=v.n.slice(0,20);S.hcp=S.hcp||{};S.bag=S.bag||{};S.prof=S.prof||{};
+  if(Number.isFinite(v.h)&&v.h>=0&&v.h<=54)S.hcp[p]=v.h;else delete S.hcp[p];const b={};for(const c of CLUBS){const y=v.b&&v.b[c.id];if(y===0||Number.isInteger(y)&&y>=10&&y<=350)b[c.id]=y}S.bag[p]=b;if(v.s)S.prof[p]=1;else delete S.prof[p]}else if(k==='out'){if(Array.isArray(v)&&v.length<4)S.out=v.filter(p=>[0,1,2,3].includes(p))}
+ else if(v&&goodRec(v.d)){const id=k.slice(2);S.d[id]=v.d;S.sty=S.sty||{};for(const x in S.sty)if(x.startsWith(id+'-'))delete S.sty[x];(v.t||[]).forEach((n,i)=>{if(SHAPE_OK(n))S.sty[id+'-'+i]=n});S.clb=S.clb||{};for(const x in S.clb)if(x.startsWith(id+'-'))delete S.clb[x];(v.c||[]).forEach((n,i)=>{if(CLUBS.some(c=>c.id===n))S.clb[id+'-'+i]=n})}}
 const SHAPE_OK=n=>typeof n==='string'&&/^[A-Z][a-z ]{2,24}$/.test(n);
+// a phone updated from before profiles existed: its bare names are not news, so don't send them over someone's profile
+if(NET)S.n.forEach((n,p)=>{if(NET.base['n:'+p]===JSON.stringify(n)&&!(S.prof||{})[p]){NET.base['n:'+p]=pieces()['n:'+p];NET.since=0}});
 const waiting=()=>{if(!NET)return[];const now=pieces();return Object.keys(now).filter(k=>now[k]!==NET.base[k])};
 async function swap(){if(!NET||busyNet)return;busyNet=true;const net=NET;
  try{const now=pieces(),dirty=waiting();
@@ -45,7 +48,7 @@ const btn=(t,f,on)=>{const b=document.createElement('button');b.textContent=t;b.
 function famText(){if(!CANSHARE)return;const w=waiting().length;$('famoff').hidden=!!NET;$('famon').hidden=!NET;$('reset').hidden=!!NET;
  $('tFam').textContent=NET?(netState==='off'||netState==='gone'?'Family !':'Family ●'):'Family';
  if(NET){$('famcode').textContent=NET.code;$('famstate').textContent=netState==='gone'?'This round no longer exists on the server':netState==='off'?`No connection. ${w} change${w===1?'':'s'} saved on this phone, waiting to send`:w?'Sending…':lastOk?'Everyone is up to date':'Connecting…';
-  const m=$('famme');m.innerHTML='';S.n.forEach((n,p)=>m.append(btn(n,()=>{NET.me=NET.me===p?null:p;picked=null;S.p=turn();note();keepNet();render();famText()},NET.me===p)));$('famask').textContent=NET.me==null?'Who are you? Tap your name':'This phone logs for '+S.n[NET.me]}
+  const m=$('famme');m.innerHTML='';S.n.forEach((n,p)=>m.append(btn(n,()=>{NET.me=NET.me===p?null:p;picked=null;S.p=turn();note();keepNet();render();famText();if(NET.me!=null&&!(S.prof||{})[NET.me])profile(NET.me)},NET.me===p)));$('famask').textContent=NET.me==null?'Who are you? Tap your name':'This phone logs for '+S.n[NET.me]}
  const l=$('famold');l.innerHTML='';rounds.filter(r=>!NET||r.code!==NET.code).forEach(r=>l.append(btn(`${r.date} · ${r.code}`,()=>{if(NET&&waiting().length){say('Wait until your changes are sent');return}joinRound(r.code,r.date)})));$('famoldt').hidden=!l.children.length}
 function names(){document.querySelectorAll('#names input').forEach((i,p)=>{if(document.activeElement!==i)i.value=S.n[p]});if(typeof relabel==='function')relabel()}
 if(CANSHARE){$('tFam').hidden=false;$('tFam').onclick=()=>{tab('fam');famText()};$('famstart').onclick=startRound;$('famjoin').onclick=()=>joinRound($('famin').value);$('famleave').onclick=leave;
