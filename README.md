@@ -6,7 +6,7 @@ Golf shot tracker for Downshire, Wokingham: 3D map of all 18 holes, GPS distance
 - `src/` holds the parts. Run `python3 build.py` after changing them.
 - `tools/` has the scripts that turned the LIDAR into heights and placed the holes. They expect the raw LIDAR file, which isn't included.
 
-Shots are saved in the browser on your own phone. Nothing is sent anywhere.
+Shots are saved in the browser on your own phone. If you start or join a shared round (Family tab), names and shots also go to a Supabase database; `supabase/schema.sql` sets it up and `src/config.js` points to it.
 
 ## Sources
 

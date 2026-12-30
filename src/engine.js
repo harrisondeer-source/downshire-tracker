@@ -309,7 +309,7 @@ function fly(){flying=true;const G=geo(S.h),P=G.line,L=plen(P),a0=P[0],a1=P[1],z
  const setFree=v=>{if(v&&anim){cancel();scene()}free=v;$('free').textContent=v?'Done':'Free cam';$('free').className=v?'on':'';keys.clear();stick.stickL=[0,0];stick.stickR=[0,0];show();
   if(v){cancel();flying=false;along=0;if(mode==='slider')seat();else{const f=camT.clone().sub(cam.position);camT.copy(cam.position).add(f);draw3()}}};
 
- return{sync,fly,draw:draw3,setFree,isFree:()=>free,
+ return{sync,refresh:()=>{if(built!==S.h||!camT)return false;scene();return true},busy:()=>!!(st||anim||live.drag!=null),fly,draw:draw3,setFree,isFree:()=>free,
   // used to compare renders against the video frames
   look:(u,v,y,u2,v2)=>{cancel();const k=H.k,a=H.T([v*k,-u*k]),b=H.T([v2*k,-u2*k]);set([V(a,y),V(b,1)]);draw3()},stop:cancel}
 }

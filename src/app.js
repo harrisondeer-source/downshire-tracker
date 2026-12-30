@@ -25,10 +25,10 @@ function draw(h,players,u){const G=geo(h),[px,py]=G.pin,area=(l,c)=>`<polygon po
   let[x,y]=pts[pts.length-1];if(pts.length===1)x+=(p-1.5)*3.4*u;
   s+=`<circle cx="${x}" cy="${y}" r="${(p===S.p?2:1.4)*u}" fill="${COL[p]}" stroke="#000" stroke-width="${u*.3}"/>`});
  return s}
-function render(){const h=S.h,m=$('map'),b=box(h,zoom);$('c3').hidden=!G3;m.toggleAttribute('hidden',!!G3);$('zoom').textContent=zoom?'Whole hole':'Zoom to green';
+function render(quiet){const h=S.h,m=$('map'),b=box(h,zoom);$('c3').hidden=!G3;m.toggleAttribute('hidden',!!G3);$('zoom').textContent=zoom?'Whole hole':'Zoom to green';
  $('hd').value=h;
  $('chips').innerHTML='';S.n.forEach((n,p)=>{if(!IN().includes(p))return;const e=document.createElement('button'),sc=score(rec(h,p));e.textContent=n+(sc!=null?' ✓'+sc:'');e.style.borderBottom='5px solid '+COL[p];if(p===S.p)e.className='on';e.onclick=()=>{S.p=p;picked=p;save();render()};$('chips').append(e)});
- if(G3)G3.sync();else{m.setAttribute('viewBox',b.join(' '));const r=m.getBoundingClientRect(),u=Math.max(b[2]/(r.width||360),b[3]/(r.height||450))*4;m.innerHTML=draw(h,IN(),u)}
+ if(G3){if(quiet&&G3.refresh())G3.draw();else G3.sync()}else{m.setAttribute('viewBox',b.join(' '));const r=m.getBoundingClientRect(),u=Math.max(b[2]/(r.width||360),b[3]/(r.height||450))*4;m.innerHTML=draw(h,IN(),u)}
  status();const x=rec();$('putts').value=x.putts??2}
 const m=$('map');
 function pt(e){const q=new DOMPoint(e.clientX,e.clientY).matrixTransform(m.getScreenCTM().inverse());return[q.x,q.y].map(v=>+v.toFixed(1))}
@@ -48,9 +48,10 @@ $('lost').onclick=()=>{const p=penFor(),r=rec(S.h,p),q=r.s.at(-1);if(r.putts!=nu
  const f=r.s.at(-2)||geo(S.h).tee;r.s[r.s.length-1]=[+(f[0]+.2).toFixed(2),f[1],q];r.pen++;(S.hist=S.hist||[]).push([S.h,p,'lost']);picked=null;S.last=S.n[p]+': lost ball, +1, replaying';S.p=turn();save();render()};
 const go=d=>{triOff();picked=null;zoom=false;top3=false;$('topv').textContent='Top view';S.h=(S.h+d+18)%18;S.p=turn();S.last='';save();render();if(G3){G3.setFree(false);G3.fly()}};$('zoom').onclick=()=>{zoom=!zoom;render()};$('prev').onclick=()=>go(-1);$('next').onclick=()=>go(1);
 PAR.forEach((p,i)=>$('hd').add(new Option(`Hole ${i+1} · par ${p} · ${Y[i]} yd`,i)));$('hd').onchange=()=>go(+$('hd').value-S.h);
-S.n.forEach((n,p)=>{const w=document.createElement('div');w.className='row';const i=document.createElement('input');i.value=n;i.setAttribute('aria-label','Player '+(p+1));i.style.margin='3px';i.oninput=()=>{S.n[p]=i.value;save();render()};
+const labs=[],relabel=()=>labs.forEach(f=>f());
+S.n.forEach((n,p)=>{const w=document.createElement('div');w.className='row';const i=document.createElement('input');i.value=n;i.maxLength=20;i.setAttribute('aria-label','Player '+(p+1));i.style.margin='3px';i.oninput=()=>{S.n[p]=i.value;save();render()};
  const b=document.createElement('button');b.style.flex='0 0 116px';const lab=()=>{const on=IN().includes(p);b.textContent=on?'Playing':'Not playing';b.className=on?'on':''};
- b.onclick=()=>{const on=IN().includes(p);if(on&&IN().length<2)return;S.out=on?[...(S.out||[]),p]:S.out.filter(x=>x!==p);picked=null;S.p=turn();lab();save();render()};lab();w.append(i,b);$('names').append(w)});
+ b.onclick=()=>{const on=IN().includes(p);if(on&&IN().length<2)return;S.out=on?[...(S.out||[]),p]:S.out.filter(x=>x!==p);picked=null;S.p=turn();lab();save();render()};lab();labs.push(lab);w.append(i,b);$('names').append(w)});
 let armed=false;$('reset').onclick=()=>{if(!armed){armed=true;$('reset').textContent='Tap again to clear';return}armed=false;$('reset').textContent='Clear all shots';S.d={};S.hist=[];S.last='';S.h=0;S.p=IN()[0];save();render()};
 let text='';
 function report(){const out=$('out');out.innerHTML='';text='Downshire report\n';
@@ -69,12 +70,14 @@ function report(){const out=$('out');out.innerHTML='';text='Downshire report\n';
   text+=`\n${n}: ${sum}\n${lines.join('\n')}\n`});
  if(!out.children.length)out.textContent='No shots logged yet.'}
 
-function tab(r){$('play').hidden=r;$('rep').hidden=!r;$('tRep').className=r?'on':'';$('tPlay').className=r?'':'on';r?report():render()}
+function tab(r){$('play').hidden=!!r;$('rep').hidden=r!==true;$('fam').hidden=r!=='fam';$('tRep').className=r===true?'on':'';$('tPlay').className=r?'':'on';$('tFam').className=r==='fam'?'on':'';if(r===true)report();else if(!r)render()}
 $('tPlay').onclick=()=>tab(false);$('tRep').onclick=()=>tab(true);
 $('copy').onclick=()=>{navigator.clipboard.writeText(text).then(()=>$('copy').textContent='Copied').catch(()=>$('copy').textContent='Copy blocked')};
 // ---- turn order: everyone tees off, then furthest from the pin plays ----
 const onGreen=(h,q)=>{const g=geo(h).green;return inside(q,g)||edged(q,g)<2};
-function turn(){const h=S.h,G=geo(h),open=IN().filter(p=>rec(h,p).putts==null);if(!open.length)return IN().includes(S.p)?S.p:IN()[0];
+// in a shared round this phone stays on its own player
+function turn(){return NET&&NET.me!=null&&IN().includes(NET.me)?NET.me:nextUp()}
+function nextUp(){const h=S.h,G=geo(h),open=IN().filter(p=>rec(h,p).putts==null);if(!open.length)return IN().includes(S.p)?S.p:IN()[0];
  const tee=open.find(p=>!rec(h,p).s.length);if(tee!=null)return tee;
  const key=p=>{const q=rec(h,p).s.at(-1);return dist(q,G.pin)};return open.sort((a,b)=>key(b)-key(a))[0]}
 function commit(q){picked=null;const from=rec().s.at(-1)||geo(S.h).tee,v=shot(S.h,from,q),p=S.p,r=rec(S.h,p,true);r.s.push(q);r.putts=null;(S.hist=S.hist||[]).push([S.h,p,'s']);S.last=`${S.n[p]}: ${v.yd} yd, ${side(v.off)}`;S.p=turn();save();return{p,from}}
@@ -82,7 +85,8 @@ let lastPutt=0;
 function putt(n){if(Date.now()-lastPutt<900||rec().putts!=null)return;if(!rec().s.length){S.last='Log a shot for '+S.n[S.p]+' first';status();return}lastPutt=Date.now();picked=null;const h=S.h,r=rec(h,S.p,true);r.putts=n;(S.hist=S.hist||[]).push([h,S.p,'putt']);S.last=`${S.n[S.p]}: ${score(r)} on hole ${h+1}`;S.p=turn();save();render();
  if(IN().every(p=>rec(h,p).putts!=null)&&h<17)setTimeout(()=>{if(S.h===h&&IN().every(p=>rec(h,p).putts!=null))go(1)},1500)}
 function status(){const h=S.h,r=rec(),G=geo(h),q=r.s.at(-1),n=S.n[S.p].replace(/</g,'&lt;'),all=IN().every(p=>rec(h,p).putts!=null);
- let t=all?`<b>Hole ${h+1} done.</b>`:`<b style="color:${COL[S.p]}">${n} to play</b> · ${q?Math.round(dist(q,G.pin)*K)+' yd to pin':Y[h]+' yd on the card'}`;
+ let t=all?`<b>Hole ${h+1} done.</b>`:`<b style="color:${COL[S.p]}">${n}${NET&&NET.me===S.p&&nextUp()!==S.p?'':' to play'}</b> · ${q?Math.round(dist(q,G.pin)*K)+' yd to pin':Y[h]+' yd on the card'}`;
+ if(!all&&NET&&NET.me===S.p&&nextUp()!==S.p)t+=`<br><small>Next up: ${S.n[nextUp()].replace(/</g,'&lt;')}</small>`;
  if(S.last)t+=`<br><small>Last: ${S.last.replace(/</g,'&lt;')}</small>`;
  if(!all){const f=q||G.tee,d=G.green.map(g=>dist(f,g)),m=Math.round(dist(f,G.pin));if(m>25)t+=`<br><small>Straight to green: front ${Math.round(Math.min(...d))} · middle ${m} · back ${Math.round(Math.max(...d))}</small>`}
  $('pen').textContent='+1 penalty ('+S.n[penFor()]+')';

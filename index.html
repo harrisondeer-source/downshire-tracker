@@ -26,7 +26,14 @@ table{width:100%;border-collapse:collapse;font-size:14px}td,th{border-bottom:1px
 .big{font-size:30px;line-height:1.1}
 
 </style></head><body><main>
-<div class="row"><button id="tPlay" class="on">Play</button><button id="tRep">Report</button></div>
+<div class="row"><button id="tPlay" class="on">Play</button><button id="tRep">Report</button><button id="tFam" hidden>Family</button></div>
+<section id="fam" hidden>
+ <div id="famoff"><h2>Play on your own phones</h2><p>Start a round and send the link. Everyone logs their own shots and sees everyone else's.</p><button id="famstart" style="width:100%">Start a shared round</button>
+  <div class="row"><input id="famin" placeholder="Or type a code" aria-label="Round code" autocomplete="off" autocapitalize="characters" maxlength="120"><button id="famjoin" style="flex:0 0 90px">Join</button></div></div>
+ <div id="famon" hidden><h2>Round code <span id="famcode" style="font-size:26px;letter-spacing:2px"></span></h2><button id="famshare" style="width:100%">Send the link</button><p id="famask"></p><div class="row" id="famme"></div><p><small id="famstate"></small></p><button id="famleave">Leave round</button></div>
+ <p id="fammsg" aria-live="polite"></p>
+ <h2 id="famoldt" hidden>Past rounds</h2><div id="famold" style="display:grid;gap:6px"></div>
+</section>
 <section id="play">
  <div class="row"><button id="prev" style="flex:0 0 52px">‹</button><select id="hd" aria-label="Jump to hole"></select><button id="next" style="flex:0 0 52px">›</button></div>
  <div class="row" id="chips"></div>
@@ -261,10 +268,10 @@ function draw(h,players,u){const G=geo(h),[px,py]=G.pin,area=(l,c)=>`<polygon po
   let[x,y]=pts[pts.length-1];if(pts.length===1)x+=(p-1.5)*3.4*u;
   s+=`<circle cx="${x}" cy="${y}" r="${(p===S.p?2:1.4)*u}" fill="${COL[p]}" stroke="#000" stroke-width="${u*.3}"/>`});
  return s}
-function render(){const h=S.h,m=$('map'),b=box(h,zoom);$('c3').hidden=!G3;m.toggleAttribute('hidden',!!G3);$('zoom').textContent=zoom?'Whole hole':'Zoom to green';
+function render(quiet){const h=S.h,m=$('map'),b=box(h,zoom);$('c3').hidden=!G3;m.toggleAttribute('hidden',!!G3);$('zoom').textContent=zoom?'Whole hole':'Zoom to green';
  $('hd').value=h;
  $('chips').innerHTML='';S.n.forEach((n,p)=>{if(!IN().includes(p))return;const e=document.createElement('button'),sc=score(rec(h,p));e.textContent=n+(sc!=null?' ✓'+sc:'');e.style.borderBottom='5px solid '+COL[p];if(p===S.p)e.className='on';e.onclick=()=>{S.p=p;picked=p;save();render()};$('chips').append(e)});
- if(G3)G3.sync();else{m.setAttribute('viewBox',b.join(' '));const r=m.getBoundingClientRect(),u=Math.max(b[2]/(r.width||360),b[3]/(r.height||450))*4;m.innerHTML=draw(h,IN(),u)}
+ if(G3){if(quiet&&G3.refresh())G3.draw();else G3.sync()}else{m.setAttribute('viewBox',b.join(' '));const r=m.getBoundingClientRect(),u=Math.max(b[2]/(r.width||360),b[3]/(r.height||450))*4;m.innerHTML=draw(h,IN(),u)}
  status();const x=rec();$('putts').value=x.putts??2}
 const m=$('map');
 function pt(e){const q=new DOMPoint(e.clientX,e.clientY).matrixTransform(m.getScreenCTM().inverse());return[q.x,q.y].map(v=>+v.toFixed(1))}
@@ -284,9 +291,10 @@ $('lost').onclick=()=>{const p=penFor(),r=rec(S.h,p),q=r.s.at(-1);if(r.putts!=nu
  const f=r.s.at(-2)||geo(S.h).tee;r.s[r.s.length-1]=[+(f[0]+.2).toFixed(2),f[1],q];r.pen++;(S.hist=S.hist||[]).push([S.h,p,'lost']);picked=null;S.last=S.n[p]+': lost ball, +1, replaying';S.p=turn();save();render()};
 const go=d=>{triOff();picked=null;zoom=false;top3=false;$('topv').textContent='Top view';S.h=(S.h+d+18)%18;S.p=turn();S.last='';save();render();if(G3){G3.setFree(false);G3.fly()}};$('zoom').onclick=()=>{zoom=!zoom;render()};$('prev').onclick=()=>go(-1);$('next').onclick=()=>go(1);
 PAR.forEach((p,i)=>$('hd').add(new Option(`Hole ${i+1} · par ${p} · ${Y[i]} yd`,i)));$('hd').onchange=()=>go(+$('hd').value-S.h);
-S.n.forEach((n,p)=>{const w=document.createElement('div');w.className='row';const i=document.createElement('input');i.value=n;i.setAttribute('aria-label','Player '+(p+1));i.style.margin='3px';i.oninput=()=>{S.n[p]=i.value;save();render()};
+const labs=[],relabel=()=>labs.forEach(f=>f());
+S.n.forEach((n,p)=>{const w=document.createElement('div');w.className='row';const i=document.createElement('input');i.value=n;i.maxLength=20;i.setAttribute('aria-label','Player '+(p+1));i.style.margin='3px';i.oninput=()=>{S.n[p]=i.value;save();render()};
  const b=document.createElement('button');b.style.flex='0 0 116px';const lab=()=>{const on=IN().includes(p);b.textContent=on?'Playing':'Not playing';b.className=on?'on':''};
- b.onclick=()=>{const on=IN().includes(p);if(on&&IN().length<2)return;S.out=on?[...(S.out||[]),p]:S.out.filter(x=>x!==p);picked=null;S.p=turn();lab();save();render()};lab();w.append(i,b);$('names').append(w)});
+ b.onclick=()=>{const on=IN().includes(p);if(on&&IN().length<2)return;S.out=on?[...(S.out||[]),p]:S.out.filter(x=>x!==p);picked=null;S.p=turn();lab();save();render()};lab();labs.push(lab);w.append(i,b);$('names').append(w)});
 let armed=false;$('reset').onclick=()=>{if(!armed){armed=true;$('reset').textContent='Tap again to clear';return}armed=false;$('reset').textContent='Clear all shots';S.d={};S.hist=[];S.last='';S.h=0;S.p=IN()[0];save();render()};
 let text='';
 function report(){const out=$('out');out.innerHTML='';text='Downshire report\n';
@@ -305,12 +313,14 @@ function report(){const out=$('out');out.innerHTML='';text='Downshire report\n';
   text+=`\n${n}: ${sum}\n${lines.join('\n')}\n`});
  if(!out.children.length)out.textContent='No shots logged yet.'}
 
-function tab(r){$('play').hidden=r;$('rep').hidden=!r;$('tRep').className=r?'on':'';$('tPlay').className=r?'':'on';r?report():render()}
+function tab(r){$('play').hidden=!!r;$('rep').hidden=r!==true;$('fam').hidden=r!=='fam';$('tRep').className=r===true?'on':'';$('tPlay').className=r?'':'on';$('tFam').className=r==='fam'?'on':'';if(r===true)report();else if(!r)render()}
 $('tPlay').onclick=()=>tab(false);$('tRep').onclick=()=>tab(true);
 $('copy').onclick=()=>{navigator.clipboard.writeText(text).then(()=>$('copy').textContent='Copied').catch(()=>$('copy').textContent='Copy blocked')};
 // ---- turn order: everyone tees off, then furthest from the pin plays ----
 const onGreen=(h,q)=>{const g=geo(h).green;return inside(q,g)||edged(q,g)<2};
-function turn(){const h=S.h,G=geo(h),open=IN().filter(p=>rec(h,p).putts==null);if(!open.length)return IN().includes(S.p)?S.p:IN()[0];
+// in a shared round this phone stays on its own player
+function turn(){return NET&&NET.me!=null&&IN().includes(NET.me)?NET.me:nextUp()}
+function nextUp(){const h=S.h,G=geo(h),open=IN().filter(p=>rec(h,p).putts==null);if(!open.length)return IN().includes(S.p)?S.p:IN()[0];
  const tee=open.find(p=>!rec(h,p).s.length);if(tee!=null)return tee;
  const key=p=>{const q=rec(h,p).s.at(-1);return dist(q,G.pin)};return open.sort((a,b)=>key(b)-key(a))[0]}
 function commit(q){picked=null;const from=rec().s.at(-1)||geo(S.h).tee,v=shot(S.h,from,q),p=S.p,r=rec(S.h,p,true);r.s.push(q);r.putts=null;(S.hist=S.hist||[]).push([S.h,p,'s']);S.last=`${S.n[p]}: ${v.yd} yd, ${side(v.off)}`;S.p=turn();save();return{p,from}}
@@ -318,13 +328,16 @@ let lastPutt=0;
 function putt(n){if(Date.now()-lastPutt<900||rec().putts!=null)return;if(!rec().s.length){S.last='Log a shot for '+S.n[S.p]+' first';status();return}lastPutt=Date.now();picked=null;const h=S.h,r=rec(h,S.p,true);r.putts=n;(S.hist=S.hist||[]).push([h,S.p,'putt']);S.last=`${S.n[S.p]}: ${score(r)} on hole ${h+1}`;S.p=turn();save();render();
  if(IN().every(p=>rec(h,p).putts!=null)&&h<17)setTimeout(()=>{if(S.h===h&&IN().every(p=>rec(h,p).putts!=null))go(1)},1500)}
 function status(){const h=S.h,r=rec(),G=geo(h),q=r.s.at(-1),n=S.n[S.p].replace(/</g,'&lt;'),all=IN().every(p=>rec(h,p).putts!=null);
- let t=all?`<b>Hole ${h+1} done.</b>`:`<b style="color:${COL[S.p]}">${n} to play</b> · ${q?Math.round(dist(q,G.pin)*K)+' yd to pin':Y[h]+' yd on the card'}`;
+ let t=all?`<b>Hole ${h+1} done.</b>`:`<b style="color:${COL[S.p]}">${n}${NET&&NET.me===S.p&&nextUp()!==S.p?'':' to play'}</b> · ${q?Math.round(dist(q,G.pin)*K)+' yd to pin':Y[h]+' yd on the card'}`;
+ if(!all&&NET&&NET.me===S.p&&nextUp()!==S.p)t+=`<br><small>Next up: ${S.n[nextUp()].replace(/</g,'&lt;')}</small>`;
  if(S.last)t+=`<br><small>Last: ${S.last.replace(/</g,'&lt;')}</small>`;
  if(!all){const f=q||G.tee,d=G.green.map(g=>dist(f,g)),m=Math.round(dist(f,G.pin));if(m>25)t+=`<br><small>Straight to green: front ${Math.round(Math.min(...d))} · middle ${m} · back ${Math.round(Math.max(...d))}</small>`}
  $('pen').textContent='+1 penalty ('+S.n[penFor()]+')';
  if(live.tri&&!all&&r.putts==null){const m=triPoint(),f=ballAt();t+=`<br><small>Plan: ${Math.round(dist(f,m))} yd to the yellow ball, leaving ${Math.round(dist(m,G.pin))}</small>`}
  $('info').innerHTML=t;liveText();
  if(!all&&q&&onGreen(h,q)&&r.putts==null){const d=document.createElement('div');d.className='row';d.append('Putts');[1,2,3,4].forEach(i=>{const b=document.createElement('button');b.textContent=i;b.onclick=()=>putt(i);d.append(b)});$('info').append(d)}}
+// Supabase project address and its publishable key (made to be public; the database only opens up to three functions).
+const SB={url:'https://fcknmvppmewhuseoqorm.supabase.co',key:'sb_publishable_94pHK9jc-TbgrRp3xIZZFw_GKTYOkcJ'};
 // ---- live distances: GPS, the planning ball, and the dotted line while you drag ----
 const live={on:false,fix:null,err:'',watch:null,past:[],tri:false,mid:null,key:'',drag:null,aim:null};
 // Claude shows artifacts in a frame that blocks location, so GPS is offered only when the page is opened at its own secure address
@@ -367,6 +380,61 @@ function overlay(at,w,h){let s='';const pill=(x,y,t)=>`<g transform="translate($
   s+=dots(b,c);if(b)s+=`<text x="${Math.max(44,Math.min(w-90,b[0]+14))}" y="${Math.max(60,Math.min(h-12,b[1]+6))}" fill="#fff" stroke="#000" stroke-width="4" stroke-linejoin="round" paint-order="stroke" font-size="17" font-weight="700">${Math.round(dist(live.aim,geo(S.h).pin))} left</text>`}
  if(live.fix){const q=live.fix.q,a=at(q),e=at([q[0]+live.fix.acc,q[1]]);if(a){const r=e?Math.max(12,Math.min(90,Math.hypot(e[0]-a[0],e[1]-a[1]))):12;s+=`<circle cx="${a[0]}" cy="${a[1]}" r="${r}" fill="#2f8cff" fill-opacity=".22"/><circle cx="${a[0]}" cy="${a[1]}" r="8" fill="#2f8cff" stroke="#fff" stroke-width="3"/>`}}
  $('ovl').innerHTML=s}
+// ---- shared rounds: every phone keeps its own copy and swaps changes through Supabase ----
+const NKEY='downshire-net';let NET=null,rounds=[];
+try{const o=JSON.parse(localStorage.getItem(NKEY))||{};NET=o.net||null;rounds=o.rounds||[]}catch(e){}
+const CANSHARE=!!SB.url&&window.self===window.top;if(!CANSHARE)NET=null;
+let netState='',busyNet=false,lastOk=0;
+const keepNet=()=>{if(CANSHARE)try{localStorage.setItem(NKEY,JSON.stringify({net:NET,rounds}))}catch(e){}};
+async function rpc(fn,body){const c=new AbortController(),t=setTimeout(()=>c.abort(),12000);
+ try{const r=await fetch(SB.url+'/rest/v1/rpc/'+fn,{method:'POST',headers:{apikey:SB.key,'Content-Type':'application/json'},body:JSON.stringify(body||{}),signal:c.signal});if(!r.ok)throw new Error('server '+r.status);return await r.json()}finally{clearTimeout(t)}}
+// the round as small pieces: one per player per hole, so two people never overwrite each other
+function pieces(){const o={};for(const k in S.d){const n=S.d[k].s.length,t=[];for(let i=0;i<n;i++)t.push((S.sty||{})[k+'-'+i]||null);o['d:'+k]=JSON.stringify({d:S.d[k],t})}
+ S.n.forEach((n,p)=>o['n:'+p]=JSON.stringify(n));o.out=JSON.stringify(S.out||[]);return o}
+const goodRec=d=>d&&Array.isArray(d.s)&&d.s.length<60&&d.s.every(q=>Array.isArray(q)&&Number.isFinite(q[0])&&Number.isFinite(q[1]))&&Number.isFinite(d.pen)&&(d.putts===null||Number.isFinite(d.putts));
+function putPiece(k,v){if(k[0]==='n'){if(typeof v==='string')S.n[+k[2]]=v.slice(0,20)}else if(k==='out'){if(Array.isArray(v)&&v.length<4)S.out=v.filter(p=>[0,1,2,3].includes(p))}
+ else if(v&&goodRec(v.d)){const id=k.slice(2);S.d[id]=v.d;S.sty=S.sty||{};for(const x in S.sty)if(x.startsWith(id+'-'))delete S.sty[x];(v.t||[]).forEach((n,i)=>{if(SHAPE_OK(n))S.sty[id+'-'+i]=n})}}
+const SHAPE_OK=n=>typeof n==='string'&&/^[A-Z][a-z ]{2,24}$/.test(n);
+const waiting=()=>{if(!NET)return[];const now=pieces();return Object.keys(now).filter(k=>now[k]!==NET.base[k])};
+async function swap(){if(!NET||busyNet)return;busyNet=true;const net=NET;
+ try{const now=pieces(),dirty=waiting();
+  for(let i=0;i<dirty.length;i+=40){const part=dirty.slice(i,i+40);if(!await rpc('round_push',{p_code:net.code,p_items:part.map(k=>({k,v:JSON.parse(now[k])}))}))throw new Error('gone');if(NET!==net)return;part.forEach(k=>net.base[k]=now[k])}
+  if(!(G3&&G3.busy())){const r=await rpc('round_pull',{p_code:net.code,p_since:net.since});if(NET!==net)return;if(!r)throw new Error('gone');
+   if(!(G3&&G3.busy())){const mine=new Set(waiting());let ch=0;for(const{k,v}of r.items){const t=JSON.stringify(v);if(mine.has(k))continue;const cur=pieces()[k];if(cur!==undefined&&JSON.stringify(sorted(JSON.parse(cur)))===JSON.stringify(sorted(v))){continue}putPiece(k,v);const nw=pieces()[k];if(nw!==undefined)net.base[k]=nw;ch++}
+    net.since=r.seq;if(ch){save();render(true);names();if(!$('rep').hidden)report();onward()}}}
+  lastOk=Date.now();netState='ok'}
+ catch(e){netState=e.message==='gone'?'gone':'off'}finally{busyNet=false;keepNet();famText()}}
+// Postgres stores object keys in its own order, so compare in a fixed one
+const sorted=v=>Array.isArray(v)?v.map(sorted):v&&typeof v==='object'?Object.fromEntries(Object.keys(v).sort().map(k=>[k,sorted(v[k])])):v;
+// when the last player's score arrives, move on like a single phone does
+function onward(){const h=S.h;if(h<17&&rec(h,NET.me??0).putts!=null&&IN().every(p=>rec(h,p).putts!=null))setTimeout(()=>{if(S.h===h&&NET&&!(G3&&G3.busy()))go(1)},1500)}
+const cleanCode=t=>(String(t).split('#join-').pop()||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,8);
+const note=()=>{if(!NET)return;rounds=[{code:NET.code,me:NET.me,date:NET.date},...rounds.filter(r=>r.code!==NET.code)].slice(0,60)};
+const logged=()=>Object.values(S.d).reduce((n,r)=>n+r.s.length,0);
+const today=()=>new Date().toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});
+function say(t){$('fammsg').textContent=t}
+async function startRound(){say('Starting…');try{const code=await rpc('round_new');NET={code,since:0,base:{},me:null,date:today()};note();keepNet();say('');swap();famText()}catch(e){say('Could not reach the server. Check your signal and try again')}}
+let sure='';
+async function joinRound(t,date){const code=cleanCode(t);if(code.length!==8){say('The code has 8 letters and numbers');return}
+ if(!NET&&logged()&&sure!==code){sure=code;say(`This phone has ${logged()} shot${logged()===1?'':'s'} from its own round. Tap Join again to replace them`);return}
+ say('Joining…');try{const r=await rpc('round_pull',{p_code:code,p_since:0});if(!r){say('No round with that code');return}
+  const old=rounds.find(x=>x.code===code);if(!NET)try{localStorage.setItem('downshire-before-join',JSON.stringify(S))}catch(e){}
+  S.d={};S.sty={};S.hist=[];S.out=[];S.h=0;S.last='';NET={code,since:r.seq,base:{},me:old?old.me:null,date:date||old&&old.date||today()};
+  r.items.forEach(i=>putPiece(i.k,i.v));NET.base=pieces();note();sure='';S.p=turn();save();keepNet();names();render();say('');netState='ok';lastOk=Date.now();famText()}catch(e){say('Could not reach the server. Check your signal and try again')}}
+function leave(){const n=waiting().length;if(n&&sure!=='leave'){sure='leave';say(`${n} change${n===1?'':'s'} not sent yet. Tap Leave again to go anyway`);return}sure='';note();NET=null;S.d={};S.sty={};S.hist=[];S.last='';S.h=0;S.p=turn();save();keepNet();render();say('You have left. The round is still in the list below');famText()}
+const link=()=>location.origin+location.pathname+'#join-'+NET.code;
+const btn=(t,f,on)=>{const b=document.createElement('button');b.textContent=t;b.onclick=f;if(on)b.className='on';return b};
+function famText(){if(!CANSHARE)return;const w=waiting().length;$('famoff').hidden=!!NET;$('famon').hidden=!NET;$('reset').hidden=!!NET;
+ $('tFam').textContent=NET?(netState==='off'||netState==='gone'?'Family !':'Family ●'):'Family';
+ if(NET){$('famcode').textContent=NET.code;$('famstate').textContent=netState==='gone'?'This round no longer exists on the server':netState==='off'?`No connection. ${w} change${w===1?'':'s'} saved on this phone, waiting to send`:w?'Sending…':lastOk?'Everyone is up to date':'Connecting…';
+  const m=$('famme');m.innerHTML='';S.n.forEach((n,p)=>m.append(btn(n,()=>{NET.me=NET.me===p?null:p;picked=null;S.p=turn();note();keepNet();render();famText()},NET.me===p)));$('famask').textContent=NET.me==null?'Who are you? Tap your name':'This phone logs for '+S.n[NET.me]}
+ const l=$('famold');l.innerHTML='';rounds.filter(r=>!NET||r.code!==NET.code).forEach(r=>l.append(btn(`${r.date} · ${r.code}`,()=>{if(NET&&waiting().length){say('Wait until your changes are sent');return}joinRound(r.code,r.date)})));$('famoldt').hidden=!l.children.length}
+function names(){document.querySelectorAll('#names input').forEach((i,p)=>{if(document.activeElement!==i)i.value=S.n[p]});if(typeof relabel==='function')relabel()}
+if(CANSHARE){$('tFam').hidden=false;$('tFam').onclick=()=>{tab('fam');famText()};$('famstart').onclick=startRound;$('famjoin').onclick=()=>joinRound($('famin').value);$('famleave').onclick=leave;
+ $('famshare').onclick=()=>{const u=link();if(navigator.share)navigator.share({title:'Downshire round',text:'Join our round. Code '+NET.code,url:u}).catch(()=>{});else navigator.clipboard.writeText(u).then(()=>say('Link copied')).catch(()=>say(u))};
+ const hash=()=>{if(!location.hash.startsWith('#join-'))return;const c=cleanCode(location.hash);history.replaceState(null,'',location.pathname);if(NET&&NET.code===c)return;tab('fam');$('famin').value=c;if(NET){say('You are already in a round. Leave it first, then join '+c);famText();return}famText();joinRound(c)};
+ addEventListener('hashchange',hash);setTimeout(hash,0);setInterval(()=>{if(NET&&!document.hidden)swap()},4000);addEventListener('online',swap);document.addEventListener('visibilitychange',()=>{if(!document.hidden)swap()});famText()}
+if('serviceWorker'in navigator&&window.self===window.top&&isSecureContext)navigator.serviceWorker.register('sw.js').catch(()=>{});
 function make3(){
  const T=THREE,cv=$('c3'),R=new T.WebGLRenderer({canvas:cv,antialias:true,powerPreference:'high-performance'});
  R.setPixelRatio(Math.min(2,devicePixelRatio||1));R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;R.shadowMap.autoUpdate=false;
@@ -678,7 +746,7 @@ function fly(){flying=true;const G=geo(S.h),P=G.line,L=plen(P),a0=P[0],a1=P[1],z
  const setFree=v=>{if(v&&anim){cancel();scene()}free=v;$('free').textContent=v?'Done':'Free cam';$('free').className=v?'on':'';keys.clear();stick.stickL=[0,0];stick.stickR=[0,0];show();
   if(v){cancel();flying=false;along=0;if(mode==='slider')seat();else{const f=camT.clone().sub(cam.position);camT.copy(cam.position).add(f);draw3()}}};
 
- return{sync,fly,draw:draw3,setFree,isFree:()=>free,
+ return{sync,refresh:()=>{if(built!==S.h||!camT)return false;scene();return true},busy:()=>!!(st||anim||live.drag!=null),fly,draw:draw3,setFree,isFree:()=>free,
   // used to compare renders against the video frames
   look:(u,v,y,u2,v2)=>{cancel();const k=H.k,a=H.T([v*k,-u*k]),b=H.T([v2*k,-u2*k]);set([V(a,y),V(b,1)]);draw3()},stop:cancel}
 }
