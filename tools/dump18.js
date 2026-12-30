@@ -1,0 +1,2 @@
+const fs=require('fs');const code=fs.readFileSync('/tmp/build/x.js','utf8').split('const $=')[0];
+eval(code+`;LID.forEach(l=>{l.A=[1,0,0,1,0,0];delete l.b});const out=[];for(let h=0;h<18;h++){const G=hole(h),o={line:G.line,tee:G.tee,pin:G.pin,k:G.k,gb:G.bunk};if(MAP[h]){const M=MAP[h],s=M.m*1.0936/plen(M.line),tp=M.line[0],pn=M.line.at(-1),d=dist(tp,pn),f=[(pn[0]-tp[0])/d,(pn[1]-tp[1])/d],T=at(M.line.slice().reverse(),Y[h]/s);Object.assign(o,{s,f,T,ml:M.line,mb:M.b.concat(M.xb||[]),mg:M.g})}out.push(o)}fs.writeFileSync('/tmp/lidar/holes18.json',JSON.stringify(out))`);
