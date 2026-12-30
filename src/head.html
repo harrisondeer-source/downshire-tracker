@@ -10,7 +10,7 @@ h1{font-size:18px;margin:4px 0}h2{font-size:17px}svg{width:100%;background:#1f5a
 #map{height:56vh;min-height:360px;touch-action:none}.on{outline:3px solid #ffd27a}small{color:#d5e8db;font-size:14px}
 table{width:100%;border-collapse:collapse;font-size:14px}td,th{border-bottom:1px solid #2f6b4f;padding:4px;text-align:left;vertical-align:top}
 .minis{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
-#view{position:relative;height:58vh;height:50svh;min-height:320px;border-radius:14px;overflow:hidden;background:#9fd0ee}
+#view{position:relative;height:58vh;height:50svh;min-height:320px;border-radius:14px;overflow:hidden;background:#9fd0ee;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 #view canvas{width:100%;height:100%;display:block;touch-action:none}#view svg{height:100%;min-height:0}
 #tag{position:absolute;left:50%;top:10px;transform:translateX(-50%);background:#000c;color:#fff;padding:3px 8px;border-radius:8px;font-weight:700;white-space:nowrap;pointer-events:none}
 #hd{text-align:center;font-weight:700}
@@ -24,7 +24,8 @@ table{width:100%;border-collapse:collapse;font-size:14px}td,th{border-bottom:1px
 #view #ovl{position:absolute;inset:0;width:100%;height:100%;background:none;border-radius:0;pointer-events:none}
 #tri{position:absolute;left:10px;bottom:10px;background:#000a;padding:6px 12px}
 .wh{position:absolute;right:0;top:50%;width:84px;height:220px;margin-top:-110px;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}#view .wh svg{position:static;width:84px;height:220px;background:none;border-radius:0;display:block}
-#ask{position:absolute;left:10px;right:10px;top:10px;z-index:2;background:#000c;border-radius:10px;padding:6px 6px 6px 12px;font-weight:700}#ask>div{display:flex;gap:8px;align-items:center;justify-content:space-between}#ask>#askgps{margin-top:6px;font-weight:400;font-size:14px}#askgps button{flex:1;padding:8px 4px}#ask>#askgps[hidden]{display:none}#ask small{display:block;font-weight:400}#askok{background:#f4f1e6;color:#10231a;font-weight:800;flex:0 0 64px}
+#plan{position:absolute;left:10px;right:10px;top:10px;z-index:1;background:#000c;border-radius:10px;padding:6px 6px 6px 12px;display:flex;gap:6px;align-items:center;font-weight:700}#plan>span{flex:1}#plan small{display:block;font-weight:400}#plsave{background:#ffe14a;color:#10231a;font-weight:800}
+#ask{position:absolute;left:10px;right:10px;top:10px;z-index:2;background:#000c;border-radius:10px;padding:6px 6px 6px 12px;font-weight:700}#ask>div{display:flex;gap:8px;align-items:center;justify-content:space-between}#ask>#askgps{margin-top:6px;font-weight:400;font-size:14px}#askgps button{flex:1;padding:8px 4px}#ask>[hidden],#ask>#askgps[hidden]{display:none}#ask small{display:block;font-weight:400}#askok{background:#f4f1e6;color:#10231a;font-weight:800;flex:0 0 64px}
 .big{font-size:30px;line-height:1.1}
 
 </style></head><body><main>
@@ -45,7 +46,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}td,th{border-bottom:1px
 <section id="play">
  <div class="row"><button id="prev" style="flex:0 0 52px">‹</button><select id="hd" aria-label="Jump to hole"></select><button id="next" style="flex:0 0 52px">›</button></div>
  <div class="row" id="chips"></div>
- <div id="view"><canvas id="c3" aria-label="3D view of the hole. Drag to place your ball"></canvas><svg id="map" role="img" aria-label="Hole sketch" hidden></svg><svg id="ovl" aria-hidden="true"></svg><div id="tag" hidden></div><button id="tri">Plan shot</button><div id="wheel" class="wh" role="slider" tabindex="0" aria-label="Club" hidden></div><div id="ask" hidden><div><span><span id="askt" aria-live="polite"></span><small>If not, turn the wheel</small></span><button id="askok">Yes</button></div><div id="askgps"><span>Ball finished at</span><button id="useF">Finger spot</button><button id="useG">GPS spot</button></div></div>
+ <div id="view"><canvas id="c3" aria-label="3D view of the hole. Drag to place your ball"></canvas><svg id="map" role="img" aria-label="Hole sketch" hidden></svg><svg id="ovl" aria-hidden="true"></svg><div id="tag" hidden></div><button id="tri">Plan shot</button><div id="plan" hidden><span><span id="plt"></span><small id="plt2"></small></span><button id="plsave">Save plan</button><button id="plclear">Clear</button></div><div id="wheel" class="wh" role="slider" tabindex="0" aria-label="Club" hidden></div><div id="ask" hidden><div><span><span id="askt" aria-live="polite"></span><small>If not, turn the wheel</small></span><button id="askok">Yes</button></div><div id="askcmp" style="font-weight:400;margin-top:4px" hidden></div><div id="askgps"><span>Ball finished at</span><button id="useF">Finger spot</button><button id="useG">GPS spot</button></div></div>
   <div id="track" hidden aria-label="Move along the hole"><i>⚑</i><b></b><i>tee</i></div>
   <div id="stickL" class="stick" hidden aria-label="Move"><b></b></div><div id="stickR" class="stick" hidden aria-label="Look"><b></b></div>
   <button id="ctl" hidden></button></div>
@@ -56,7 +57,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}td,th{border-bottom:1px
  <div id="info" style="min-height:2.6em;margin:6px 0"></div>
  <div class="row"><button id="undo">Undo</button><button id="lost">Lost ball</button><button id="pen">+1 penalty</button></div>
  <div class="row"><select id="putts" aria-label="Putts"></select><button id="done">Finish hole</button></div>
- <small>Drag from your ball to where it finished and let go. Next up is whoever is furthest from the pin. Pinch to zoom, two fingers to turn or slide. Free cam: thumb sticks or the hole slider (switch top right); on a computer, W A S D to move, Q and E for height. All 18 holes are traced from top-down course maps (pocketyardage.com) and styled from the TrackMan fly-throughs; holes are placed on real tee platforms and greens from laser survey, and yardages are off the yellow tees. Plan shot: drag the yellow ball to see the distance to it and what it leaves. Ground heights: © Environment Agency, LIDAR 2023, Open Government Licence v3.0.</small>
+ <small>Drag from your ball to where it finished and let go. Next up is whoever is furthest from the pin. Pinch to zoom, two fingers to turn or slide. Free cam: thumb sticks or the hole slider (switch top right); on a computer, W A S D to move, Q and E for height. All 18 holes are traced from top-down course maps (pocketyardage.com) and styled from the TrackMan fly-throughs; holes are placed on real tee platforms and greens from laser survey, and yardages are off the yellow tees. Plan shot: drag the yellow ball, or turn the wheel, to try a shot without it counting, then compare it with the real one. Ground heights: © Environment Agency, LIDAR 2023, Open Government Licence v3.0.</small>
  <details><summary>Who's playing / new round</summary><div id="names"></div><button id="reset">Clear all shots</button></details>
  
 </section>

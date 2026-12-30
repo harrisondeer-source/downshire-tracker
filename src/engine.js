@@ -244,8 +244,9 @@ function make3(){
   [0,1,2,3].forEach(p=>{const s=rec(h,p).s;let a=G.tee;s.forEach((b,i)=>{if(p===S.p||b===s.at(-1))arc(a,b,COL[p],false,shapeOf(h,p,i)).userData.key=p+'-'+i;a=b});
    const b=mesh(new T.SphereGeometry(1,16,12),COL[p],V(where(h,p),.6),true);b.userData={me:p===S.p};b.visible=IN().includes(p)||s.length>0;b.material.depthTest=false;b.renderOrder=p===S.p?3:2;balls.push(b)});
   oldShots(h);
+  if(!extra&&live.tri&&rec().putts==null)extra=triPoint();
   if(extra){const c=COL[S.p],r=mesh(new T.RingGeometry(1.1,1.6,32),c,V(extra,.25),true);r.rotation.x=-Math.PI/2;r.material.depthTest=false;r.renderOrder=4;
-   const dot=mesh(new T.SphereGeometry(.4,12,10),c,V(extra,.4),true);dot.material.depthTest=false;dot.renderOrder=5;const a=rec().s.at(-1)||G.tee;if(dist(a,extra)>2){const name=st?shotSel.value||pick(dist(a,extra),st.r):null,P=[];for(let i=0;i<=56;i++)P.push(path(a,extra,name,i/56));const curve=new T.CatmullRomCurve3(P),w=Math.max(.12,Math.min(.55,cam.position.distanceTo(P[28])*.0028));mesh(new T.TubeGeometry(curve,80,w,5),c,new T.Vector3(),true).material.depthTest=false;
+   const dot=mesh(new T.SphereGeometry(.4,12,10),c,V(extra,.4),true);dot.material.depthTest=false;dot.renderOrder=5;const a=rec().s.at(-1)||G.tee;if(dist(a,extra)>2){const name=shotSel.value||pick(dist(a,extra),st?st.r:.1),P=[];for(let i=0;i<=56;i++)P.push(path(a,extra,name,i/56));const curve=new T.CatmullRomCurve3(P),w=Math.max(.12,Math.min(.55,cam.position.distanceTo(P[28])*.0028));mesh(new T.TubeGeometry(curve,80,w,5),c,new T.Vector3(),true).material.depthTest=false;
    // its shadow on the ground, so the height reads from above
    const q=[];for(const v of P)q.push(V([v.x,v.z],.2));const m=mesh(new T.TubeGeometry(new T.CatmullRomCurve3(q),80,w*.7,4),'#06210c',new T.Vector3(),true);m.material.transparent=true;m.material.opacity=.4;if(st)st.name=name}}}
  function sync(){const changed=built!==S.h;if(free&&!changed){scene();draw3();return}if(free){free=false;setFree(false)}cancel();if(changed)build(S.h);if(changed||!camT){set(view());scene();draw3()}else{scene();glide()}}
@@ -258,15 +259,15 @@ function fly(){flying=true;const G=geo(S.h),P=G.line,L=plen(P),a0=P[0],a1=P[1],z
   const o=ray.ray.origin,d=ray.ray.direction,at3=t=>o.y+d.y*t-hgt(o.x+d.x*t,o.z+d.z*t);let a=0,b=0,q=null;
   for(let t=2;t<2500;t+=Math.max(1,t*.004)){if(at3(t)<=0){b=t;break}a=t}if(!b)return null;for(let i=0;i<12;i++){const m=(a+b)/2;if(at3(m)>0)a=m;else b=m}q=[o.x+d.x*b,o.z+d.z*b];
   return dist(q,rec().s.at(-1)||geo(S.h).tee)<480?[+q[0].toFixed(1),+q[1].toFixed(1)]:null}
- function chase(){if(!st)return;if(st.a){const m=V(st.a),from=rec().s.at(-1)||geo(S.h).tee,flat=Math.hypot(m.x-from[0],m.z-from[1]),back=st.back[0].clone().sub(st.back[1]),len=st.cam.position.distanceTo(m);
+ function chase(){if(!st)return;if(st.a&&!(st.plan&&top3)){const m=V(st.a),from=rec().s.at(-1)||geo(S.h).tee,flat=Math.hypot(m.x-from[0],m.z-from[1]),back=st.back[0].clone().sub(st.back[1]),len=st.cam.position.distanceTo(m);
     // never turn: up stays forwards, right stays right
     const h=back.clone().setY(0).normalize(),want=top3?back.setLength(len*Math.min(1,Math.max(.3,70/len))):new T.Vector3(h.x*.86,.5,h.z*.86).setLength(Math.max(45,Math.min(580,flat*1.2))),look=top3?m:V(from).lerp(m,.5),o=cam.position.clone().sub(camT).lerp(want,.16);
     camT.lerp(look,.18);cam.position.copy(camT).add(o);safe(cam.position);cam.lookAt(camT)}
-  draw3();const t=$('tag');if(st.a){const q=shot(S.h,ballAt(),st.a);t.hidden=false;t.textContent=(st.name?st.name+' · ':'')+`${q.yd} yd`}else t.hidden=true;
+  draw3();const t=$('tag');if(st.a){const q=shot(S.h,ballAt(),st.a);t.hidden=!!st.plan;t.textContent=(st.name?st.name+' · ':'')+`${q.yd} yd`}else t.hidden=true;
   anim=requestAnimationFrame(chase)}
  // from behind the ball the ground bunches up near the horizon, so finger travel sets the yards evenly; top view stays under the finger
- function pull(e){const from=rec().s.at(-1)||geo(S.h).tee,d=st.back[1].clone().sub(st.back[0]).setY(0).normalize(),k=st.full/st.span,f=(st.y0-e.clientY)*k,s=(e.clientX-st.x0)*k;return[+(from[0]+d.x*f-d.z*s).toFixed(1),+(from[1]+d.z*f+d.x*s).toFixed(1)]}
- const aimAt=e=>{const up=Math.min(74,Math.hypot(e.clientX-st.x0,e.clientY-st.y0));st.a=top3?hit(e,st.cam,up)||st.a:pull(e);live.aim=st.a;scene(st.a)};
+ function pull(e){const from=st.base||ballAt(),d=st.back[1].clone().sub(st.back[0]).setY(0).normalize(),k=st.full/st.span,f=(st.y0-e.clientY)*k,s=(e.clientX-st.x0)*k;return[+(from[0]+d.x*f-d.z*s).toFixed(1),+(from[1]+d.z*f+d.x*s).toFixed(1)]}
+ const aimAt=e=>{const up=Math.min(74,Math.hypot(e.clientX-st.x0,e.clientY-st.y0));st.a=top3?hit(e,st.cam,st.plan&&st.base!==ballAt()?0:up)||st.a:pull(e);live.aim=st.a;if(st.plan&&st.a)live.mid=st.a;scene(st.a)};
  const end=()=>{st=null;live.aim=null;$('tag').hidden=true;cancel()};
  const pts=new Map();let gesture=false,free=false;
  function orbit(yaw,tilt,zoomBy,px,py){const o=cam.position.clone().sub(camT),len=Math.max(12,Math.min(2200,o.length()*zoomBy));let a=Math.atan2(o.z,o.x)+yaw,el=Math.asin(o.y/o.length())+tilt;el=Math.max(.08,Math.min(1.569,el));
@@ -279,17 +280,17 @@ function fly(){flying=true;const G=geo(S.h),P=G.line,L=plen(P),a0=P[0],a1=P[1],z
   if(anim){cancel();set(view());scene();draw3();if(flying){flying=false;return}}
   if(free)return;
   if(rec().putts!=null){$('tag').hidden=true;S.last=S.n[S.p]+' has finished this hole. Undo to change it';status();return}
-  if(live.tri){const rc=cv.getBoundingClientRect(),v=V(triPoint(),.5).project(cam);if(Math.hypot(e.clientX-rc.left-(v.x+1)/2*rc.width,e.clientY-rc.top-(1-v.y)/2*rc.height)<44){live.drag=e.pointerId;return}}
+  // planning: take hold of the yellow ball or your own ball; letting go counts nothing
+  let base=null;if(live.tri){const rc=cv.getBoundingClientRect(),far=p=>{const v=V(p,.5).project(cam);return v.z<1?Math.hypot(e.clientX-rc.left-(v.x+1)/2*rc.width,e.clientY-rc.top-(1-v.y)/2*rc.height):1e9},m=far(triPoint()),b=far(ballAt());if(Math.min(m,b)>60)return;base=m<=b?live.mid.slice():ballAt();club.pick=null}
   // only a drag that starts on the player's ball counts, so a stray touch or swipe logs nothing
-  {const rc=cv.getBoundingClientRect(),v=balls[S.p].position.clone().project(cam),bx=rc.left+(v.x+1)/2*rc.width,by=rc.top+(1-v.y)/2*rc.height;if(Math.hypot(e.clientX-bx,e.clientY-by)>60)return}
-  const c=cam.clone();c.updateMatrixWorld();if(club.ask)askDone();st={cam:c,back:[cam.position.clone(),camT.clone()],a:null,r:Math.random(),x0:e.clientX,y0:e.clientY,span:Math.max(140,e.clientY-cv.getBoundingClientRect().top-24),full:Math.min(300,dist(rec().s.at(-1)||geo(S.h).tee,geo(S.h).pin)+25)};aimAt(e);chase()};
+  if(!live.tri){const rc=cv.getBoundingClientRect(),v=balls[S.p].position.clone().project(cam),bx=rc.left+(v.x+1)/2*rc.width,by=rc.top+(1-v.y)/2*rc.height;if(Math.hypot(e.clientX-bx,e.clientY-by)>60)return}
+  const c=cam.clone();c.updateMatrixWorld();if(club.ask)askDone();st={cam:c,plan:live.tri,base,back:[cam.position.clone(),camT.clone()],a:null,r:live.tri?.1:Math.random(),x0:e.clientX,y0:e.clientY,span:Math.max(140,e.clientY-cv.getBoundingClientRect().top-24),full:Math.min(300,dist(rec().s.at(-1)||geo(S.h).tee,geo(S.h).pin)+25)};aimAt(e);chase()};
  cv.onpointermove=e=>{const was=pts.get(e.pointerId);if(!was)return;
   if(pts.size>1){const p=pair();pts.set(e.pointerId,[e.clientX,e.clientY]);const q=pair();let da=q.a-p.a;da=Math.atan2(Math.sin(da),Math.cos(da));orbit(da,0,p.d/q.d,q.x-p.x,q.y-p.y);return}
   pts.set(e.pointerId,[e.clientX,e.clientY]);
-  if(live.drag===e.pointerId){const m=hit(e,cam,0);if(m){live.mid=m;draw3();status()}return}
-  if(free)orbit((e.clientX-was[0])*.006,(e.clientY-was[1])*.005,1,0,0);else if(st)aimAt(e)};
+    if(free)orbit((e.clientX-was[0])*.006,(e.clientY-was[1])*.005,1,0,0);else if(st)aimAt(e)};
  const release=e=>{if(live.drag===e.pointerId)live.drag=null;pts.delete(e.pointerId);const g=gesture;if(!pts.size)gesture=false;return g};
- cv.onpointerup=e=>{if(release(e)||!st)return;const a=st.a,back=st.back,roll=st.r;end();const from=rec().s.at(-1)||geo(S.h).tee;
+ cv.onpointerup=e=>{if(release(e)||!st)return;if(st.plan){end();scene();draw3();status();return}const a=st.a,back=st.back,roll=st.r;end();const from=rec().s.at(-1)||geo(S.h).tee;
   if(!a||dist(a,from)<=2){set(back);scene();draw3();return}
   const c0=cam.position.clone(),t0=camT.clone(),name=shotSel.value||pick(dist(from,a),roll),i=rec().s.length;(S.sty=S.sty||{})[S.h+'-'+S.p+'-'+i]=name;const res=commit(a);shotSel.value='';render();cancel();set([c0,t0]);
   const d=dist(res.from,a),dir=V(a).sub(V(res.from)).setY(0).normalize(),behind=clearOf(safe(V(res.from,Math.max(15,Math.min(55,d*.16))).addScaledVector(dir,-Math.max(28,Math.min(70,d*.22)))),V(res.from,1));
@@ -337,7 +338,7 @@ function fly(){flying=true;const G=geo(S.h),P=G.line,L=plen(P),a0=P[0],a1=P[1],z
 try{if(window.THREE)G3=make3()}catch(e){console.warn(e);G3=null}
 if(!G3)['fly','topv','free','tri'].forEach(i=>$(i).hidden=true);
 $('fly').onclick=()=>{if(G3){zoom=false;G3.setFree(false);render();G3.fly()}};
-$('topv').onclick=()=>{triOff();top3=!top3;zoom=false;$('topv').textContent=top3?'3D view':'Top view';if(G3)G3.setFree(false);render()};
+$('topv').onclick=()=>{top3=!top3;zoom=false;$('topv').textContent=top3?'3D view':'Top view';if(G3)G3.setFree(false);render()};
 $('free').onclick=()=>{if(!G3)return;const v=!G3.isFree();G3.setFree(v);if(!v)render()};
 if(G3)$('zoom').hidden=true;
 S.p=turn();render();addEventListener('resize',()=>G3?G3.draw():render());if(G3&&!(S.hist||[]).some(a=>a[0]===S.h))G3.fly();

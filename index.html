@@ -10,7 +10,7 @@ h1{font-size:18px;margin:4px 0}h2{font-size:17px}svg{width:100%;background:#1f5a
 #map{height:56vh;min-height:360px;touch-action:none}.on{outline:3px solid #ffd27a}small{color:#d5e8db;font-size:14px}
 table{width:100%;border-collapse:collapse;font-size:14px}td,th{border-bottom:1px solid #2f6b4f;padding:4px;text-align:left;vertical-align:top}
 .minis{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
-#view{position:relative;height:58vh;height:50svh;min-height:320px;border-radius:14px;overflow:hidden;background:#9fd0ee}
+#view{position:relative;height:58vh;height:50svh;min-height:320px;border-radius:14px;overflow:hidden;background:#9fd0ee;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 #view canvas{width:100%;height:100%;display:block;touch-action:none}#view svg{height:100%;min-height:0}
 #tag{position:absolute;left:50%;top:10px;transform:translateX(-50%);background:#000c;color:#fff;padding:3px 8px;border-radius:8px;font-weight:700;white-space:nowrap;pointer-events:none}
 #hd{text-align:center;font-weight:700}
@@ -24,7 +24,8 @@ table{width:100%;border-collapse:collapse;font-size:14px}td,th{border-bottom:1px
 #view #ovl{position:absolute;inset:0;width:100%;height:100%;background:none;border-radius:0;pointer-events:none}
 #tri{position:absolute;left:10px;bottom:10px;background:#000a;padding:6px 12px}
 .wh{position:absolute;right:0;top:50%;width:84px;height:220px;margin-top:-110px;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}#view .wh svg{position:static;width:84px;height:220px;background:none;border-radius:0;display:block}
-#ask{position:absolute;left:10px;right:10px;top:10px;z-index:2;background:#000c;border-radius:10px;padding:6px 6px 6px 12px;font-weight:700}#ask>div{display:flex;gap:8px;align-items:center;justify-content:space-between}#ask>#askgps{margin-top:6px;font-weight:400;font-size:14px}#askgps button{flex:1;padding:8px 4px}#ask>#askgps[hidden]{display:none}#ask small{display:block;font-weight:400}#askok{background:#f4f1e6;color:#10231a;font-weight:800;flex:0 0 64px}
+#plan{position:absolute;left:10px;right:10px;top:10px;z-index:1;background:#000c;border-radius:10px;padding:6px 6px 6px 12px;display:flex;gap:6px;align-items:center;font-weight:700}#plan>span{flex:1}#plan small{display:block;font-weight:400}#plsave{background:#ffe14a;color:#10231a;font-weight:800}
+#ask{position:absolute;left:10px;right:10px;top:10px;z-index:2;background:#000c;border-radius:10px;padding:6px 6px 6px 12px;font-weight:700}#ask>div{display:flex;gap:8px;align-items:center;justify-content:space-between}#ask>#askgps{margin-top:6px;font-weight:400;font-size:14px}#askgps button{flex:1;padding:8px 4px}#ask>[hidden],#ask>#askgps[hidden]{display:none}#ask small{display:block;font-weight:400}#askok{background:#f4f1e6;color:#10231a;font-weight:800;flex:0 0 64px}
 .big{font-size:30px;line-height:1.1}
 
 </style></head><body><main>
@@ -45,7 +46,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}td,th{border-bottom:1px
 <section id="play">
  <div class="row"><button id="prev" style="flex:0 0 52px">‹</button><select id="hd" aria-label="Jump to hole"></select><button id="next" style="flex:0 0 52px">›</button></div>
  <div class="row" id="chips"></div>
- <div id="view"><canvas id="c3" aria-label="3D view of the hole. Drag to place your ball"></canvas><svg id="map" role="img" aria-label="Hole sketch" hidden></svg><svg id="ovl" aria-hidden="true"></svg><div id="tag" hidden></div><button id="tri">Plan shot</button><div id="wheel" class="wh" role="slider" tabindex="0" aria-label="Club" hidden></div><div id="ask" hidden><div><span><span id="askt" aria-live="polite"></span><small>If not, turn the wheel</small></span><button id="askok">Yes</button></div><div id="askgps"><span>Ball finished at</span><button id="useF">Finger spot</button><button id="useG">GPS spot</button></div></div>
+ <div id="view"><canvas id="c3" aria-label="3D view of the hole. Drag to place your ball"></canvas><svg id="map" role="img" aria-label="Hole sketch" hidden></svg><svg id="ovl" aria-hidden="true"></svg><div id="tag" hidden></div><button id="tri">Plan shot</button><div id="plan" hidden><span><span id="plt"></span><small id="plt2"></small></span><button id="plsave">Save plan</button><button id="plclear">Clear</button></div><div id="wheel" class="wh" role="slider" tabindex="0" aria-label="Club" hidden></div><div id="ask" hidden><div><span><span id="askt" aria-live="polite"></span><small>If not, turn the wheel</small></span><button id="askok">Yes</button></div><div id="askcmp" style="font-weight:400;margin-top:4px" hidden></div><div id="askgps"><span>Ball finished at</span><button id="useF">Finger spot</button><button id="useG">GPS spot</button></div></div>
   <div id="track" hidden aria-label="Move along the hole"><i>⚑</i><b></b><i>tee</i></div>
   <div id="stickL" class="stick" hidden aria-label="Move"><b></b></div><div id="stickR" class="stick" hidden aria-label="Look"><b></b></div>
   <button id="ctl" hidden></button></div>
@@ -56,7 +57,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}td,th{border-bottom:1px
  <div id="info" style="min-height:2.6em;margin:6px 0"></div>
  <div class="row"><button id="undo">Undo</button><button id="lost">Lost ball</button><button id="pen">+1 penalty</button></div>
  <div class="row"><select id="putts" aria-label="Putts"></select><button id="done">Finish hole</button></div>
- <small>Drag from your ball to where it finished and let go. Next up is whoever is furthest from the pin. Pinch to zoom, two fingers to turn or slide. Free cam: thumb sticks or the hole slider (switch top right); on a computer, W A S D to move, Q and E for height. All 18 holes are traced from top-down course maps (pocketyardage.com) and styled from the TrackMan fly-throughs; holes are placed on real tee platforms and greens from laser survey, and yardages are off the yellow tees. Plan shot: drag the yellow ball to see the distance to it and what it leaves. Ground heights: © Environment Agency, LIDAR 2023, Open Government Licence v3.0.</small>
+ <small>Drag from your ball to where it finished and let go. Next up is whoever is furthest from the pin. Pinch to zoom, two fingers to turn or slide. Free cam: thumb sticks or the hole slider (switch top right); on a computer, W A S D to move, Q and E for height. All 18 holes are traced from top-down course maps (pocketyardage.com) and styled from the TrackMan fly-throughs; holes are placed on real tee platforms and greens from laser survey, and yardages are off the yellow tees. Plan shot: drag the yellow ball, or turn the wheel, to try a shot without it counting, then compare it with the real one. Ground heights: © Environment Agency, LIDAR 2023, Open Government Licence v3.0.</small>
  <details><summary>Who's playing / new round</summary><div id="names"></div><button id="reset">Clear all shots</button></details>
  
 </section>
@@ -305,22 +306,31 @@ const labs=[],relabel=()=>labs.forEach(f=>f());
 S.n.forEach((n,p)=>{const w=document.createElement('div');w.className='row';const i=document.createElement('input');i.value=n;i.maxLength=20;i.setAttribute('aria-label','Player '+(p+1));i.style.margin='3px';i.oninput=()=>{S.n[p]=i.value;save();render()};
  const b=document.createElement('button');b.style.flex='0 0 116px';const lab=()=>{const on=IN().includes(p);b.textContent=on?'Playing':'Not playing';b.className=on?'on':''};
  b.onclick=()=>{const on=IN().includes(p);if(on&&IN().length<2)return;S.out=on?[...(S.out||[]),p]:S.out.filter(x=>x!==p);picked=null;S.p=turn();lab();save();render()};lab();labs.push(lab);w.append(i,b);$('names').append(w)});
-let armed=false;$('reset').onclick=()=>{if(!armed){armed=true;$('reset').textContent='Tap again to clear';return}armed=false;$('reset').textContent='Clear all shots';S.d={};S.hist=[];S.last='';S.h=0;S.p=IN()[0];save();render()};
+let armed=false;$('reset').onclick=()=>{if(!armed){armed=true;$('reset').textContent='Tap again to clear';return}armed=false;$('reset').textContent='Clear all shots';S.d={};S.plan={};S.gw={};S.clb={};S.hist=[];S.last='';S.h=0;S.p=IN()[0];save();render()};
 let text='';
+// planned shots against what happened: lost balls and plans not hit yet are left out
+function planned(p){const a=[];for(let h=0;h<18;h++)rec(h,p).s.forEach((q,i)=>{const c=!q[2]&&cmp(h+'-'+p+'-'+i);if(c)a.push({...c,k:h+'-'+p+'-'+i})});return a}
+function planSum(p){const all=planned(p);if(!all.length)return null;const mean=l=>Math.round(l.reduce((x,y)=>x+y,0)/l.length),
+  lean=(l,up,down,none)=>{const U=l.filter(v=>v>=5),D=l.filter(v=>v<=-5),n=l.length-U.length-D.length;return U.length>D.length&&U.length>n?`${mean(U)} ${up}`:D.length>U.length&&D.length>n?`${-mean(D)} ${down}`:n>=U.length+D.length?none:'mixed'},
+  row=(name,l)=>({name,n:l.length,gap:mean(l.map(c=>c.gap)),len:lean(l.map(c=>c.along),'long','short','right length'),dir:lean(l.map(c=>c.side),'right','left','on line')});
+ return{all:row('All',all),clubs:CLUBS.map(c=>row(c.name,all.filter(x=>x.c===c.id))).filter(r=>r.n>=3)}}
+const planLine=r=>`${r.n} planned shot${r.n>1?'s':''}, finishing ${r.gap} yd from the plan on average. Usually: ${r.len}, ${r.dir}.`;
+function planTable(p){const s=planSum(p);return s?`<h3 style="font-size:15px;margin:10px 0 2px">Against your plans</h3><p style="margin:2px 0">${planLine(s.all)}</p>${s.clubs.length?`<table><tr><th>Club</th><th>Plans</th><th>Average gap</th><th>Length</th><th>Line</th></tr>${s.clubs.map(r=>`<tr><td>${r.name}</td><td>${r.n}</td><td>${r.gap}</td><td>${r.len}</td><td>${r.dir}</td></tr>`).join('')}</table>`:''}`:''}
+const planText=p=>{const s=planSum(p);return s?`Against your plans (yards)\n${planLine(s.all)}\n${s.clubs.map(r=>`${r.name}: ${r.n} plans, average gap ${r.gap}, ${r.len}, ${r.dir}\n`).join('')}`:''};
 function report(){const out=$('out');out.innerHTML='';text='Downshire report\n';
- S.n.forEach((n,p)=>{let tot=0,par=0,held=0,putts=0,tee=[],rows='',maps='',lines=[];
+ S.n.forEach((n,p)=>{let tot=0,par=0,held=0,putts=0,tee=[],rows='',maps='',lines=[];const plans=Object.fromEntries(planned(p).map(c=>[c.k,cmpText(c.k)]));
   for(let h=0;h<18;h++){const r=rec(h,p);if(!r.s.length&&r.putts==null)continue;let from=geo(h).tee;
-   const d=r.s.map((to,i)=>{const q=shot(h,from,to[2]||to);from=to;if(!i&&PAR[h]>3)tee.push(q);const c=clubOf(h,p,i);return`${c?c.name+' ':''}${q.yd} yd (${side(q.off)}${to[2]?', lost':''})`}).join(', ');
+   const d=r.s.map((to,i)=>{const q=shot(h,from,to[2]||to);from=to;if(!i&&PAR[h]>3)tee.push(q);const c=clubOf(h,p,i);return`${c?c.name+' ':''}${q.yd} yd (${side(q.off)}${to[2]?', lost':''})`}).join(', '),pl=r.s.map((_,i)=>plans[h+'-'+p+'-'+i]).map((t,i)=>t?`Shot ${i+1}: ${t}`:'').filter(Boolean);
    const sc=score(r);if(sc!=null){tot+=sc;par+=PAR[h];held++;putts+=r.putts}
-   rows+=`<tr><td>${h+1}</td><td>${PAR[h]}</td><td>${sc??'–'}</td><td>${d}${r.pen?' +'+r.pen+' pen':''}</td></tr>`;
-   lines.push(`H${h+1} (par ${PAR[h]}) score ${sc??'-'}: ${d}`);
+   rows+=`<tr><td>${h+1}</td><td>${PAR[h]}</td><td>${sc??'–'}</td><td>${d}${r.pen?' +'+r.pen+' pen':''}${pl.map(t=>`<br><small>${t}</small>`).join('')}</td></tr>`;
+   lines.push(`H${h+1} (par ${PAR[h]}) score ${sc??'-'}: ${d}${pl.map(t=>'\n   '+t).join('')}`);
    maps+=`<div><small>Hole ${h+1}</small><svg viewBox="${box(h).join(' ')}" style="height:180px">${draw(h,[p],box(h)[3]/180*3)}</svg></div>`}
   if(!rows)return;
   const avg=a=>Math.round(a.reduce((x,y)=>x+y,0)/a.length);
   let sum=held?`${tot} strokes over ${held} holes (${tot-par>=0?'+':''}${tot-par}), ${putts} putts. `:'No holes finished yet. ';
   if(tee.length)sum+=`Tee shots (par 4/5): average ${avg(tee.map(q=>q.yd))} yd; ${tee.filter(q=>q.off>=5).length} right, ${tee.filter(q=>q.off<=-5).length} left, ${tee.filter(q=>Math.abs(q.off)<5).length} on line.`;
-  const d=document.createElement('div');d.innerHTML=`<h2></h2><p>${sum}</p><table><tr><th>Hole</th><th>Par</th><th>Score</th><th>Shots</th></tr>${rows}</table>${clubTable(p)}<div class="minis">${maps}</div>`;d.querySelector('h2').textContent=n;d.querySelector('h2').style.color=COL[p];out.append(d);
-  const cl=clubLines(p);text+=`\n${n}: ${sum}\n${lines.join('\n')}\n${cl?'By club (yards)\n'+cl+'\n':''}`});
+  const d=document.createElement('div');d.innerHTML=`<h2></h2><p>${sum}</p><table><tr><th>Hole</th><th>Par</th><th>Score</th><th>Shots</th></tr>${rows}</table>${clubTable(p)}${planTable(p)}<div class="minis">${maps}</div>`;d.querySelector('h2').textContent=n;d.querySelector('h2').style.color=COL[p];out.append(d);
+  const cl=clubLines(p);text+=`\n${n}: ${sum}\n${lines.join('\n')}\n${cl?'By club (yards)\n'+cl+'\n':''}${planText(p)}`});
  if(!out.children.length)out.textContent='No shots logged yet.'}
 
 function tab(r){$('play').hidden=!!r;$('rep').hidden=r!==true;$('fam').hidden=r!=='fam';$('prof').hidden=r!=='prof';$('tProf').className=r==='prof'?'on':'';$('tRep').className=r===true?'on':'';$('tPlay').className=r?'':'on';$('tFam').className=r==='fam'?'on':'';if(r===true)report();else if(!r)render()}
@@ -333,7 +343,7 @@ function turn(){return NET&&NET.me!=null&&IN().includes(NET.me)?NET.me:nextUp()}
 function nextUp(){const h=S.h,G=geo(h),open=IN().filter(p=>rec(h,p).putts==null);if(!open.length)return IN().includes(S.p)?S.p:IN()[0];
  const tee=open.find(p=>!rec(h,p).s.length);if(tee!=null)return tee;
  const key=p=>{const q=rec(h,p).s.at(-1);return dist(q,G.pin)};return open.sort((a,b)=>key(b)-key(a))[0]}
-function commit(q){picked=null;const from=rec().s.at(-1)||geo(S.h).tee,v=shot(S.h,from,q),p=S.p,r=rec(S.h,p,true);logClub(S.h,p,r.s.length,v.yd);r.s.push(q);r.putts=null;(S.hist=S.hist||[]).push([S.h,p,'s']);S.last=`${S.n[p]}: ${v.yd} yd, ${side(v.off)}`;S.p=turn();save();return{p,from}}
+function commit(q){picked=null;const from=rec().s.at(-1)||geo(S.h).tee,v=shot(S.h,from,q),p=S.p,r=rec(S.h,p,true);logClub(S.h,p,r.s.length,v.yd);r.s.push(q);r.putts=null;(S.hist=S.hist||[]).push([S.h,p,'s']);{const k=S.h+'-'+p+'-'+(r.s.length-1);S.last=`${S.n[p]}: ${v.yd} yd, ${side(v.off)}`+(cmp(k)?'. '+cmpText(k):'')}S.p=turn();save();return{p,from}}
 let lastPutt=0;
 function putt(n){if(Date.now()-lastPutt<900||rec().putts!=null)return;if(!rec().s.length){S.last='Log a shot for '+S.n[S.p]+' first';status();return}lastPutt=Date.now();picked=null;const h=S.h,r=rec(h,S.p,true);r.putts=n;(S.hist=S.hist||[]).push([h,S.p,'putt']);S.last=`${S.n[S.p]}: ${score(r)} on hole ${h+1}`;S.p=turn();save();render();
  if(IN().every(p=>rec(h,p).putts!=null)&&h<17)setTimeout(()=>{if(S.h===h&&IN().every(p=>rec(h,p).putts!=null))go(1)},1500)}
@@ -343,7 +353,6 @@ function status(){const h=S.h,r=rec(),G=geo(h),q=r.s.at(-1),n=S.n[S.p].replace(/
  if(S.last)t+=`<br><small>Last: ${S.last.replace(/</g,'&lt;')}</small>`;
  if(!all){const f=q||G.tee,d=G.green.map(g=>dist(f,g)),m=Math.round(dist(f,G.pin));if(m>25)t+=`<br><small>Straight to green: front ${Math.round(Math.min(...d))} · middle ${m} · back ${Math.round(Math.max(...d))}</small>`}
  $('pen').textContent='+1 penalty ('+S.n[penFor()]+')';
- if(live.tri&&!all&&r.putts==null){const m=triPoint(),f=ballAt();t+=`<br><small>Plan: ${Math.round(dist(f,m))} yd to the yellow ball, leaving ${Math.round(dist(m,G.pin))}</small>`}
  $('info').innerHTML=t;liveText();
  if(!all&&q&&onGreen(h,q)&&r.putts==null){const d=document.createElement('div');d.className='row';d.append('Putts');[1,2,3,4].forEach(i=>{const b=document.createElement('button');b.textContent=i;b.onclick=()=>putt(i);d.append(b)});$('info').append(d)}}
 // Supabase project address and its publishable key (made to be public; the database only opens up to three functions).
@@ -384,7 +393,7 @@ $('here').onclick=()=>{const f=live.fix;if(!f||rec().putts!=null)return;if(Date.
 const spot=k=>{const[h,p,i]=k.split('-').map(Number),r=rec(h,p);return{h,p,i,r,q:r.s[i],from:i?r.s[i-1]:geo(h).tee}};
 const gpsGood=()=>live.fix&&live.fix.acc<=20&&Date.now()-live.fix.t<30000&&offHole(live.fix.q)<150;
 function moveBall(k){const x=spot(k);if(!x.q||x.q[2]||x.h!==S.h||!gpsGood())return false;const q=live.fix.q.map(v=>+v.toFixed(1));(S.hist=S.hist||[]).push([x.h,x.p,'move',x.i,x.q]);x.r.s[x.i]=q;if(S.gw)delete S.gw[k];
- const v=shot(x.h,x.from,q);S.last=`${S.n[x.p]}: ${v.yd} yd by GPS, ${side(v.off)}`;picked=null;S.p=turn();save();render();return true}
+ const v=shot(x.h,x.from,q);S.last=`${S.n[x.p]}: ${v.yd} yd by GPS, ${side(v.off)}`+(cmp(k)?'. '+cmpText(k):'');picked=null;S.p=turn();save();render();return true}
 const waits=()=>Object.keys(S.gw||{}).filter(k=>{const x=spot(k);return x.h===S.h&&x.q&&!x.q[2]&&x.r.putts==null});
 function askSpot(){const k=club.ask,g=!!(S.gw||{})[k];$('askgps').hidden=!CANGPS;$('useF').className=g?'':'on';$('useG').className=g?'on':''}
 $('useF').onclick=()=>{if(club.ask&&S.gw)delete S.gw[club.ask];save();askSpot();liveText()};
@@ -396,18 +405,25 @@ function fixText(){const w=waits(),own=x=>S.n[x.p]==='Me'?'My':S.n[x.p]+"'s",box
  const sig=JSON.stringify([list,good,S.n,live.on]);if(box.dataset.k===sig)return;box.dataset.k=sig;box.innerHTML='';
  for(const[k,wait]of list){const x=spot(k),b=document.createElement('button');b.textContent=wait?(good?`${own(x)} ball finished here`:`${own(x)} ball: waiting for GPS`):`Move ${own(x).replace('My','my')} last ball to here`;if(wait&&good)b.style.cssText='background:#2f8cff;color:#fff;font-weight:700';
   b.onclick=()=>{if(!live.on){gpsOn(true);return}if(!gpsGood()){liveText();return}if(dist(live.fix.q,x.from)<=2){$('gpsinfo').hidden=false;$('gpsinfo').textContent='You are still where the shot was hit from. Walk to the ball, then tap';return}moveBall(k)};box.append(b)}}
-// planning ball: how far to a spot, and how far it leaves
-function triPoint(){const h=S.h,G=geo(h),from=ballAt(),k=h+'-'+S.p+'-'+rec().s.length;if(live.key!==k||!live.mid){live.key=k;const L=G.line,D=dist(from,G.pin);let c=0,m=null;
-  for(let i=1;i<L.length-1;i++){c+=dist(L[i-1],L[i]);if(D>plen(L)-c+30){m=L[i];break}}live.mid=m||[(from[0]+G.pin[0])/2,(from[1]+G.pin[1])/2]}return live.mid}
-$('tri').onclick=()=>{live.tri=!live.tri;live.mid=null;$('tri').className=live.tri?'on':'';top3=live.tri;$('topv').textContent=top3?'3D view':'Top view';if(G3)G3.setFree(false);render()};
-const triOff=()=>{live.tri=false;live.mid=null;$('tri').className=''};
+// planning a shot: the yellow ball is where you mean it to land. Nothing counts until a real shot is logged
+const planNow=()=>(S.plan||{})[shotKey()];
+function triPoint(){const G=geo(S.h),from=ballAt(),k=shotKey();if(live.key!==k||!live.mid){live.key=k;const old=planNow(),L=G.line,D=dist(from,G.pin),top=bag(S.p).find(c=>onTee()||c.id!=='D')||bag(S.p)[0];let c=0,m=G.pin;
+  for(let i=1;i<L.length-1;i++){c+=dist(L[i-1],L[i]);if(D>plen(L)-c+30){m=L[i];break}}
+  const d=dist(from,m),t=Math.min(1,top.yd/(d||1));live.mid=old?old.q.slice():[from[0]+(m[0]-from[0])*t,from[1]+(m[1]-from[1])*t];club.pick=old?old.c:null;club.key=k}return live.mid}
+// turning the wheel in a plan sends the yellow ball that club's distance, on the same line
+function planClub(id){const f=ballAt(),m=triPoint(),c=bag(S.p).find(c=>c.id===id),d=dist(f,m)||1;if(c)live.mid=[f[0]+(m[0]-f[0])*c.yd/d,f[1]+(m[1]-f[1])*c.yd/d]}
+$('tri').onclick=()=>{if(live.tri){triOff();render();return}if(rec().putts!=null)return;if(club.ask)askDone();live.tri=true;live.mid=null;triPoint();$('tri').hidden=true;$('plan').hidden=false;if(G3)G3.setFree(false);render()};
+$('plsave').onclick=()=>{(S.plan=S.plan||{})[shotKey()]={q:triPoint().map(v=>+v.toFixed(1)),c:clubNow()};triOff();save();render()};
+$('plclear').onclick=()=>{if(S.plan)delete S.plan[shotKey()];triOff();save();render()};
+const triOff=()=>{if(live.tri)club.pick=null;live.tri=false;live.mid=null;$('tri').hidden=false;$('plan').hidden=true};
 // drawn over the 3D view after every frame; at(p) turns a map point into screen pixels, or null if it is behind the camera
 function overlay(at,w,h){let s='';const pill=(x,y,t)=>`<g transform="translate(${Math.max(30,Math.min(w-30,x))} ${Math.max(18,Math.min(h-18,y))})"><rect x="-27" y="-15" width="54" height="30" rx="15" fill="#000c"/><text text-anchor="middle" y="6" fill="#fff" font-size="17" font-weight="700">${t}</text></g>`;
- if(live.tri&&!rec().putts){const f=ballAt(),m=triPoint(),p=geo(S.h).pin,a=at(f),b=at(m),c=at(p);
-  if(a&&b&&c){s+=`<path d="M${a}L${b}L${c}" fill="none" stroke="#000" stroke-opacity=".45" stroke-width="5"/><path d="M${a}L${b}L${c}" fill="none" stroke="#ffe14a" stroke-width="2.5"/><circle cx="${b[0]}" cy="${b[1]}" r="21" fill="none" stroke="#ffe14a" stroke-opacity=".5" stroke-width="7"/><circle cx="${b[0]}" cy="${b[1]}" r="12" fill="#ffe14a" stroke="#000" stroke-width="2"/>`;
-   const off=(u,v)=>[(u[0]+v[0])/2+38,(u[1]+v[1])/2];s+=pill(...off(a,b),Math.round(dist(f,m)))+pill(...off(b,c),Math.round(dist(m,p)))}}
+ const dots=(u,v,col='#fff')=>u&&v?`<path d="M${u}L${v}" stroke="#000" stroke-opacity=".5" stroke-width="5" stroke-linecap="round" stroke-dasharray="0 9"/><path d="M${u}L${v}" stroke="${col}" stroke-width="3" stroke-linecap="round" stroke-dasharray="0 9"/>`:'',yellow=(b,on)=>`<circle cx="${b[0]}" cy="${b[1]}" r="${on?19:11}" fill="none" stroke="#ffe14a" stroke-opacity=".55" stroke-width="${on?7:3}"/><circle cx="${b[0]}" cy="${b[1]}" r="${on?11:4}" fill="#ffe14a" stroke="#000" stroke-width="2"/>`;
+ if(live.tri&&rec().putts==null){const f=ballAt(),m=triPoint(),p=geo(S.h).pin,b=at(m),c=at(p);$('plt').textContent=`${clubName(clubNow())}, ${Math.round(dist(f,m))} yd`;$('plt2').textContent=dist(m,p)<4?'to the middle of the green':`leaves ${Math.round(dist(m,p))} to the pin`;
+  if(b){s+=dots(b,c,'#ffe14a')+yellow(b,true)}}
+ else{const w=club.ask&&(S.plan||{})[club.ask]||!club.ask&&planNow(),b=w&&at(w.q);if(b){const f=club.ask?spot(club.ask).from:ballAt();s+=yellow(b,false)+pill(b[0],b[1]-28,`${w.c||''} ${Math.round(dist(f,w.q))}`)}}
  // dragging a shot: dotted from where it lands to the hole
- if(live.aim&&dist(live.aim,ballAt())>2){const b=at(live.aim),c=at(geo(S.h).pin),dots=(u,v)=>u&&v?`<path d="M${u}L${v}" stroke="#000" stroke-opacity=".5" stroke-width="5" stroke-linecap="round" stroke-dasharray="0 9"/><path d="M${u}L${v}" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-dasharray="0 9"/>`:'';
+ if(!live.tri&&live.aim&&dist(live.aim,ballAt())>2){const b=at(live.aim),c=at(geo(S.h).pin);
   s+=dots(b,c);if(b)s+=`<text x="${Math.max(44,Math.min(w-(G3?170:90),b[0]+14))}" y="${Math.max(60,Math.min(h-12,b[1]+6))}" fill="#fff" stroke="#000" stroke-width="4" stroke-linejoin="round" paint-order="stroke" font-size="17" font-weight="700">${Math.round(dist(live.aim,geo(S.h).pin))} left</text>`}
  if(live.fix){const q=live.fix.q,a=at(q),e=at([q[0]+live.fix.acc,q[1]]);if(a){const r=e?Math.max(12,Math.min(90,Math.hypot(e[0]-a[0],e[1]-a[1]))):12;s+=`<circle cx="${a[0]}" cy="${a[1]}" r="${r}" fill="#2f8cff" fill-opacity=".22"/><circle cx="${a[0]}" cy="${a[1]}" r="8" fill="#2f8cff" stroke="#fff" stroke-width="3"/>`}}
  $('ovl').innerHTML=s;wheel()}
@@ -429,23 +445,27 @@ function clubFor(d,p=S.p,tee=onTee()){const b=bag(p).filter(c=>tee||c.id!=='D');
 const shotKey=()=>S.h+'-'+S.p+'-'+rec().s.length;
 function clubNow(){if(club.key!==shotKey()){club.key=shotKey();club.pick=null}
  if(club.ask)return(S.clb||{})[club.ask]||clubFor(100);
- return club.pick||clubFor(live.aim?dist(ballAt(),live.aim):dist(ballAt(),geo(S.h).pin))}
-const bandsOn=()=>!club.ask&&rec().putts==null&&!live.tri&&(!!live.aim||Date.now()-club.touch<3500);
+ const pl=planNow();if(!club.pick&&!live.tri&&pl&&pl.c)return pl.c;return club.pick||clubFor(live.tri?dist(ballAt(),triPoint()):live.aim?dist(ballAt(),live.aim):dist(ballAt(),geo(S.h).pin))}
+const bandsOn=()=>!club.ask&&rec().putts==null&&(live.tri||!!live.aim||Date.now()-club.touch<3500);
 // called by commit(): remember the club, then ask
-function logClub(h,p,i,d){const k=h+'-'+p+'-'+i;(S.clb=S.clb||{})[k]=club.key===k&&club.pick?club.pick:clubFor(d,p,i===0);club.ask=k;club.pick=null;club.touch=0}
+function logClub(h,p,i,d){const k=h+'-'+p+'-'+i;(S.clb=S.clb||{})[k]=club.key===k&&club.pick?club.pick:((S.plan||{})[k]||{}).c||clubFor(d,p,i===0);club.ask=k;club.pick=null;club.touch=0}
+// planned against actual: along the planned line, then across it
+function cmp(k){const pl=(S.plan||{})[k];if(!pl)return null;const x=spot(k);if(!x.q)return null;const q=x.q[2]||x.q,f=x.from,u=[pl.q[0]-f[0],pl.q[1]-f[1]],n=Math.hypot(...u)||1,v=[q[0]-f[0],q[1]-f[1]];
+ return{plan:Math.round(n),act:Math.round(Math.hypot(...v)),along:Math.round((v[0]*u[0]+v[1]*u[1])/n-n),side:Math.round((u[0]*v[1]-u[1]*v[0])/n),gap:Math.round(dist(q,pl.q)),c:pl.c}}
+function cmpText(k){const c=cmp(k);if(!c)return'';const a=[];if(Math.abs(c.along)>2)a.push(Math.abs(c.along)+(c.along>0?' long':' short'));if(Math.abs(c.side)>2)a.push(Math.abs(c.side)+(c.side>0?' right':' left'));return`Plan ${c.plan}, hit ${c.act}: ${a.length?a.join(', '):'spot on'}`}
 function askDone(){club.ask=null;wheel()}
-function wheel(){const el=$('wheel'),off=!G3||(G3.isFree&&G3.isFree())||live.tri||rec().putts!=null&&!club.ask;el.hidden=!!off;$('ask').hidden=!club.ask||!!off;if(off)return;
+function wheel(){const el=$('wheel'),off=!G3||(G3.isFree&&G3.isFree())||rec().putts!=null&&!club.ask;el.hidden=!!off;$('ask').hidden=!club.ask||!!off;if(off)return;
  const p=club.ask?+club.ask.split('-')[1]:S.p,b=bag(p),id=clubNow();let s=Math.max(0,b.findIndex(c=>c.id===id));club.at=s;
- const key=[p,id,club.pick,club.ask,b.map(c=>c.id+c.yd)].join();if(el.dataset.k===key)return;el.dataset.k=key;
+ const key=[p,id,club.pick,club.ask,club.ask?cmpText(club.ask):'',b.map(c=>c.id+c.yd)].join();if(el.dataset.k===key)return;el.dataset.k=key;
  el.innerHTML='<svg viewBox="0 0 84 220" aria-hidden="true"><circle cx="112" cy="110" r="108" fill="#000" fill-opacity=".55"/>'+b.map((c,i)=>{const a=(i-s)*19*Math.PI/180;if(Math.abs(i-s)>4)return'';const x=112-84*Math.cos(a),y=110+84*Math.sin(a)*1.12,on=i===s;return`<circle cx="${x}" cy="${y}" r="${on?21:13}" fill="${c.col}" fill-opacity="${on?1:.85-.12*Math.abs(i-s)}"${on?` stroke="#fff" stroke-width="${club.pick?4:2}"`:''}/><text x="${x}" y="${y+(on?1:4)}" text-anchor="middle" font-size="${on?16:11}" font-weight="800" fill="#10231a">${c.id}</text>${on?`<text x="${x}" y="${y+13}" text-anchor="middle" font-size="10" font-weight="700" fill="#10231a">${c.yd}</text>`:''}`}).join('')+'</svg>';
  el.setAttribute('aria-valuetext',clubName(id));
- if(club.ask){const who=S.n[p];$('askt').textContent=(who==='Me'?'You':who)+' hit '+clubName(id)+'?';askSpot();}}
-function setClub(id){if(club.ask){(S.clb=S.clb||{})[club.ask]=id;save()}else{clubNow();club.pick=id;club.touch=Date.now();clearTimeout(club.t);club.t=setTimeout(()=>{if(G3&&!live.aim)G3.draw()},3600)}wheel();if(G3&&!live.aim)G3.draw()}
+ if(club.ask){const who=S.n[p];$('askt').textContent=(who==='Me'?'You':who)+' hit '+clubName(id)+'?';const ct=cmp(club.ask)?cmpText(club.ask):'';$('askcmp').textContent=ct;$('askcmp').hidden=!ct;askSpot();}}
+function setClub(id){if(club.ask){(S.clb=S.clb||{})[club.ask]=id;save()}else{clubNow();if(live.tri)planClub(id);club.pick=id;club.touch=Date.now();clearTimeout(club.t);club.t=setTimeout(()=>{if(G3&&!live.aim)G3.draw()},3600)}wheel();if(G3&&!live.aim){if(live.tri)G3.refresh();G3.draw()}}
 {const el=$('wheel');let id=null,y=0,at=0,moved=false;
  const b=()=>bag(club.ask?+club.ask.split('-')[1]:S.p),go2=i=>{const l=b(),c=l[Math.max(0,Math.min(l.length-1,i))];if(c&&c.id!==clubNow())setClub(c.id)};
  el.onpointerdown=e=>{id=e.pointerId;el.setPointerCapture(id);y=e.clientY;at=club.at||0;moved=false;if(!club.ask){club.touch=Date.now();if(G3)G3.draw()}};
  el.onpointermove=e=>{if(e.pointerId!==id)return;const n=Math.round((y-e.clientY)/24);if(n)moved=true;if(moved)go2(at+n)};
- el.onpointerup=e=>{if(e.pointerId!==id)return;id=null;if(!moved){const r=el.getBoundingClientRect();const n=Math.round((e.clientY-r.top-r.height/2)/(r.height/7.6));if(n)go2(at+n);else if(club.ask)askDone();else if(club.pick){club.pick=null;wheel();if(G3)G3.draw()}}};
+ el.onpointerup=e=>{if(e.pointerId!==id)return;id=null;if(!moved){const r=el.getBoundingClientRect();const n=Math.round((e.clientY-r.top-r.height/2)/(r.height/7.6));if(n)go2(at+n);else if(club.ask)askDone();else if(club.pick&&!live.tri){club.pick=null;wheel();if(G3)G3.draw()}}};
  el.onpointercancel=()=>id=null;
  el.onkeydown=e=>{const d={ArrowUp:-1,ArrowDown:1}[e.key];if(d){e.preventDefault();go2((club.at||0)+d)}};
  $('askok').onclick=askDone}
@@ -495,12 +515,18 @@ const keepNet=()=>{if(CANSHARE)try{localStorage.setItem(NKEY,JSON.stringify({net
 async function rpc(fn,body){const c=new AbortController(),t=setTimeout(()=>c.abort(),12000);
  try{const r=await fetch(SB.url+'/rest/v1/rpc/'+fn,{method:'POST',headers:{apikey:SB.key,'Content-Type':'application/json'},body:JSON.stringify(body||{}),signal:c.signal});if(!r.ok)throw new Error('server '+r.status);return await r.json()}finally{clearTimeout(t)}}
 // the round as small pieces: one per player per hole, so two people never overwrite each other
-function pieces(){const o={};for(const k in S.d){const n=S.d[k].s.length,t=[],c=[];for(let i=0;i<n;i++){t.push((S.sty||{})[k+'-'+i]||null);c.push((S.clb||{})[k+'-'+i]||null)}o['d:'+k]=JSON.stringify({d:S.d[k],t,c})}
+// plans travel as l:[[shot, x, z, club]], up to the next shot. It is left out until there is one, so records without plans stay as they were
+const planIds=()=>{const ids=new Set(Object.keys(S.d));for(const k in S.plan||{})if(S.plan[k])ids.add(k.split('-').slice(0,2).join('-'));if(NET)for(const k in NET.base)if(k[0]==='d'&&sentPlan(k))ids.add(k.slice(2));return ids};
+// already sent with a plan, or cut off while sending: an emptied list has to go too
+const sentPlan=k=>!!NET&&k in NET.base&&(NET.base[k]===null||NET.base[k].includes('"l":'));
+function pieces(){const o={};for(const k of planIds()){const D=S.d[k]||{s:[],pen:0,putts:null},n=D.s.length,t=[],c=[],l=[];for(let i=0;i<=n;i++){const q=(S.plan||{})[k+'-'+i];if(q&&q.q)l.push([i,+q.q[0].toFixed(1),+q.q[1].toFixed(1),q.c||null])}for(let i=0;i<n;i++){t.push((S.sty||{})[k+'-'+i]||null);c.push((S.clb||{})[k+'-'+i]||null)}if(S.d[k]||l.length||sentPlan('d:'+k))o['d:'+k]=JSON.stringify({d:D,t,c,...(l.length||sentPlan('d:'+k)?{l}:{})})}
  S.n.forEach((n,p)=>o['n:'+p]=JSON.stringify({n,h:(S.hcp||{})[p]??null,b:(S.bag||{})[p]||{},s:(S.prof||{})[p]?1:0}));o.out=JSON.stringify(S.out||[]);return o}
 const goodRec=d=>d&&Array.isArray(d.s)&&d.s.length<60&&d.s.every(q=>Array.isArray(q)&&Number.isFinite(q[0])&&Number.isFinite(q[1]))&&Number.isFinite(d.pen)&&(d.putts===null||Number.isFinite(d.putts));
 function putPiece(k,v){if(k[0]==='n'){const p=+k[2];if(typeof v==='string')v={n:v};if(!v||typeof v.n!=='string')return;S.n[p]=v.n.slice(0,20);S.hcp=S.hcp||{};S.bag=S.bag||{};S.prof=S.prof||{};
   if(Number.isFinite(v.h)&&v.h>=0&&v.h<=54)S.hcp[p]=v.h;else delete S.hcp[p];const b={};for(const c of CLUBS){const y=v.b&&v.b[c.id];if(y===0||Number.isInteger(y)&&y>=10&&y<=350)b[c.id]=y}S.bag[p]=b;if(v.s)S.prof[p]=1;else delete S.prof[p]}else if(k==='out'){if(Array.isArray(v)&&v.length<4)S.out=v.filter(p=>[0,1,2,3].includes(p))}
- else if(v&&goodRec(v.d)){const id=k.slice(2);S.d[id]=v.d;S.sty=S.sty||{};for(const x in S.sty)if(x.startsWith(id+'-'))delete S.sty[x];(v.t||[]).forEach((n,i)=>{if(SHAPE_OK(n))S.sty[id+'-'+i]=n});S.clb=S.clb||{};for(const x in S.clb)if(x.startsWith(id+'-'))delete S.clb[x];(v.c||[]).forEach((n,i)=>{if(CLUBS.some(c=>c.id===n))S.clb[id+'-'+i]=n})}}
+ else if(v&&goodRec(v.d)){const id=k.slice(2);S.d[id]=v.d;S.sty=S.sty||{};for(const x in S.sty)if(x.startsWith(id+'-'))delete S.sty[x];(v.t||[]).forEach((n,i)=>{if(SHAPE_OK(n))S.sty[id+'-'+i]=n});S.clb=S.clb||{};for(const x in S.clb)if(x.startsWith(id+'-'))delete S.clb[x];(v.c||[]).forEach((n,i)=>{if(CLUBS.some(c=>c.id===n))S.clb[id+'-'+i]=n});
+  // a phone on an older version sends no list at all: keep the plans we have
+  if(Array.isArray(v.l)){S.plan=S.plan||{};for(const x in S.plan)if(x.startsWith(id+'-'))delete S.plan[x];for(const e of v.l.slice(0,60)){if(!Array.isArray(e))continue;const[i,x,z,c]=e;if(Number.isInteger(i)&&i>=0&&i<=v.d.s.length&&Number.isFinite(x)&&Number.isFinite(z)&&Math.abs(x)<3000&&Math.abs(z)<3000)S.plan[id+'-'+i]={q:[x,z],c:CLUBS.some(k=>k.id===c)?c:null}}}}}
 const SHAPE_OK=n=>typeof n==='string'&&/^[A-Z][a-z ]{2,24}$/.test(n);
 // a phone updated from before profiles existed: its bare names are not news, so don't send them over someone's profile
 if(NET)S.n.forEach((n,p)=>{if(NET.base['n:'+p]===JSON.stringify(n)&&!(S.prof||{})[p]){NET.base['n:'+p]=pieces()['n:'+p];NET.since=0}});
@@ -528,9 +554,9 @@ async function joinRound(t,date){const code=cleanCode(t);if(code.length!==8){say
  if(!NET&&logged()&&sure!==code){sure=code;say(`This phone has ${logged()} shot${logged()===1?'':'s'} from its own round. Tap Join again to replace them`);return}
  say('Joining…');try{const r=await rpc('round_pull',{p_code:code,p_since:0});if(!r){say('No round with that code');return}
   const old=rounds.find(x=>x.code===code);if(!NET)try{localStorage.setItem('downshire-before-join',JSON.stringify(S))}catch(e){}
-  S.d={};S.sty={};S.hist=[];S.out=[];S.h=0;S.last='';NET={code,since:r.seq,base:{},me:old?old.me:null,date:date||old&&old.date||today()};
+  S.d={};S.sty={};S.plan={};S.hist=[];S.out=[];S.h=0;S.last='';NET={code,since:r.seq,base:{},me:old?old.me:null,date:date||old&&old.date||today()};
   r.items.forEach(i=>putPiece(i.k,i.v));NET.base=pieces();note();sure='';S.p=turn();save();keepNet();names();render();say('');netState='ok';lastOk=Date.now();famText()}catch(e){say('Could not reach the server. Check your signal and try again')}}
-function leave(){const n=waiting().length;if(n&&sure!=='leave'){sure='leave';say(`${n} change${n===1?'':'s'} not sent yet. Tap Leave again to go anyway`);return}sure='';note();NET=null;S.d={};S.sty={};S.hist=[];S.last='';S.h=0;S.p=turn();save();keepNet();render();say('You have left. The round is still in the list below');famText()}
+function leave(){const n=waiting().length;if(n&&sure!=='leave'){sure='leave';say(`${n} change${n===1?'':'s'} not sent yet. Tap Leave again to go anyway`);return}sure='';note();NET=null;S.d={};S.sty={};S.plan={};S.hist=[];S.last='';S.h=0;S.p=turn();save();keepNet();render();say('You have left. The round is still in the list below');famText()}
 const link=()=>location.origin+location.pathname+'#join-'+NET.code;
 const btn=(t,f,on)=>{const b=document.createElement('button');b.textContent=t;b.onclick=f;if(on)b.className='on';return b};
 function famText(){if(!CANSHARE)return;const w=waiting().length;$('famoff').hidden=!!NET;$('famon').hidden=!NET;$('reset').hidden=!!NET;
@@ -790,8 +816,9 @@ function make3(){
   [0,1,2,3].forEach(p=>{const s=rec(h,p).s;let a=G.tee;s.forEach((b,i)=>{if(p===S.p||b===s.at(-1))arc(a,b,COL[p],false,shapeOf(h,p,i)).userData.key=p+'-'+i;a=b});
    const b=mesh(new T.SphereGeometry(1,16,12),COL[p],V(where(h,p),.6),true);b.userData={me:p===S.p};b.visible=IN().includes(p)||s.length>0;b.material.depthTest=false;b.renderOrder=p===S.p?3:2;balls.push(b)});
   oldShots(h);
+  if(!extra&&live.tri&&rec().putts==null)extra=triPoint();
   if(extra){const c=COL[S.p],r=mesh(new T.RingGeometry(1.1,1.6,32),c,V(extra,.25),true);r.rotation.x=-Math.PI/2;r.material.depthTest=false;r.renderOrder=4;
-   const dot=mesh(new T.SphereGeometry(.4,12,10),c,V(extra,.4),true);dot.material.depthTest=false;dot.renderOrder=5;const a=rec().s.at(-1)||G.tee;if(dist(a,extra)>2){const name=st?shotSel.value||pick(dist(a,extra),st.r):null,P=[];for(let i=0;i<=56;i++)P.push(path(a,extra,name,i/56));const curve=new T.CatmullRomCurve3(P),w=Math.max(.12,Math.min(.55,cam.position.distanceTo(P[28])*.0028));mesh(new T.TubeGeometry(curve,80,w,5),c,new T.Vector3(),true).material.depthTest=false;
+   const dot=mesh(new T.SphereGeometry(.4,12,10),c,V(extra,.4),true);dot.material.depthTest=false;dot.renderOrder=5;const a=rec().s.at(-1)||G.tee;if(dist(a,extra)>2){const name=shotSel.value||pick(dist(a,extra),st?st.r:.1),P=[];for(let i=0;i<=56;i++)P.push(path(a,extra,name,i/56));const curve=new T.CatmullRomCurve3(P),w=Math.max(.12,Math.min(.55,cam.position.distanceTo(P[28])*.0028));mesh(new T.TubeGeometry(curve,80,w,5),c,new T.Vector3(),true).material.depthTest=false;
    // its shadow on the ground, so the height reads from above
    const q=[];for(const v of P)q.push(V([v.x,v.z],.2));const m=mesh(new T.TubeGeometry(new T.CatmullRomCurve3(q),80,w*.7,4),'#06210c',new T.Vector3(),true);m.material.transparent=true;m.material.opacity=.4;if(st)st.name=name}}}
  function sync(){const changed=built!==S.h;if(free&&!changed){scene();draw3();return}if(free){free=false;setFree(false)}cancel();if(changed)build(S.h);if(changed||!camT){set(view());scene();draw3()}else{scene();glide()}}
@@ -804,15 +831,15 @@ function fly(){flying=true;const G=geo(S.h),P=G.line,L=plen(P),a0=P[0],a1=P[1],z
   const o=ray.ray.origin,d=ray.ray.direction,at3=t=>o.y+d.y*t-hgt(o.x+d.x*t,o.z+d.z*t);let a=0,b=0,q=null;
   for(let t=2;t<2500;t+=Math.max(1,t*.004)){if(at3(t)<=0){b=t;break}a=t}if(!b)return null;for(let i=0;i<12;i++){const m=(a+b)/2;if(at3(m)>0)a=m;else b=m}q=[o.x+d.x*b,o.z+d.z*b];
   return dist(q,rec().s.at(-1)||geo(S.h).tee)<480?[+q[0].toFixed(1),+q[1].toFixed(1)]:null}
- function chase(){if(!st)return;if(st.a){const m=V(st.a),from=rec().s.at(-1)||geo(S.h).tee,flat=Math.hypot(m.x-from[0],m.z-from[1]),back=st.back[0].clone().sub(st.back[1]),len=st.cam.position.distanceTo(m);
+ function chase(){if(!st)return;if(st.a&&!(st.plan&&top3)){const m=V(st.a),from=rec().s.at(-1)||geo(S.h).tee,flat=Math.hypot(m.x-from[0],m.z-from[1]),back=st.back[0].clone().sub(st.back[1]),len=st.cam.position.distanceTo(m);
     // never turn: up stays forwards, right stays right
     const h=back.clone().setY(0).normalize(),want=top3?back.setLength(len*Math.min(1,Math.max(.3,70/len))):new T.Vector3(h.x*.86,.5,h.z*.86).setLength(Math.max(45,Math.min(580,flat*1.2))),look=top3?m:V(from).lerp(m,.5),o=cam.position.clone().sub(camT).lerp(want,.16);
     camT.lerp(look,.18);cam.position.copy(camT).add(o);safe(cam.position);cam.lookAt(camT)}
-  draw3();const t=$('tag');if(st.a){const q=shot(S.h,ballAt(),st.a);t.hidden=false;t.textContent=(st.name?st.name+' · ':'')+`${q.yd} yd`}else t.hidden=true;
+  draw3();const t=$('tag');if(st.a){const q=shot(S.h,ballAt(),st.a);t.hidden=!!st.plan;t.textContent=(st.name?st.name+' · ':'')+`${q.yd} yd`}else t.hidden=true;
   anim=requestAnimationFrame(chase)}
  // from behind the ball the ground bunches up near the horizon, so finger travel sets the yards evenly; top view stays under the finger
- function pull(e){const from=rec().s.at(-1)||geo(S.h).tee,d=st.back[1].clone().sub(st.back[0]).setY(0).normalize(),k=st.full/st.span,f=(st.y0-e.clientY)*k,s=(e.clientX-st.x0)*k;return[+(from[0]+d.x*f-d.z*s).toFixed(1),+(from[1]+d.z*f+d.x*s).toFixed(1)]}
- const aimAt=e=>{const up=Math.min(74,Math.hypot(e.clientX-st.x0,e.clientY-st.y0));st.a=top3?hit(e,st.cam,up)||st.a:pull(e);live.aim=st.a;scene(st.a)};
+ function pull(e){const from=st.base||ballAt(),d=st.back[1].clone().sub(st.back[0]).setY(0).normalize(),k=st.full/st.span,f=(st.y0-e.clientY)*k,s=(e.clientX-st.x0)*k;return[+(from[0]+d.x*f-d.z*s).toFixed(1),+(from[1]+d.z*f+d.x*s).toFixed(1)]}
+ const aimAt=e=>{const up=Math.min(74,Math.hypot(e.clientX-st.x0,e.clientY-st.y0));st.a=top3?hit(e,st.cam,st.plan&&st.base!==ballAt()?0:up)||st.a:pull(e);live.aim=st.a;if(st.plan&&st.a)live.mid=st.a;scene(st.a)};
  const end=()=>{st=null;live.aim=null;$('tag').hidden=true;cancel()};
  const pts=new Map();let gesture=false,free=false;
  function orbit(yaw,tilt,zoomBy,px,py){const o=cam.position.clone().sub(camT),len=Math.max(12,Math.min(2200,o.length()*zoomBy));let a=Math.atan2(o.z,o.x)+yaw,el=Math.asin(o.y/o.length())+tilt;el=Math.max(.08,Math.min(1.569,el));
@@ -825,17 +852,17 @@ function fly(){flying=true;const G=geo(S.h),P=G.line,L=plen(P),a0=P[0],a1=P[1],z
   if(anim){cancel();set(view());scene();draw3();if(flying){flying=false;return}}
   if(free)return;
   if(rec().putts!=null){$('tag').hidden=true;S.last=S.n[S.p]+' has finished this hole. Undo to change it';status();return}
-  if(live.tri){const rc=cv.getBoundingClientRect(),v=V(triPoint(),.5).project(cam);if(Math.hypot(e.clientX-rc.left-(v.x+1)/2*rc.width,e.clientY-rc.top-(1-v.y)/2*rc.height)<44){live.drag=e.pointerId;return}}
+  // planning: take hold of the yellow ball or your own ball; letting go counts nothing
+  let base=null;if(live.tri){const rc=cv.getBoundingClientRect(),far=p=>{const v=V(p,.5).project(cam);return v.z<1?Math.hypot(e.clientX-rc.left-(v.x+1)/2*rc.width,e.clientY-rc.top-(1-v.y)/2*rc.height):1e9},m=far(triPoint()),b=far(ballAt());if(Math.min(m,b)>60)return;base=m<=b?live.mid.slice():ballAt();club.pick=null}
   // only a drag that starts on the player's ball counts, so a stray touch or swipe logs nothing
-  {const rc=cv.getBoundingClientRect(),v=balls[S.p].position.clone().project(cam),bx=rc.left+(v.x+1)/2*rc.width,by=rc.top+(1-v.y)/2*rc.height;if(Math.hypot(e.clientX-bx,e.clientY-by)>60)return}
-  const c=cam.clone();c.updateMatrixWorld();if(club.ask)askDone();st={cam:c,back:[cam.position.clone(),camT.clone()],a:null,r:Math.random(),x0:e.clientX,y0:e.clientY,span:Math.max(140,e.clientY-cv.getBoundingClientRect().top-24),full:Math.min(300,dist(rec().s.at(-1)||geo(S.h).tee,geo(S.h).pin)+25)};aimAt(e);chase()};
+  if(!live.tri){const rc=cv.getBoundingClientRect(),v=balls[S.p].position.clone().project(cam),bx=rc.left+(v.x+1)/2*rc.width,by=rc.top+(1-v.y)/2*rc.height;if(Math.hypot(e.clientX-bx,e.clientY-by)>60)return}
+  const c=cam.clone();c.updateMatrixWorld();if(club.ask)askDone();st={cam:c,plan:live.tri,base,back:[cam.position.clone(),camT.clone()],a:null,r:live.tri?.1:Math.random(),x0:e.clientX,y0:e.clientY,span:Math.max(140,e.clientY-cv.getBoundingClientRect().top-24),full:Math.min(300,dist(rec().s.at(-1)||geo(S.h).tee,geo(S.h).pin)+25)};aimAt(e);chase()};
  cv.onpointermove=e=>{const was=pts.get(e.pointerId);if(!was)return;
   if(pts.size>1){const p=pair();pts.set(e.pointerId,[e.clientX,e.clientY]);const q=pair();let da=q.a-p.a;da=Math.atan2(Math.sin(da),Math.cos(da));orbit(da,0,p.d/q.d,q.x-p.x,q.y-p.y);return}
   pts.set(e.pointerId,[e.clientX,e.clientY]);
-  if(live.drag===e.pointerId){const m=hit(e,cam,0);if(m){live.mid=m;draw3();status()}return}
-  if(free)orbit((e.clientX-was[0])*.006,(e.clientY-was[1])*.005,1,0,0);else if(st)aimAt(e)};
+    if(free)orbit((e.clientX-was[0])*.006,(e.clientY-was[1])*.005,1,0,0);else if(st)aimAt(e)};
  const release=e=>{if(live.drag===e.pointerId)live.drag=null;pts.delete(e.pointerId);const g=gesture;if(!pts.size)gesture=false;return g};
- cv.onpointerup=e=>{if(release(e)||!st)return;const a=st.a,back=st.back,roll=st.r;end();const from=rec().s.at(-1)||geo(S.h).tee;
+ cv.onpointerup=e=>{if(release(e)||!st)return;if(st.plan){end();scene();draw3();status();return}const a=st.a,back=st.back,roll=st.r;end();const from=rec().s.at(-1)||geo(S.h).tee;
   if(!a||dist(a,from)<=2){set(back);scene();draw3();return}
   const c0=cam.position.clone(),t0=camT.clone(),name=shotSel.value||pick(dist(from,a),roll),i=rec().s.length;(S.sty=S.sty||{})[S.h+'-'+S.p+'-'+i]=name;const res=commit(a);shotSel.value='';render();cancel();set([c0,t0]);
   const d=dist(res.from,a),dir=V(a).sub(V(res.from)).setY(0).normalize(),behind=clearOf(safe(V(res.from,Math.max(15,Math.min(55,d*.16))).addScaledVector(dir,-Math.max(28,Math.min(70,d*.22)))),V(res.from,1));
@@ -883,7 +910,7 @@ function fly(){flying=true;const G=geo(S.h),P=G.line,L=plen(P),a0=P[0],a1=P[1],z
 try{if(window.THREE)G3=make3()}catch(e){console.warn(e);G3=null}
 if(!G3)['fly','topv','free','tri'].forEach(i=>$(i).hidden=true);
 $('fly').onclick=()=>{if(G3){zoom=false;G3.setFree(false);render();G3.fly()}};
-$('topv').onclick=()=>{triOff();top3=!top3;zoom=false;$('topv').textContent=top3?'3D view':'Top view';if(G3)G3.setFree(false);render()};
+$('topv').onclick=()=>{top3=!top3;zoom=false;$('topv').textContent=top3?'3D view':'Top view';if(G3)G3.setFree(false);render()};
 $('free').onclick=()=>{if(!G3)return;const v=!G3.isFree();G3.setFree(v);if(!v)render()};
 if(G3)$('zoom').hidden=true;
 S.p=turn();render();addEventListener('resize',()=>G3?G3.draw():render());if(G3&&!(S.hist||[]).some(a=>a[0]===S.h))G3.fly();

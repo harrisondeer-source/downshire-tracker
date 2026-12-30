@@ -34,7 +34,7 @@ $('here').onclick=()=>{const f=live.fix;if(!f||rec().putts!=null)return;if(Date.
 const spot=k=>{const[h,p,i]=k.split('-').map(Number),r=rec(h,p);return{h,p,i,r,q:r.s[i],from:i?r.s[i-1]:geo(h).tee}};
 const gpsGood=()=>live.fix&&live.fix.acc<=20&&Date.now()-live.fix.t<30000&&offHole(live.fix.q)<150;
 function moveBall(k){const x=spot(k);if(!x.q||x.q[2]||x.h!==S.h||!gpsGood())return false;const q=live.fix.q.map(v=>+v.toFixed(1));(S.hist=S.hist||[]).push([x.h,x.p,'move',x.i,x.q]);x.r.s[x.i]=q;if(S.gw)delete S.gw[k];
- const v=shot(x.h,x.from,q);S.last=`${S.n[x.p]}: ${v.yd} yd by GPS, ${side(v.off)}`;picked=null;S.p=turn();save();render();return true}
+ const v=shot(x.h,x.from,q);S.last=`${S.n[x.p]}: ${v.yd} yd by GPS, ${side(v.off)}`+(cmp(k)?'. '+cmpText(k):'');picked=null;S.p=turn();save();render();return true}
 const waits=()=>Object.keys(S.gw||{}).filter(k=>{const x=spot(k);return x.h===S.h&&x.q&&!x.q[2]&&x.r.putts==null});
 function askSpot(){const k=club.ask,g=!!(S.gw||{})[k];$('askgps').hidden=!CANGPS;$('useF').className=g?'':'on';$('useG').className=g?'on':''}
 $('useF').onclick=()=>{if(club.ask&&S.gw)delete S.gw[club.ask];save();askSpot();liveText()};
@@ -46,18 +46,25 @@ function fixText(){const w=waits(),own=x=>S.n[x.p]==='Me'?'My':S.n[x.p]+"'s",box
  const sig=JSON.stringify([list,good,S.n,live.on]);if(box.dataset.k===sig)return;box.dataset.k=sig;box.innerHTML='';
  for(const[k,wait]of list){const x=spot(k),b=document.createElement('button');b.textContent=wait?(good?`${own(x)} ball finished here`:`${own(x)} ball: waiting for GPS`):`Move ${own(x).replace('My','my')} last ball to here`;if(wait&&good)b.style.cssText='background:#2f8cff;color:#fff;font-weight:700';
   b.onclick=()=>{if(!live.on){gpsOn(true);return}if(!gpsGood()){liveText();return}if(dist(live.fix.q,x.from)<=2){$('gpsinfo').hidden=false;$('gpsinfo').textContent='You are still where the shot was hit from. Walk to the ball, then tap';return}moveBall(k)};box.append(b)}}
-// planning ball: how far to a spot, and how far it leaves
-function triPoint(){const h=S.h,G=geo(h),from=ballAt(),k=h+'-'+S.p+'-'+rec().s.length;if(live.key!==k||!live.mid){live.key=k;const L=G.line,D=dist(from,G.pin);let c=0,m=null;
-  for(let i=1;i<L.length-1;i++){c+=dist(L[i-1],L[i]);if(D>plen(L)-c+30){m=L[i];break}}live.mid=m||[(from[0]+G.pin[0])/2,(from[1]+G.pin[1])/2]}return live.mid}
-$('tri').onclick=()=>{live.tri=!live.tri;live.mid=null;$('tri').className=live.tri?'on':'';top3=live.tri;$('topv').textContent=top3?'3D view':'Top view';if(G3)G3.setFree(false);render()};
-const triOff=()=>{live.tri=false;live.mid=null;$('tri').className=''};
+// planning a shot: the yellow ball is where you mean it to land. Nothing counts until a real shot is logged
+const planNow=()=>(S.plan||{})[shotKey()];
+function triPoint(){const G=geo(S.h),from=ballAt(),k=shotKey();if(live.key!==k||!live.mid){live.key=k;const old=planNow(),L=G.line,D=dist(from,G.pin),top=bag(S.p).find(c=>onTee()||c.id!=='D')||bag(S.p)[0];let c=0,m=G.pin;
+  for(let i=1;i<L.length-1;i++){c+=dist(L[i-1],L[i]);if(D>plen(L)-c+30){m=L[i];break}}
+  const d=dist(from,m),t=Math.min(1,top.yd/(d||1));live.mid=old?old.q.slice():[from[0]+(m[0]-from[0])*t,from[1]+(m[1]-from[1])*t];club.pick=old?old.c:null;club.key=k}return live.mid}
+// turning the wheel in a plan sends the yellow ball that club's distance, on the same line
+function planClub(id){const f=ballAt(),m=triPoint(),c=bag(S.p).find(c=>c.id===id),d=dist(f,m)||1;if(c)live.mid=[f[0]+(m[0]-f[0])*c.yd/d,f[1]+(m[1]-f[1])*c.yd/d]}
+$('tri').onclick=()=>{if(live.tri){triOff();render();return}if(rec().putts!=null)return;if(club.ask)askDone();live.tri=true;live.mid=null;triPoint();$('tri').hidden=true;$('plan').hidden=false;if(G3)G3.setFree(false);render()};
+$('plsave').onclick=()=>{(S.plan=S.plan||{})[shotKey()]={q:triPoint().map(v=>+v.toFixed(1)),c:clubNow()};triOff();save();render()};
+$('plclear').onclick=()=>{if(S.plan)delete S.plan[shotKey()];triOff();save();render()};
+const triOff=()=>{if(live.tri)club.pick=null;live.tri=false;live.mid=null;$('tri').hidden=false;$('plan').hidden=true};
 // drawn over the 3D view after every frame; at(p) turns a map point into screen pixels, or null if it is behind the camera
 function overlay(at,w,h){let s='';const pill=(x,y,t)=>`<g transform="translate(${Math.max(30,Math.min(w-30,x))} ${Math.max(18,Math.min(h-18,y))})"><rect x="-27" y="-15" width="54" height="30" rx="15" fill="#000c"/><text text-anchor="middle" y="6" fill="#fff" font-size="17" font-weight="700">${t}</text></g>`;
- if(live.tri&&!rec().putts){const f=ballAt(),m=triPoint(),p=geo(S.h).pin,a=at(f),b=at(m),c=at(p);
-  if(a&&b&&c){s+=`<path d="M${a}L${b}L${c}" fill="none" stroke="#000" stroke-opacity=".45" stroke-width="5"/><path d="M${a}L${b}L${c}" fill="none" stroke="#ffe14a" stroke-width="2.5"/><circle cx="${b[0]}" cy="${b[1]}" r="21" fill="none" stroke="#ffe14a" stroke-opacity=".5" stroke-width="7"/><circle cx="${b[0]}" cy="${b[1]}" r="12" fill="#ffe14a" stroke="#000" stroke-width="2"/>`;
-   const off=(u,v)=>[(u[0]+v[0])/2+38,(u[1]+v[1])/2];s+=pill(...off(a,b),Math.round(dist(f,m)))+pill(...off(b,c),Math.round(dist(m,p)))}}
+ const dots=(u,v,col='#fff')=>u&&v?`<path d="M${u}L${v}" stroke="#000" stroke-opacity=".5" stroke-width="5" stroke-linecap="round" stroke-dasharray="0 9"/><path d="M${u}L${v}" stroke="${col}" stroke-width="3" stroke-linecap="round" stroke-dasharray="0 9"/>`:'',yellow=(b,on)=>`<circle cx="${b[0]}" cy="${b[1]}" r="${on?19:11}" fill="none" stroke="#ffe14a" stroke-opacity=".55" stroke-width="${on?7:3}"/><circle cx="${b[0]}" cy="${b[1]}" r="${on?11:4}" fill="#ffe14a" stroke="#000" stroke-width="2"/>`;
+ if(live.tri&&rec().putts==null){const f=ballAt(),m=triPoint(),p=geo(S.h).pin,b=at(m),c=at(p);$('plt').textContent=`${clubName(clubNow())}, ${Math.round(dist(f,m))} yd`;$('plt2').textContent=dist(m,p)<4?'to the middle of the green':`leaves ${Math.round(dist(m,p))} to the pin`;
+  if(b){s+=dots(b,c,'#ffe14a')+yellow(b,true)}}
+ else{const w=club.ask&&(S.plan||{})[club.ask]||!club.ask&&planNow(),b=w&&at(w.q);if(b){const f=club.ask?spot(club.ask).from:ballAt();s+=yellow(b,false)+pill(b[0],b[1]-28,`${w.c||''} ${Math.round(dist(f,w.q))}`)}}
  // dragging a shot: dotted from where it lands to the hole
- if(live.aim&&dist(live.aim,ballAt())>2){const b=at(live.aim),c=at(geo(S.h).pin),dots=(u,v)=>u&&v?`<path d="M${u}L${v}" stroke="#000" stroke-opacity=".5" stroke-width="5" stroke-linecap="round" stroke-dasharray="0 9"/><path d="M${u}L${v}" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-dasharray="0 9"/>`:'';
+ if(!live.tri&&live.aim&&dist(live.aim,ballAt())>2){const b=at(live.aim),c=at(geo(S.h).pin);
   s+=dots(b,c);if(b)s+=`<text x="${Math.max(44,Math.min(w-(G3?170:90),b[0]+14))}" y="${Math.max(60,Math.min(h-12,b[1]+6))}" fill="#fff" stroke="#000" stroke-width="4" stroke-linejoin="round" paint-order="stroke" font-size="17" font-weight="700">${Math.round(dist(live.aim,geo(S.h).pin))} left</text>`}
  if(live.fix){const q=live.fix.q,a=at(q),e=at([q[0]+live.fix.acc,q[1]]);if(a){const r=e?Math.max(12,Math.min(90,Math.hypot(e[0]-a[0],e[1]-a[1]))):12;s+=`<circle cx="${a[0]}" cy="${a[1]}" r="${r}" fill="#2f8cff" fill-opacity=".22"/><circle cx="${a[0]}" cy="${a[1]}" r="8" fill="#2f8cff" stroke="#fff" stroke-width="3"/>`}}
  $('ovl').innerHTML=s;wheel()}

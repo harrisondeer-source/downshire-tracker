@@ -52,22 +52,31 @@ const labs=[],relabel=()=>labs.forEach(f=>f());
 S.n.forEach((n,p)=>{const w=document.createElement('div');w.className='row';const i=document.createElement('input');i.value=n;i.maxLength=20;i.setAttribute('aria-label','Player '+(p+1));i.style.margin='3px';i.oninput=()=>{S.n[p]=i.value;save();render()};
  const b=document.createElement('button');b.style.flex='0 0 116px';const lab=()=>{const on=IN().includes(p);b.textContent=on?'Playing':'Not playing';b.className=on?'on':''};
  b.onclick=()=>{const on=IN().includes(p);if(on&&IN().length<2)return;S.out=on?[...(S.out||[]),p]:S.out.filter(x=>x!==p);picked=null;S.p=turn();lab();save();render()};lab();labs.push(lab);w.append(i,b);$('names').append(w)});
-let armed=false;$('reset').onclick=()=>{if(!armed){armed=true;$('reset').textContent='Tap again to clear';return}armed=false;$('reset').textContent='Clear all shots';S.d={};S.hist=[];S.last='';S.h=0;S.p=IN()[0];save();render()};
+let armed=false;$('reset').onclick=()=>{if(!armed){armed=true;$('reset').textContent='Tap again to clear';return}armed=false;$('reset').textContent='Clear all shots';S.d={};S.plan={};S.gw={};S.clb={};S.hist=[];S.last='';S.h=0;S.p=IN()[0];save();render()};
 let text='';
+// planned shots against what happened: lost balls and plans not hit yet are left out
+function planned(p){const a=[];for(let h=0;h<18;h++)rec(h,p).s.forEach((q,i)=>{const c=!q[2]&&cmp(h+'-'+p+'-'+i);if(c)a.push({...c,k:h+'-'+p+'-'+i})});return a}
+function planSum(p){const all=planned(p);if(!all.length)return null;const mean=l=>Math.round(l.reduce((x,y)=>x+y,0)/l.length),
+  lean=(l,up,down,none)=>{const U=l.filter(v=>v>=5),D=l.filter(v=>v<=-5),n=l.length-U.length-D.length;return U.length>D.length&&U.length>n?`${mean(U)} ${up}`:D.length>U.length&&D.length>n?`${-mean(D)} ${down}`:n>=U.length+D.length?none:'mixed'},
+  row=(name,l)=>({name,n:l.length,gap:mean(l.map(c=>c.gap)),len:lean(l.map(c=>c.along),'long','short','right length'),dir:lean(l.map(c=>c.side),'right','left','on line')});
+ return{all:row('All',all),clubs:CLUBS.map(c=>row(c.name,all.filter(x=>x.c===c.id))).filter(r=>r.n>=3)}}
+const planLine=r=>`${r.n} planned shot${r.n>1?'s':''}, finishing ${r.gap} yd from the plan on average. Usually: ${r.len}, ${r.dir}.`;
+function planTable(p){const s=planSum(p);return s?`<h3 style="font-size:15px;margin:10px 0 2px">Against your plans</h3><p style="margin:2px 0">${planLine(s.all)}</p>${s.clubs.length?`<table><tr><th>Club</th><th>Plans</th><th>Average gap</th><th>Length</th><th>Line</th></tr>${s.clubs.map(r=>`<tr><td>${r.name}</td><td>${r.n}</td><td>${r.gap}</td><td>${r.len}</td><td>${r.dir}</td></tr>`).join('')}</table>`:''}`:''}
+const planText=p=>{const s=planSum(p);return s?`Against your plans (yards)\n${planLine(s.all)}\n${s.clubs.map(r=>`${r.name}: ${r.n} plans, average gap ${r.gap}, ${r.len}, ${r.dir}\n`).join('')}`:''};
 function report(){const out=$('out');out.innerHTML='';text='Downshire report\n';
- S.n.forEach((n,p)=>{let tot=0,par=0,held=0,putts=0,tee=[],rows='',maps='',lines=[];
+ S.n.forEach((n,p)=>{let tot=0,par=0,held=0,putts=0,tee=[],rows='',maps='',lines=[];const plans=Object.fromEntries(planned(p).map(c=>[c.k,cmpText(c.k)]));
   for(let h=0;h<18;h++){const r=rec(h,p);if(!r.s.length&&r.putts==null)continue;let from=geo(h).tee;
-   const d=r.s.map((to,i)=>{const q=shot(h,from,to[2]||to);from=to;if(!i&&PAR[h]>3)tee.push(q);const c=clubOf(h,p,i);return`${c?c.name+' ':''}${q.yd} yd (${side(q.off)}${to[2]?', lost':''})`}).join(', ');
+   const d=r.s.map((to,i)=>{const q=shot(h,from,to[2]||to);from=to;if(!i&&PAR[h]>3)tee.push(q);const c=clubOf(h,p,i);return`${c?c.name+' ':''}${q.yd} yd (${side(q.off)}${to[2]?', lost':''})`}).join(', '),pl=r.s.map((_,i)=>plans[h+'-'+p+'-'+i]).map((t,i)=>t?`Shot ${i+1}: ${t}`:'').filter(Boolean);
    const sc=score(r);if(sc!=null){tot+=sc;par+=PAR[h];held++;putts+=r.putts}
-   rows+=`<tr><td>${h+1}</td><td>${PAR[h]}</td><td>${sc??'–'}</td><td>${d}${r.pen?' +'+r.pen+' pen':''}</td></tr>`;
-   lines.push(`H${h+1} (par ${PAR[h]}) score ${sc??'-'}: ${d}`);
+   rows+=`<tr><td>${h+1}</td><td>${PAR[h]}</td><td>${sc??'–'}</td><td>${d}${r.pen?' +'+r.pen+' pen':''}${pl.map(t=>`<br><small>${t}</small>`).join('')}</td></tr>`;
+   lines.push(`H${h+1} (par ${PAR[h]}) score ${sc??'-'}: ${d}${pl.map(t=>'\n   '+t).join('')}`);
    maps+=`<div><small>Hole ${h+1}</small><svg viewBox="${box(h).join(' ')}" style="height:180px">${draw(h,[p],box(h)[3]/180*3)}</svg></div>`}
   if(!rows)return;
   const avg=a=>Math.round(a.reduce((x,y)=>x+y,0)/a.length);
   let sum=held?`${tot} strokes over ${held} holes (${tot-par>=0?'+':''}${tot-par}), ${putts} putts. `:'No holes finished yet. ';
   if(tee.length)sum+=`Tee shots (par 4/5): average ${avg(tee.map(q=>q.yd))} yd; ${tee.filter(q=>q.off>=5).length} right, ${tee.filter(q=>q.off<=-5).length} left, ${tee.filter(q=>Math.abs(q.off)<5).length} on line.`;
-  const d=document.createElement('div');d.innerHTML=`<h2></h2><p>${sum}</p><table><tr><th>Hole</th><th>Par</th><th>Score</th><th>Shots</th></tr>${rows}</table>${clubTable(p)}<div class="minis">${maps}</div>`;d.querySelector('h2').textContent=n;d.querySelector('h2').style.color=COL[p];out.append(d);
-  const cl=clubLines(p);text+=`\n${n}: ${sum}\n${lines.join('\n')}\n${cl?'By club (yards)\n'+cl+'\n':''}`});
+  const d=document.createElement('div');d.innerHTML=`<h2></h2><p>${sum}</p><table><tr><th>Hole</th><th>Par</th><th>Score</th><th>Shots</th></tr>${rows}</table>${clubTable(p)}${planTable(p)}<div class="minis">${maps}</div>`;d.querySelector('h2').textContent=n;d.querySelector('h2').style.color=COL[p];out.append(d);
+  const cl=clubLines(p);text+=`\n${n}: ${sum}\n${lines.join('\n')}\n${cl?'By club (yards)\n'+cl+'\n':''}${planText(p)}`});
  if(!out.children.length)out.textContent='No shots logged yet.'}
 
 function tab(r){$('play').hidden=!!r;$('rep').hidden=r!==true;$('fam').hidden=r!=='fam';$('prof').hidden=r!=='prof';$('tProf').className=r==='prof'?'on':'';$('tRep').className=r===true?'on':'';$('tPlay').className=r?'':'on';$('tFam').className=r==='fam'?'on':'';if(r===true)report();else if(!r)render()}
@@ -80,7 +89,7 @@ function turn(){return NET&&NET.me!=null&&IN().includes(NET.me)?NET.me:nextUp()}
 function nextUp(){const h=S.h,G=geo(h),open=IN().filter(p=>rec(h,p).putts==null);if(!open.length)return IN().includes(S.p)?S.p:IN()[0];
  const tee=open.find(p=>!rec(h,p).s.length);if(tee!=null)return tee;
  const key=p=>{const q=rec(h,p).s.at(-1);return dist(q,G.pin)};return open.sort((a,b)=>key(b)-key(a))[0]}
-function commit(q){picked=null;const from=rec().s.at(-1)||geo(S.h).tee,v=shot(S.h,from,q),p=S.p,r=rec(S.h,p,true);logClub(S.h,p,r.s.length,v.yd);r.s.push(q);r.putts=null;(S.hist=S.hist||[]).push([S.h,p,'s']);S.last=`${S.n[p]}: ${v.yd} yd, ${side(v.off)}`;S.p=turn();save();return{p,from}}
+function commit(q){picked=null;const from=rec().s.at(-1)||geo(S.h).tee,v=shot(S.h,from,q),p=S.p,r=rec(S.h,p,true);logClub(S.h,p,r.s.length,v.yd);r.s.push(q);r.putts=null;(S.hist=S.hist||[]).push([S.h,p,'s']);{const k=S.h+'-'+p+'-'+(r.s.length-1);S.last=`${S.n[p]}: ${v.yd} yd, ${side(v.off)}`+(cmp(k)?'. '+cmpText(k):'')}S.p=turn();save();return{p,from}}
 let lastPutt=0;
 function putt(n){if(Date.now()-lastPutt<900||rec().putts!=null)return;if(!rec().s.length){S.last='Log a shot for '+S.n[S.p]+' first';status();return}lastPutt=Date.now();picked=null;const h=S.h,r=rec(h,S.p,true);r.putts=n;(S.hist=S.hist||[]).push([h,S.p,'putt']);S.last=`${S.n[S.p]}: ${score(r)} on hole ${h+1}`;S.p=turn();save();render();
  if(IN().every(p=>rec(h,p).putts!=null)&&h<17)setTimeout(()=>{if(S.h===h&&IN().every(p=>rec(h,p).putts!=null))go(1)},1500)}
@@ -90,6 +99,5 @@ function status(){const h=S.h,r=rec(),G=geo(h),q=r.s.at(-1),n=S.n[S.p].replace(/
  if(S.last)t+=`<br><small>Last: ${S.last.replace(/</g,'&lt;')}</small>`;
  if(!all){const f=q||G.tee,d=G.green.map(g=>dist(f,g)),m=Math.round(dist(f,G.pin));if(m>25)t+=`<br><small>Straight to green: front ${Math.round(Math.min(...d))} · middle ${m} · back ${Math.round(Math.max(...d))}</small>`}
  $('pen').textContent='+1 penalty ('+S.n[penFor()]+')';
- if(live.tri&&!all&&r.putts==null){const m=triPoint(),f=ballAt();t+=`<br><small>Plan: ${Math.round(dist(f,m))} yd to the yellow ball, leaving ${Math.round(dist(m,G.pin))}</small>`}
  $('info').innerHTML=t;liveText();
  if(!all&&q&&onGreen(h,q)&&r.putts==null){const d=document.createElement('div');d.className='row';d.append('Putts');[1,2,3,4].forEach(i=>{const b=document.createElement('button');b.textContent=i;b.onclick=()=>putt(i);d.append(b)});$('info').append(d)}}

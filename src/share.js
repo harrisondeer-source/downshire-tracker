@@ -7,12 +7,18 @@ const keepNet=()=>{if(CANSHARE)try{localStorage.setItem(NKEY,JSON.stringify({net
 async function rpc(fn,body){const c=new AbortController(),t=setTimeout(()=>c.abort(),12000);
  try{const r=await fetch(SB.url+'/rest/v1/rpc/'+fn,{method:'POST',headers:{apikey:SB.key,'Content-Type':'application/json'},body:JSON.stringify(body||{}),signal:c.signal});if(!r.ok)throw new Error('server '+r.status);return await r.json()}finally{clearTimeout(t)}}
 // the round as small pieces: one per player per hole, so two people never overwrite each other
-function pieces(){const o={};for(const k in S.d){const n=S.d[k].s.length,t=[],c=[];for(let i=0;i<n;i++){t.push((S.sty||{})[k+'-'+i]||null);c.push((S.clb||{})[k+'-'+i]||null)}o['d:'+k]=JSON.stringify({d:S.d[k],t,c})}
+// plans travel as l:[[shot, x, z, club]], up to the next shot. It is left out until there is one, so records without plans stay as they were
+const planIds=()=>{const ids=new Set(Object.keys(S.d));for(const k in S.plan||{})if(S.plan[k])ids.add(k.split('-').slice(0,2).join('-'));if(NET)for(const k in NET.base)if(k[0]==='d'&&sentPlan(k))ids.add(k.slice(2));return ids};
+// already sent with a plan, or cut off while sending: an emptied list has to go too
+const sentPlan=k=>!!NET&&k in NET.base&&(NET.base[k]===null||NET.base[k].includes('"l":'));
+function pieces(){const o={};for(const k of planIds()){const D=S.d[k]||{s:[],pen:0,putts:null},n=D.s.length,t=[],c=[],l=[];for(let i=0;i<=n;i++){const q=(S.plan||{})[k+'-'+i];if(q&&q.q)l.push([i,+q.q[0].toFixed(1),+q.q[1].toFixed(1),q.c||null])}for(let i=0;i<n;i++){t.push((S.sty||{})[k+'-'+i]||null);c.push((S.clb||{})[k+'-'+i]||null)}if(S.d[k]||l.length||sentPlan('d:'+k))o['d:'+k]=JSON.stringify({d:D,t,c,...(l.length||sentPlan('d:'+k)?{l}:{})})}
  S.n.forEach((n,p)=>o['n:'+p]=JSON.stringify({n,h:(S.hcp||{})[p]??null,b:(S.bag||{})[p]||{},s:(S.prof||{})[p]?1:0}));o.out=JSON.stringify(S.out||[]);return o}
 const goodRec=d=>d&&Array.isArray(d.s)&&d.s.length<60&&d.s.every(q=>Array.isArray(q)&&Number.isFinite(q[0])&&Number.isFinite(q[1]))&&Number.isFinite(d.pen)&&(d.putts===null||Number.isFinite(d.putts));
 function putPiece(k,v){if(k[0]==='n'){const p=+k[2];if(typeof v==='string')v={n:v};if(!v||typeof v.n!=='string')return;S.n[p]=v.n.slice(0,20);S.hcp=S.hcp||{};S.bag=S.bag||{};S.prof=S.prof||{};
   if(Number.isFinite(v.h)&&v.h>=0&&v.h<=54)S.hcp[p]=v.h;else delete S.hcp[p];const b={};for(const c of CLUBS){const y=v.b&&v.b[c.id];if(y===0||Number.isInteger(y)&&y>=10&&y<=350)b[c.id]=y}S.bag[p]=b;if(v.s)S.prof[p]=1;else delete S.prof[p]}else if(k==='out'){if(Array.isArray(v)&&v.length<4)S.out=v.filter(p=>[0,1,2,3].includes(p))}
- else if(v&&goodRec(v.d)){const id=k.slice(2);S.d[id]=v.d;S.sty=S.sty||{};for(const x in S.sty)if(x.startsWith(id+'-'))delete S.sty[x];(v.t||[]).forEach((n,i)=>{if(SHAPE_OK(n))S.sty[id+'-'+i]=n});S.clb=S.clb||{};for(const x in S.clb)if(x.startsWith(id+'-'))delete S.clb[x];(v.c||[]).forEach((n,i)=>{if(CLUBS.some(c=>c.id===n))S.clb[id+'-'+i]=n})}}
+ else if(v&&goodRec(v.d)){const id=k.slice(2);S.d[id]=v.d;S.sty=S.sty||{};for(const x in S.sty)if(x.startsWith(id+'-'))delete S.sty[x];(v.t||[]).forEach((n,i)=>{if(SHAPE_OK(n))S.sty[id+'-'+i]=n});S.clb=S.clb||{};for(const x in S.clb)if(x.startsWith(id+'-'))delete S.clb[x];(v.c||[]).forEach((n,i)=>{if(CLUBS.some(c=>c.id===n))S.clb[id+'-'+i]=n});
+  // a phone on an older version sends no list at all: keep the plans we have
+  if(Array.isArray(v.l)){S.plan=S.plan||{};for(const x in S.plan)if(x.startsWith(id+'-'))delete S.plan[x];for(const e of v.l.slice(0,60)){if(!Array.isArray(e))continue;const[i,x,z,c]=e;if(Number.isInteger(i)&&i>=0&&i<=v.d.s.length&&Number.isFinite(x)&&Number.isFinite(z)&&Math.abs(x)<3000&&Math.abs(z)<3000)S.plan[id+'-'+i]={q:[x,z],c:CLUBS.some(k=>k.id===c)?c:null}}}}}
 const SHAPE_OK=n=>typeof n==='string'&&/^[A-Z][a-z ]{2,24}$/.test(n);
 // a phone updated from before profiles existed: its bare names are not news, so don't send them over someone's profile
 if(NET)S.n.forEach((n,p)=>{if(NET.base['n:'+p]===JSON.stringify(n)&&!(S.prof||{})[p]){NET.base['n:'+p]=pieces()['n:'+p];NET.since=0}});
@@ -40,9 +46,9 @@ async function joinRound(t,date){const code=cleanCode(t);if(code.length!==8){say
  if(!NET&&logged()&&sure!==code){sure=code;say(`This phone has ${logged()} shot${logged()===1?'':'s'} from its own round. Tap Join again to replace them`);return}
  say('Joining…');try{const r=await rpc('round_pull',{p_code:code,p_since:0});if(!r){say('No round with that code');return}
   const old=rounds.find(x=>x.code===code);if(!NET)try{localStorage.setItem('downshire-before-join',JSON.stringify(S))}catch(e){}
-  S.d={};S.sty={};S.hist=[];S.out=[];S.h=0;S.last='';NET={code,since:r.seq,base:{},me:old?old.me:null,date:date||old&&old.date||today()};
+  S.d={};S.sty={};S.plan={};S.hist=[];S.out=[];S.h=0;S.last='';NET={code,since:r.seq,base:{},me:old?old.me:null,date:date||old&&old.date||today()};
   r.items.forEach(i=>putPiece(i.k,i.v));NET.base=pieces();note();sure='';S.p=turn();save();keepNet();names();render();say('');netState='ok';lastOk=Date.now();famText()}catch(e){say('Could not reach the server. Check your signal and try again')}}
-function leave(){const n=waiting().length;if(n&&sure!=='leave'){sure='leave';say(`${n} change${n===1?'':'s'} not sent yet. Tap Leave again to go anyway`);return}sure='';note();NET=null;S.d={};S.sty={};S.hist=[];S.last='';S.h=0;S.p=turn();save();keepNet();render();say('You have left. The round is still in the list below');famText()}
+function leave(){const n=waiting().length;if(n&&sure!=='leave'){sure='leave';say(`${n} change${n===1?'':'s'} not sent yet. Tap Leave again to go anyway`);return}sure='';note();NET=null;S.d={};S.sty={};S.plan={};S.hist=[];S.last='';S.h=0;S.p=turn();save();keepNet();render();say('You have left. The round is still in the list below');famText()}
 const link=()=>location.origin+location.pathname+'#join-'+NET.code;
 const btn=(t,f,on)=>{const b=document.createElement('button');b.textContent=t;b.onclick=f;if(on)b.className='on';return b};
 function famText(){if(!CANSHARE)return;const w=waiting().length;$('famoff').hidden=!!NET;$('famon').hidden=!NET;$('reset').hidden=!!NET;
