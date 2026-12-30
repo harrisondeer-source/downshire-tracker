@@ -22,7 +22,6 @@ table{width:100%;border-collapse:collapse;font-size:14px}td,th{border-bottom:1px
 #ctl{position:absolute;right:10px;top:10px;background:#000a;padding:6px 10px}
 #view [hidden]{display:none}
 #view #ovl{position:absolute;inset:0;width:100%;height:100%;background:none;border-radius:0;pointer-events:none}
-#puck{position:absolute;width:60px;height:60px;margin:-30px 0 0 -30px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#e4e6e2 60%,#b9beb8);color:#10231a;font:800 20px/60px system-ui,sans-serif;text-align:center;box-shadow:0 0 0 7px #ffffff4d,0 0 0 12px #ffffff26,0 6px 16px #0008;pointer-events:none}
 #tri{position:absolute;left:10px;bottom:10px;background:#000a;padding:6px 12px}
 .big{font-size:30px;line-height:1.1}
 
@@ -31,7 +30,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}td,th{border-bottom:1px
 <section id="play">
  <div class="row"><button id="prev" style="flex:0 0 52px">‹</button><select id="hd" aria-label="Jump to hole"></select><button id="next" style="flex:0 0 52px">›</button></div>
  <div class="row" id="chips"></div>
- <div id="view"><canvas id="c3" aria-label="3D view of the hole. Drag to place your ball"></canvas><svg id="map" role="img" aria-label="Hole sketch" hidden></svg><svg id="ovl" aria-hidden="true"></svg><div id="tag" hidden></div><div id="puck" hidden></div><button id="tri">Plan shot</button>
+ <div id="view"><canvas id="c3" aria-label="3D view of the hole. Drag to place your ball"></canvas><svg id="map" role="img" aria-label="Hole sketch" hidden></svg><svg id="ovl" aria-hidden="true"></svg><div id="tag" hidden></div><button id="tri">Plan shot</button>
   <div id="track" hidden aria-label="Move along the hole"><i>⚑</i><b></b><i>tee</i></div>
   <div id="stickL" class="stick" hidden aria-label="Move"><b></b></div><div id="stickR" class="stick" hidden aria-label="Look"><b></b></div>
   <button id="ctl" hidden></button></div>
@@ -326,8 +325,8 @@ function status(){const h=S.h,r=rec(),G=geo(h),q=r.s.at(-1),n=S.n[S.p].replace(/
  if(live.tri&&!all&&r.putts==null){const m=triPoint(),f=ballAt();t+=`<br><small>Plan: ${Math.round(dist(f,m))} yd to the yellow ball, leaving ${Math.round(dist(m,G.pin))}</small>`}
  $('info').innerHTML=t;liveText();
  if(!all&&q&&onGreen(h,q)&&r.putts==null){const d=document.createElement('div');d.className='row';d.append('Putts');[1,2,3,4].forEach(i=>{const b=document.createElement('button');b.textContent=i;b.onclick=()=>putt(i);d.append(b)});$('info').append(d)}}
-// ---- live distances: GPS, the planning ball, and the ball that floats above your finger ----
-const live={on:false,fix:null,err:'',watch:null,past:[],tri:false,mid:null,key:'',drag:null};
+// ---- live distances: GPS, the planning ball, and the dotted line while you drag ----
+const live={on:false,fix:null,err:'',watch:null,past:[],tri:false,mid:null,key:'',drag:null,aim:null};
 // Claude shows artifacts in a frame that blocks location, so GPS is offered only when the page is opened at its own secure address
 const CANGPS=window.self===window.top&&window.isSecureContext&&'geolocation'in navigator;
 const ballAt=()=>rec().s.at(-1)||geo(S.h).tee;
@@ -363,6 +362,9 @@ function overlay(at,w,h){let s='';const pill=(x,y,t)=>`<g transform="translate($
  if(live.tri&&!rec().putts){const f=ballAt(),m=triPoint(),p=geo(S.h).pin,a=at(f),b=at(m),c=at(p);
   if(a&&b&&c){s+=`<path d="M${a}L${b}L${c}" fill="none" stroke="#000" stroke-opacity=".45" stroke-width="5"/><path d="M${a}L${b}L${c}" fill="none" stroke="#ffe14a" stroke-width="2.5"/><circle cx="${b[0]}" cy="${b[1]}" r="21" fill="none" stroke="#ffe14a" stroke-opacity=".5" stroke-width="7"/><circle cx="${b[0]}" cy="${b[1]}" r="12" fill="#ffe14a" stroke="#000" stroke-width="2"/>`;
    const off=(u,v)=>[(u[0]+v[0])/2+38,(u[1]+v[1])/2];s+=pill(...off(a,b),Math.round(dist(f,m)))+pill(...off(b,c),Math.round(dist(m,p)))}}
+ // dragging a shot: dotted from the ball to where it lands, then on to the hole
+ if(live.aim&&dist(live.aim,ballAt())>2){const a=at(ballAt()),b=at(live.aim),c=at(geo(S.h).pin),dots=(u,v)=>u&&v?`<path d="M${u}L${v}" stroke="#000" stroke-opacity=".5" stroke-width="5" stroke-linecap="round" stroke-dasharray="0 9"/><path d="M${u}L${v}" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-dasharray="0 9"/>`:'';
+  s+=dots(a,b)+dots(b,c);if(b)s+=`<text x="${Math.max(44,Math.min(w-90,b[0]+14))}" y="${Math.max(60,Math.min(h-12,b[1]+6))}" fill="#fff" stroke="#000" stroke-width="4" stroke-linejoin="round" paint-order="stroke" font-size="17" font-weight="700">${Math.round(dist(live.aim,geo(S.h).pin))} left</text>`}
  if(live.fix){const q=live.fix.q,a=at(q),e=at([q[0]+live.fix.acc,q[1]]);if(a){const r=e?Math.max(12,Math.min(90,Math.hypot(e[0]-a[0],e[1]-a[1]))):12;s+=`<circle cx="${a[0]}" cy="${a[1]}" r="${r}" fill="#2f8cff" fill-opacity=".22"/><circle cx="${a[0]}" cy="${a[1]}" r="8" fill="#2f8cff" stroke="#fff" stroke-width="3"/>`}}
  $('ovl').innerHTML=s}
 function make3(){
@@ -608,12 +610,12 @@ function fly(){flying=true;const G=geo(S.h),P=G.line,L=plen(P),a0=P[0],a1=P[1],z
     // never turn: up stays forwards, right stays right
     const h=back.clone().setY(0).normalize(),want=top3?back.setLength(len*Math.min(1,Math.max(.3,70/len))):new T.Vector3(h.x*.86,.5,h.z*.86).setLength(Math.max(45,Math.min(580,flat*1.2))),look=top3?m:V(from).lerp(m,.5),o=cam.position.clone().sub(camT).lerp(want,.16);
     camT.lerp(look,.18);cam.position.copy(camT).add(o);safe(cam.position);cam.lookAt(camT)}
-  draw3();const t=$('tag');if(st.a){const q=shot(S.h,ballAt(),st.a),r=cv.getBoundingClientRect(),k=$('puck');t.hidden=false;t.textContent=(st.name?st.name+' · ':'')+`${q.yd} yd`;k.hidden=q.yd<3;k.textContent=q.left;k.style.left=Math.max(42,Math.min(r.width-42,st.fx-r.left))+'px';k.style.top=Math.max(86,st.fy-r.top-74)+'px'}else{t.hidden=true;$('puck').hidden=true}
+  draw3();const t=$('tag');if(st.a){const q=shot(S.h,ballAt(),st.a);t.hidden=false;t.textContent=(st.name?st.name+' · ':'')+`${q.yd} yd`}else t.hidden=true;
   anim=requestAnimationFrame(chase)}
  // from behind the ball the ground bunches up near the horizon, so finger travel sets the yards evenly; top view stays under the finger
  function pull(e){const from=rec().s.at(-1)||geo(S.h).tee,d=st.back[1].clone().sub(st.back[0]).setY(0).normalize(),k=st.full/st.span,f=(st.y0-e.clientY)*k,s=(e.clientX-st.x0)*k;return[+(from[0]+d.x*f-d.z*s).toFixed(1),+(from[1]+d.z*f+d.x*s).toFixed(1)]}
- const aimAt=e=>{st.fx=e.clientX;st.fy=e.clientY;const up=Math.min(74,Math.hypot(e.clientX-st.x0,e.clientY-st.y0));st.a=top3?hit(e,st.cam,up)||st.a:pull(e);scene(st.a)};
- const end=()=>{st=null;$('tag').hidden=$('puck').hidden=true;cancel()};
+ const aimAt=e=>{const up=Math.min(74,Math.hypot(e.clientX-st.x0,e.clientY-st.y0));st.a=top3?hit(e,st.cam,up)||st.a:pull(e);live.aim=st.a;scene(st.a)};
+ const end=()=>{st=null;live.aim=null;$('tag').hidden=true;cancel()};
  const pts=new Map();let gesture=false,free=false;
  function orbit(yaw,tilt,zoomBy,px,py){const o=cam.position.clone().sub(camT),len=Math.max(12,Math.min(2200,o.length()*zoomBy));let a=Math.atan2(o.z,o.x)+yaw,el=Math.asin(o.y/o.length())+tilt;el=Math.max(.08,Math.min(1.569,el));
   if(px||py){const k=len*.93/cv.clientHeight,right=new T.Vector3().setFromMatrixColumn(cam.matrixWorld,0).setY(0).normalize(),fwd=new T.Vector3(right.z,0,-right.x);const y0=hgt(camT.x,camT.z);camT.addScaledVector(right,-px*k).addScaledVector(fwd,py*k);camT.y+=hgt(camT.x,camT.z)-y0}

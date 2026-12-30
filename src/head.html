@@ -22,7 +22,6 @@ table{width:100%;border-collapse:collapse;font-size:14px}td,th{border-bottom:1px
 #ctl{position:absolute;right:10px;top:10px;background:#000a;padding:6px 10px}
 #view [hidden]{display:none}
 #view #ovl{position:absolute;inset:0;width:100%;height:100%;background:none;border-radius:0;pointer-events:none}
-#puck{position:absolute;width:60px;height:60px;margin:-30px 0 0 -30px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#e4e6e2 60%,#b9beb8);color:#10231a;font:800 20px/60px system-ui,sans-serif;text-align:center;box-shadow:0 0 0 7px #ffffff4d,0 0 0 12px #ffffff26,0 6px 16px #0008;pointer-events:none}
 #tri{position:absolute;left:10px;bottom:10px;background:#000a;padding:6px 12px}
 .big{font-size:30px;line-height:1.1}
 
@@ -31,7 +30,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}td,th{border-bottom:1px
 <section id="play">
  <div class="row"><button id="prev" style="flex:0 0 52px">‹</button><select id="hd" aria-label="Jump to hole"></select><button id="next" style="flex:0 0 52px">›</button></div>
  <div class="row" id="chips"></div>
- <div id="view"><canvas id="c3" aria-label="3D view of the hole. Drag to place your ball"></canvas><svg id="map" role="img" aria-label="Hole sketch" hidden></svg><svg id="ovl" aria-hidden="true"></svg><div id="tag" hidden></div><div id="puck" hidden></div><button id="tri">Plan shot</button>
+ <div id="view"><canvas id="c3" aria-label="3D view of the hole. Drag to place your ball"></canvas><svg id="map" role="img" aria-label="Hole sketch" hidden></svg><svg id="ovl" aria-hidden="true"></svg><div id="tag" hidden></div><button id="tri">Plan shot</button>
   <div id="track" hidden aria-label="Move along the hole"><i>⚑</i><b></b><i>tee</i></div>
   <div id="stickL" class="stick" hidden aria-label="Move"><b></b></div><div id="stickR" class="stick" hidden aria-label="Look"><b></b></div>
   <button id="ctl" hidden></button></div>

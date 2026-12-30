@@ -241,12 +241,12 @@ function fly(){flying=true;const G=geo(S.h),P=G.line,L=plen(P),a0=P[0],a1=P[1],z
     // never turn: up stays forwards, right stays right
     const h=back.clone().setY(0).normalize(),want=top3?back.setLength(len*Math.min(1,Math.max(.3,70/len))):new T.Vector3(h.x*.86,.5,h.z*.86).setLength(Math.max(45,Math.min(580,flat*1.2))),look=top3?m:V(from).lerp(m,.5),o=cam.position.clone().sub(camT).lerp(want,.16);
     camT.lerp(look,.18);cam.position.copy(camT).add(o);safe(cam.position);cam.lookAt(camT)}
-  draw3();const t=$('tag');if(st.a){const q=shot(S.h,ballAt(),st.a),r=cv.getBoundingClientRect(),k=$('puck');t.hidden=false;t.textContent=(st.name?st.name+' · ':'')+`${q.yd} yd`;k.hidden=q.yd<3;k.textContent=q.left;k.style.left=Math.max(42,Math.min(r.width-42,st.fx-r.left))+'px';k.style.top=Math.max(86,st.fy-r.top-74)+'px'}else{t.hidden=true;$('puck').hidden=true}
+  draw3();const t=$('tag');if(st.a){const q=shot(S.h,ballAt(),st.a);t.hidden=false;t.textContent=(st.name?st.name+' · ':'')+`${q.yd} yd`}else t.hidden=true;
   anim=requestAnimationFrame(chase)}
  // from behind the ball the ground bunches up near the horizon, so finger travel sets the yards evenly; top view stays under the finger
  function pull(e){const from=rec().s.at(-1)||geo(S.h).tee,d=st.back[1].clone().sub(st.back[0]).setY(0).normalize(),k=st.full/st.span,f=(st.y0-e.clientY)*k,s=(e.clientX-st.x0)*k;return[+(from[0]+d.x*f-d.z*s).toFixed(1),+(from[1]+d.z*f+d.x*s).toFixed(1)]}
- const aimAt=e=>{st.fx=e.clientX;st.fy=e.clientY;const up=Math.min(74,Math.hypot(e.clientX-st.x0,e.clientY-st.y0));st.a=top3?hit(e,st.cam,up)||st.a:pull(e);scene(st.a)};
- const end=()=>{st=null;$('tag').hidden=$('puck').hidden=true;cancel()};
+ const aimAt=e=>{const up=Math.min(74,Math.hypot(e.clientX-st.x0,e.clientY-st.y0));st.a=top3?hit(e,st.cam,up)||st.a:pull(e);live.aim=st.a;scene(st.a)};
+ const end=()=>{st=null;live.aim=null;$('tag').hidden=true;cancel()};
  const pts=new Map();let gesture=false,free=false;
  function orbit(yaw,tilt,zoomBy,px,py){const o=cam.position.clone().sub(camT),len=Math.max(12,Math.min(2200,o.length()*zoomBy));let a=Math.atan2(o.z,o.x)+yaw,el=Math.asin(o.y/o.length())+tilt;el=Math.max(.08,Math.min(1.569,el));
   if(px||py){const k=len*.93/cv.clientHeight,right=new T.Vector3().setFromMatrixColumn(cam.matrixWorld,0).setY(0).normalize(),fwd=new T.Vector3(right.z,0,-right.x);const y0=hgt(camT.x,camT.z);camT.addScaledVector(right,-px*k).addScaledVector(fwd,py*k);camT.y+=hgt(camT.x,camT.z)-y0}

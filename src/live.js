@@ -1,5 +1,5 @@
-// ---- live distances: GPS, the planning ball, and the ball that floats above your finger ----
-const live={on:false,fix:null,err:'',watch:null,past:[],tri:false,mid:null,key:'',drag:null};
+// ---- live distances: GPS, the planning ball, and the dotted line while you drag ----
+const live={on:false,fix:null,err:'',watch:null,past:[],tri:false,mid:null,key:'',drag:null,aim:null};
 // Claude shows artifacts in a frame that blocks location, so GPS is offered only when the page is opened at its own secure address
 const CANGPS=window.self===window.top&&window.isSecureContext&&'geolocation'in navigator;
 const ballAt=()=>rec().s.at(-1)||geo(S.h).tee;
@@ -35,5 +35,8 @@ function overlay(at,w,h){let s='';const pill=(x,y,t)=>`<g transform="translate($
  if(live.tri&&!rec().putts){const f=ballAt(),m=triPoint(),p=geo(S.h).pin,a=at(f),b=at(m),c=at(p);
   if(a&&b&&c){s+=`<path d="M${a}L${b}L${c}" fill="none" stroke="#000" stroke-opacity=".45" stroke-width="5"/><path d="M${a}L${b}L${c}" fill="none" stroke="#ffe14a" stroke-width="2.5"/><circle cx="${b[0]}" cy="${b[1]}" r="21" fill="none" stroke="#ffe14a" stroke-opacity=".5" stroke-width="7"/><circle cx="${b[0]}" cy="${b[1]}" r="12" fill="#ffe14a" stroke="#000" stroke-width="2"/>`;
    const off=(u,v)=>[(u[0]+v[0])/2+38,(u[1]+v[1])/2];s+=pill(...off(a,b),Math.round(dist(f,m)))+pill(...off(b,c),Math.round(dist(m,p)))}}
+ // dragging a shot: dotted from the ball to where it lands, then on to the hole
+ if(live.aim&&dist(live.aim,ballAt())>2){const a=at(ballAt()),b=at(live.aim),c=at(geo(S.h).pin),dots=(u,v)=>u&&v?`<path d="M${u}L${v}" stroke="#000" stroke-opacity=".5" stroke-width="5" stroke-linecap="round" stroke-dasharray="0 9"/><path d="M${u}L${v}" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-dasharray="0 9"/>`:'';
+  s+=dots(a,b)+dots(b,c);if(b)s+=`<text x="${Math.max(44,Math.min(w-90,b[0]+14))}" y="${Math.max(60,Math.min(h-12,b[1]+6))}" fill="#fff" stroke="#000" stroke-width="4" stroke-linejoin="round" paint-order="stroke" font-size="17" font-weight="700">${Math.round(dist(live.aim,geo(S.h).pin))} left</text>`}
  if(live.fix){const q=live.fix.q,a=at(q),e=at([q[0]+live.fix.acc,q[1]]);if(a){const r=e?Math.max(12,Math.min(90,Math.hypot(e[0]-a[0],e[1]-a[1]))):12;s+=`<circle cx="${a[0]}" cy="${a[1]}" r="${r}" fill="#2f8cff" fill-opacity=".22"/><circle cx="${a[0]}" cy="${a[1]}" r="8" fill="#2f8cff" stroke="#fff" stroke-width="3"/>`}}
  $('ovl').innerHTML=s}
