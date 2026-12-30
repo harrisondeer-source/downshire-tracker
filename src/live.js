@@ -19,9 +19,9 @@ function gpsOn(on){live.on=on;if(live.watch!=null)navigator.geolocation.clearWat
  if(on)navigator.geolocation.getCurrentPosition(p=>{if(live.on&&!live.fix)gotFix(p)},()=>{},{enableHighAccuracy:false,maximumAge:60000,timeout:15000});
  liveText();if(G3)G3.draw()}
 function liveText(){$('gps').textContent=live.on?'GPS on':'GPS';$('gps').className=live.on?'on':'';let t=live.err;
- const f=live.fix,age=f?Math.round((Date.now()-f.t)/1000):0,far=f?offHole(f.q):0,ok=f&&far<150,done=rec().putts!=null;
+ const f=live.fix,age=f?Math.round((Date.now()-f.t)/1000):0,far=f?offHole(f.q):0,rough=f&&f.acc>50,ok=f&&!rough&&far<150,done=rec().putts!=null;
  if(live.on&&!f&&!t)t='Finding you…';
- if(f&&!ok)t=far>1760?`You're ${(far/1760).toFixed(1)} miles from this hole`:`You're ${Math.round(far)} yd from this hole. Check the hole number`;
+ if(rough&&far-f.acc<150)t=`Rough position only, to about ${f.acc} yd. Waiting for GPS`;else if(f&&!ok)t=far>1760?`You're ${(far/1760).toFixed(1)} miles from this hole`:`You're ${Math.round(far)} yd from this hole. Check the hole number`;
  if(ok){const g=greenFrom(f.q);t=`<b class="big">${g.m}</b> to middle · front <b>${g.f}</b> · back <b>${g.b}</b><br><small>From where you stand, ${age>20?`but this position is ${age} seconds old. Waiting for signal`:`accurate to about ${f.acc} yd${f.acc>12?'. Wait for a better signal':''}`}</small>`}
  $('gpsinfo').innerHTML=t;$('gpsinfo').hidden=!t;$('here').hidden=!ok||done||age>30;$('here').textContent=S.n[S.p]==='Me'?'My ball is here':S.n[S.p]+"'s ball is here"}
 // a phone standing still can stop sending positions, so ask again, and say when the reading is old
