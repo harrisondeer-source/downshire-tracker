@@ -10,8 +10,13 @@ function gotFix(p){const c=p.coords,t=p.timestamp;live.err='';live.past=live.pas
  const last=live.past.at(-1),near=live.past.filter(f=>dist(f.q,last.q)*.9144<Math.max(4,last.a)),use=c.speed>.7?[last]:near;let w=0,x=0,z=0;
  for(const f of use){const k=1/(f.a*f.a);w+=k;x+=f.q[0]*k;z+=f.q[1]*k}
  live.fix={q:[x/w,z/w],acc:Math.round(last.a/.9144),t:Date.now()};liveText();if(G3)G3.draw()}
+function gpsFail(e){if(e.code===1){live.on=false;if(live.watch!=null)navigator.geolocation.clearWatch(live.watch);live.watch=null;
+  live.err=`<b>Your phone is blocking location for this page.</b><br>iPhone: Settings › Privacy & Security › Location Services. Turn it on, then open Safari Websites, choose While Using and turn on Precise Location. Come back, reload the page and tap GPS<br><small>Error 1: ${String(e.message||'denied').replace(/[<&]/g,'')}</small>`}
+ else if(!live.fix)live.err=(e.code===3?'Still looking. Go outside or near a window and leave this open':'Your phone cannot find its position yet. Check Location Services is on, then try outside')+`<br><small>Error ${e.code}</small>`;liveText()}
 function gpsOn(on){live.on=on;if(live.watch!=null)navigator.geolocation.clearWatch(live.watch);live.watch=null;live.fix=null;live.past=[];live.err='';
- if(on)live.watch=navigator.geolocation.watchPosition(gotFix,e=>{live.err=e.code===1?'Location is turned off for this site. Allow it in Settings, then tap GPS again':'No GPS signal yet';if(e.code===1){live.on=false;navigator.geolocation.clearWatch(live.watch);live.watch=null}liveText()},{enableHighAccuracy:true,maximumAge:0,timeout:20000});
+ if(on)live.watch=navigator.geolocation.watchPosition(gotFix,gpsFail,{enableHighAccuracy:true,maximumAge:0,timeout:20000});
+ // a rough position from Wi-Fi or masts comes quicker than GPS, and works indoors
+ if(on)navigator.geolocation.getCurrentPosition(p=>{if(live.on&&!live.fix)gotFix(p)},()=>{},{enableHighAccuracy:false,maximumAge:60000,timeout:15000});
  liveText();if(G3)G3.draw()}
 function liveText(){$('gps').textContent=live.on?'GPS on':'GPS';$('gps').className=live.on?'on':'';let t=live.err;
  const f=live.fix,age=f?Math.round((Date.now()-f.t)/1000):0,far=f?offHole(f.q):0,ok=f&&far<150,done=rec().putts!=null;
