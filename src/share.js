@@ -16,10 +16,10 @@ const SHAPE_OK=n=>typeof n==='string'&&/^[A-Z][a-z ]{2,24}$/.test(n);
 const waiting=()=>{if(!NET)return[];const now=pieces();return Object.keys(now).filter(k=>now[k]!==NET.base[k])};
 async function swap(){if(!NET||busyNet)return;busyNet=true;const net=NET;
  try{const now=pieces(),dirty=waiting();
-  for(let i=0;i<dirty.length;i+=40){const part=dirty.slice(i,i+40);if(!await rpc('round_push',{p_code:net.code,p_items:part.map(k=>({k,v:JSON.parse(now[k])}))}))throw new Error('gone');if(NET!==net)return;part.forEach(k=>net.base[k]=now[k])}
+  for(let i=0;i<dirty.length;i+=40){const part=dirty.slice(i,i+40);part.forEach(k=>net.base[k]=null);keepNet();if(!await rpc('round_push',{p_code:net.code,p_items:part.map(k=>({k,v:JSON.parse(now[k])}))}))throw new Error('gone');if(NET!==net)return;part.forEach(k=>net.base[k]=now[k])}
   if(!(G3&&G3.busy())){const r=await rpc('round_pull',{p_code:net.code,p_since:net.since});if(NET!==net)return;if(!r)throw new Error('gone');
-   if(!(G3&&G3.busy())){const mine=new Set(waiting());let ch=0;for(const{k,v}of r.items){const t=JSON.stringify(v);if(mine.has(k))continue;const cur=pieces()[k];if(cur!==undefined&&JSON.stringify(sorted(JSON.parse(cur)))===JSON.stringify(sorted(v))){continue}putPiece(k,v);const nw=pieces()[k];if(nw!==undefined)net.base[k]=nw;ch++}
-    net.since=r.seq;if(ch){save();render(true);names();if(!$('rep').hidden)report();onward()}}}
+   if(!(G3&&G3.busy())){const mine=new Set(waiting());let ch=0,here=false;for(const{k,v}of r.items){const t=JSON.stringify(v);if(mine.has(k))continue;const cur=pieces()[k];if(cur!==undefined&&JSON.stringify(sorted(JSON.parse(cur)))===JSON.stringify(sorted(v))){continue}putPiece(k,v);const nw=pieces()[k];if(nw!==undefined)net.base[k]=nw;ch++;if(k.startsWith('d:'+S.h+'-'))here=true}
+    net.since=r.seq;if(ch){if(NET.me==null&&picked==null)S.p=turn();save();render(true);names();if(!$('rep').hidden)report();if(here)onward()}}}
   lastOk=Date.now();netState='ok'}
  catch(e){netState=e.message==='gone'?'gone':'off'}finally{busyNet=false;keepNet();famText()}}
 // Postgres stores object keys in its own order, so compare in a fixed one

@@ -39,7 +39,7 @@ m.onpointercancel=()=>{drag=null;render()};
 for(let i=0;i<=8;i++)$('putts').add(new Option(i+(i===1?' putt':' putts'),i));
 $('putts').onchange=()=>{const r=rec();if(r.putts!=null){r.putts=+$('putts').value;save();render()}};
 $('done').onclick=()=>putt(+$('putts').value);
-$('undo').onclick=()=>{const a=(S.hist||[]).pop();if(!a)return;const[h,p,t]=a,r=rec(h,p,true);if(t==='putt')r.putts=null;else if(t==='pen')r.pen--;else if(t==='lost'){const q=r.s.pop();r.s.push(q[2]);r.pen--}else{r.s.pop();r.putts=null}S.h=h;S.p=p;S.last='';save();render()};
+$('undo').onclick=()=>{const a=(S.hist||[]).pop();if(!a)return;const[h,p,t]=a,r=rec(h,p,true);if(t==='putt')r.putts=null;else if(t==='pen')r.pen=Math.max(0,r.pen-1);else if(t==='lost'){const q=r.s.at(-1);if(q&&q[2]){r.s[r.s.length-1]=q[2];r.pen=Math.max(0,r.pen-1)}}else{r.s.pop();r.putts=null}S.h=h;S.p=p;S.last='';save();render()};
 // a penalty belongs to whoever has just hit, unless another player's name has been tapped
 let picked=null;
 const penFor=()=>{if(picked!=null)return picked;const a=(S.hist||[]).filter(x=>x[0]===S.h).at(-1);return a&&a[2]!=='putt'?a[1]:S.p};
@@ -85,7 +85,7 @@ let lastPutt=0;
 function putt(n){if(Date.now()-lastPutt<900||rec().putts!=null)return;if(!rec().s.length){S.last='Log a shot for '+S.n[S.p]+' first';status();return}lastPutt=Date.now();picked=null;const h=S.h,r=rec(h,S.p,true);r.putts=n;(S.hist=S.hist||[]).push([h,S.p,'putt']);S.last=`${S.n[S.p]}: ${score(r)} on hole ${h+1}`;S.p=turn();save();render();
  if(IN().every(p=>rec(h,p).putts!=null)&&h<17)setTimeout(()=>{if(S.h===h&&IN().every(p=>rec(h,p).putts!=null))go(1)},1500)}
 function status(){const h=S.h,r=rec(),G=geo(h),q=r.s.at(-1),n=S.n[S.p].replace(/</g,'&lt;'),all=IN().every(p=>rec(h,p).putts!=null);
- let t=all?`<b>Hole ${h+1} done.</b>`:`<b style="color:${COL[S.p]}">${n}${NET&&NET.me===S.p&&nextUp()!==S.p?'':' to play'}</b> · ${q?Math.round(dist(q,G.pin)*K)+' yd to pin':Y[h]+' yd on the card'}`;
+ let t=all?`<b>Hole ${h+1} done.</b>`:`<b style="color:${COL[S.p]}">${n}${NET&&NET.me===S.p&&nextUp()!==S.p?'':' to play'}</b> · ${r.putts!=null?'finished in '+score(r):q?Math.round(dist(q,G.pin)*K)+' yd to pin':Y[h]+' yd on the card'}`;
  if(!all&&NET&&NET.me===S.p&&nextUp()!==S.p)t+=`<br><small>Next up: ${S.n[nextUp()].replace(/</g,'&lt;')}</small>`;
  if(S.last)t+=`<br><small>Last: ${S.last.replace(/</g,'&lt;')}</small>`;
  if(!all){const f=q||G.tee,d=G.green.map(g=>dist(f,g)),m=Math.round(dist(f,G.pin));if(m>25)t+=`<br><small>Straight to green: front ${Math.round(Math.min(...d))} · middle ${m} · back ${Math.round(Math.max(...d))}</small>`}

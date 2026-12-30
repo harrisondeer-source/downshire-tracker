@@ -4,7 +4,7 @@
 <meta name="claude:search" content="A golf shot tracker for Downshire in Wokingham. Drag each player's ball on a map of each hole to log shots and approximate yardages, then read a report per player. A scorecard and shot map for a fourball.">
 <style>
 body{margin:0;background:#0d2a1f;color:#f4f1e6;font:16px system-ui,sans-serif}main{max-width:480px;margin:auto;padding:10px}
-button,select,input{font:inherit;border:0;border-radius:10px;padding:10px;min-height:44px;box-sizing:border-box;background:#1d4a38;color:#f4f1e6}
+button,select,input{font:inherit;border:0;border-radius:10px;padding:10px;min-height:44px;box-sizing:border-box;background:#1d4a38;color:#f4f1e6;overflow-wrap:anywhere}
 .row{display:flex;gap:6px;margin:6px 0;align-items:center}.row>*{flex:1;min-width:0}
 h1{font-size:18px;margin:4px 0}h2{font-size:17px}svg{width:100%;background:#1f5a3c;border-radius:14px;display:block}
 #map{height:56vh;min-height:360px;touch-action:none}.on{outline:3px solid #ffd27a}small{color:#d5e8db;font-size:14px}
@@ -282,7 +282,7 @@ m.onpointercancel=()=>{drag=null;render()};
 for(let i=0;i<=8;i++)$('putts').add(new Option(i+(i===1?' putt':' putts'),i));
 $('putts').onchange=()=>{const r=rec();if(r.putts!=null){r.putts=+$('putts').value;save();render()}};
 $('done').onclick=()=>putt(+$('putts').value);
-$('undo').onclick=()=>{const a=(S.hist||[]).pop();if(!a)return;const[h,p,t]=a,r=rec(h,p,true);if(t==='putt')r.putts=null;else if(t==='pen')r.pen--;else if(t==='lost'){const q=r.s.pop();r.s.push(q[2]);r.pen--}else{r.s.pop();r.putts=null}S.h=h;S.p=p;S.last='';save();render()};
+$('undo').onclick=()=>{const a=(S.hist||[]).pop();if(!a)return;const[h,p,t]=a,r=rec(h,p,true);if(t==='putt')r.putts=null;else if(t==='pen')r.pen=Math.max(0,r.pen-1);else if(t==='lost'){const q=r.s.at(-1);if(q&&q[2]){r.s[r.s.length-1]=q[2];r.pen=Math.max(0,r.pen-1)}}else{r.s.pop();r.putts=null}S.h=h;S.p=p;S.last='';save();render()};
 // a penalty belongs to whoever has just hit, unless another player's name has been tapped
 let picked=null;
 const penFor=()=>{if(picked!=null)return picked;const a=(S.hist||[]).filter(x=>x[0]===S.h).at(-1);return a&&a[2]!=='putt'?a[1]:S.p};
@@ -328,7 +328,7 @@ let lastPutt=0;
 function putt(n){if(Date.now()-lastPutt<900||rec().putts!=null)return;if(!rec().s.length){S.last='Log a shot for '+S.n[S.p]+' first';status();return}lastPutt=Date.now();picked=null;const h=S.h,r=rec(h,S.p,true);r.putts=n;(S.hist=S.hist||[]).push([h,S.p,'putt']);S.last=`${S.n[S.p]}: ${score(r)} on hole ${h+1}`;S.p=turn();save();render();
  if(IN().every(p=>rec(h,p).putts!=null)&&h<17)setTimeout(()=>{if(S.h===h&&IN().every(p=>rec(h,p).putts!=null))go(1)},1500)}
 function status(){const h=S.h,r=rec(),G=geo(h),q=r.s.at(-1),n=S.n[S.p].replace(/</g,'&lt;'),all=IN().every(p=>rec(h,p).putts!=null);
- let t=all?`<b>Hole ${h+1} done.</b>`:`<b style="color:${COL[S.p]}">${n}${NET&&NET.me===S.p&&nextUp()!==S.p?'':' to play'}</b> · ${q?Math.round(dist(q,G.pin)*K)+' yd to pin':Y[h]+' yd on the card'}`;
+ let t=all?`<b>Hole ${h+1} done.</b>`:`<b style="color:${COL[S.p]}">${n}${NET&&NET.me===S.p&&nextUp()!==S.p?'':' to play'}</b> · ${r.putts!=null?'finished in '+score(r):q?Math.round(dist(q,G.pin)*K)+' yd to pin':Y[h]+' yd on the card'}`;
  if(!all&&NET&&NET.me===S.p&&nextUp()!==S.p)t+=`<br><small>Next up: ${S.n[nextUp()].replace(/</g,'&lt;')}</small>`;
  if(S.last)t+=`<br><small>Last: ${S.last.replace(/</g,'&lt;')}</small>`;
  if(!all){const f=q||G.tee,d=G.green.map(g=>dist(f,g)),m=Math.round(dist(f,G.pin));if(m>25)t+=`<br><small>Straight to green: front ${Math.round(Math.min(...d))} · middle ${m} · back ${Math.round(Math.max(...d))}</small>`}
@@ -398,10 +398,10 @@ const SHAPE_OK=n=>typeof n==='string'&&/^[A-Z][a-z ]{2,24}$/.test(n);
 const waiting=()=>{if(!NET)return[];const now=pieces();return Object.keys(now).filter(k=>now[k]!==NET.base[k])};
 async function swap(){if(!NET||busyNet)return;busyNet=true;const net=NET;
  try{const now=pieces(),dirty=waiting();
-  for(let i=0;i<dirty.length;i+=40){const part=dirty.slice(i,i+40);if(!await rpc('round_push',{p_code:net.code,p_items:part.map(k=>({k,v:JSON.parse(now[k])}))}))throw new Error('gone');if(NET!==net)return;part.forEach(k=>net.base[k]=now[k])}
+  for(let i=0;i<dirty.length;i+=40){const part=dirty.slice(i,i+40);part.forEach(k=>net.base[k]=null);keepNet();if(!await rpc('round_push',{p_code:net.code,p_items:part.map(k=>({k,v:JSON.parse(now[k])}))}))throw new Error('gone');if(NET!==net)return;part.forEach(k=>net.base[k]=now[k])}
   if(!(G3&&G3.busy())){const r=await rpc('round_pull',{p_code:net.code,p_since:net.since});if(NET!==net)return;if(!r)throw new Error('gone');
-   if(!(G3&&G3.busy())){const mine=new Set(waiting());let ch=0;for(const{k,v}of r.items){const t=JSON.stringify(v);if(mine.has(k))continue;const cur=pieces()[k];if(cur!==undefined&&JSON.stringify(sorted(JSON.parse(cur)))===JSON.stringify(sorted(v))){continue}putPiece(k,v);const nw=pieces()[k];if(nw!==undefined)net.base[k]=nw;ch++}
-    net.since=r.seq;if(ch){save();render(true);names();if(!$('rep').hidden)report();onward()}}}
+   if(!(G3&&G3.busy())){const mine=new Set(waiting());let ch=0,here=false;for(const{k,v}of r.items){const t=JSON.stringify(v);if(mine.has(k))continue;const cur=pieces()[k];if(cur!==undefined&&JSON.stringify(sorted(JSON.parse(cur)))===JSON.stringify(sorted(v))){continue}putPiece(k,v);const nw=pieces()[k];if(nw!==undefined)net.base[k]=nw;ch++;if(k.startsWith('d:'+S.h+'-'))here=true}
+    net.since=r.seq;if(ch){if(NET.me==null&&picked==null)S.p=turn();save();render(true);names();if(!$('rep').hidden)report();if(here)onward()}}}
   lastOk=Date.now();netState='ok'}
  catch(e){netState=e.message==='gone'?'gone':'off'}finally{busyNet=false;keepNet();famText()}}
 // Postgres stores object keys in its own order, so compare in a fixed one
