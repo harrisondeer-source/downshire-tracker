@@ -13,13 +13,15 @@ const club={pick:null,aim:null,ask:null,touch:0,key:''};
 const onTee=()=>!rec().s.length;
 // nearest club to a distance; the driver only comes out on the tee
 function clubFor(d,p=S.p,tee=onTee()){const b=bag(p).filter(c=>tee||c.id!=='D');return(b.length?b:bag(p)).reduce((a,c)=>Math.abs(c.yd-d)<Math.abs(a.yd-d)?c:a).id}
+// off the tee: driver on a par 4 or 5 (or the longest club carried), and on a par 3 whatever that player needs to reach the pin
+function teeClub(h,p){const b=bag(p);return PAR[h]>3?(b.find(c=>c.id==='D')||b[0]).id:clubFor(dist(geo(h).tee,geo(h).pin),p,true)}
 const shotKey=()=>S.h+'-'+S.p+'-'+rec().s.length;
 function clubNow(){if(club.key!==shotKey()){club.key=shotKey();club.pick=null}
  if(club.ask)return(S.clb||{})[club.ask]||clubFor(100);
- const pl=planNow();if(!club.pick&&!live.tri&&pl&&pl.c)return pl.c;return club.pick||clubFor(live.tri?dist(ballAt(),triPoint()):live.aim?dist(ballAt(),live.aim):dist(ballAt(),geo(S.h).pin))}
+ const pl=planNow();if(!club.pick&&!live.tri&&pl&&pl.c)return pl.c;if(!club.pick&&!live.tri&&onTee())return teeClub(S.h,S.p);return club.pick||clubFor(live.tri?dist(ballAt(),triPoint()):live.aim?dist(ballAt(),live.aim):dist(ballAt(),geo(S.h).pin))}
 const bandsOn=()=>!club.ask&&rec().putts==null&&(live.tri||!!live.aim||Date.now()-club.touch<3500);
 // called by commit(): remember the club, then ask
-function logClub(h,p,i,d){const k=h+'-'+p+'-'+i;(S.clb=S.clb||{})[k]=club.key===k&&club.pick?club.pick:((S.plan||{})[k]||{}).c||clubFor(d,p,i===0);club.ask=k;club.pick=null;club.touch=0}
+function logClub(h,p,i,d){const k=h+'-'+p+'-'+i;(S.clb=S.clb||{})[k]=club.key===k&&club.pick?club.pick:((S.plan||{})[k]||{}).c||(i?clubFor(d,p,false):teeClub(h,p));club.ask=k;club.pick=null;club.touch=0}
 // planned against actual: along the planned line, then across it
 function cmp(k){const pl=(S.plan||{})[k];if(!pl)return null;const x=spot(k);if(!x.q)return null;const q=x.q[2]||x.q,f=x.from,u=[pl.q[0]-f[0],pl.q[1]-f[1]],n=Math.hypot(...u)||1,v=[q[0]-f[0],q[1]-f[1]];
  return{plan:Math.round(n),act:Math.round(Math.hypot(...v)),along:Math.round((v[0]*u[0]+v[1]*u[1])/n-n),side:Math.round((u[0]*v[1]-u[1]*v[0])/n),gap:Math.round(dist(q,pl.q)),c:pl.c}}
