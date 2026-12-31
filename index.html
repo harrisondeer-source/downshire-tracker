@@ -4,35 +4,84 @@
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Downshire"><meta name="theme-color" content="#0d2a1f"><link rel="apple-touch-icon" href="icon.png"><link rel="icon" href="icon.png">
 <meta name="claude:search" content="A golf shot tracker for Downshire in Wokingham. Drag each player's ball on a map of each hole to log shots and approximate yardages, then read a report per player. A scorecard and shot map for a fourball.">
 <style>
-body{margin:0;background:#0d2a1f;color:#f4f1e6;font:16px system-ui,sans-serif}main{max-width:480px;margin:auto;padding:10px}
-button,select,summary{touch-action:manipulation}button,select,input{font:inherit;border:0;border-radius:10px;padding:10px;min-height:44px;box-sizing:border-box;background:#1d4a38;color:#f4f1e6;overflow-wrap:anywhere}
+:root{--bg:#0d2a1f;--panel:#1d4a38;--ink:#f4f1e6;--dim:#d5e8db;--dark:#10231a;--go:#ffd27a;--gps:#2f8cff;--r:12px}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.35 system-ui,sans-serif}main{max-width:480px;margin:auto;padding:0 10px 10px}
+[hidden]{display:none!important}
+button,select,summary{touch-action:manipulation}
+button,select,input{font:inherit;border:0;border-radius:var(--r);padding:8px 12px;min-height:44px;background:var(--panel);color:var(--ink);overflow-wrap:anywhere}
+button{font-weight:600}button:active{filter:brightness(1.2)}button:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid #fff;outline-offset:1px}
+.on{background:var(--ink);color:var(--dark)}
+.go,#askok,#plsave,#dropok,#profsave,#famstart,#profgo{background:var(--go);color:var(--dark);font-weight:800}
+.wide{width:100%}
 .row{display:flex;gap:6px;margin:6px 0;align-items:center}.row>*{flex:1;min-width:0}
-h1{font-size:18px;margin:4px 0}h2{font-size:17px}svg{width:100%;background:#1f5a3c;border-radius:14px;display:block}
-#map{height:56vh;min-height:360px;touch-action:none}.on{outline:3px solid #ffd27a}small{color:#d5e8db;font-size:14px}
+h2{font-size:18px;margin:14px 0 6px}small{color:var(--dim);font-size:14px}summary{padding:12px 0;font-weight:600;cursor:pointer}
 table{width:100%;border-collapse:collapse;font-size:14px}td,th{border-bottom:1px solid #2f6b4f;padding:4px;text-align:left;vertical-align:top}
-.minis{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
-#view{position:relative;height:58vh;height:50svh;min-height:320px;border-radius:14px;overflow:hidden;background:#9fd0ee;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
-#view canvas{width:100%;height:100%;display:block;touch-action:none}#view svg{height:100%;min-height:0}
-#tag{position:absolute;left:50%;top:10px;transform:translateX(-50%);background:#000c;color:#fff;padding:3px 8px;border-radius:8px;font-weight:700;white-space:nowrap;pointer-events:none}
-#hd{text-align:center;font-weight:700}
+svg{width:100%;background:#1f5a3c;border-radius:var(--r);display:block}
+/* icon buttons: the picture is drawn by CSS, the words stay in the button for screen readers and as a caption */
+.ic::before{content:'';display:block;width:21px;height:21px;margin:0 auto 1px;background:currentColor;-webkit-mask:var(--i) center/contain no-repeat;mask:var(--i) center/contain no-repeat}
+.ic{padding:4px 2px;font-size:11px;line-height:1.1;font-weight:700;white-space:nowrap}
+#tPlay{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M15 5l-7 7 7 7'/%3E%3C/svg%3E")}
+#prev{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M15 5l-7 7 7 7'/%3E%3C/svg%3E")}
+#next{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 5l7 7-7 7'/%3E%3C/svg%3E")}
+#tRep{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 3h9l4 4v14H6zM9 11h7M9 15h7'/%3E%3C/svg%3E")}
+#tFam{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='9' cy='8' r='3.5'/%3E%3Cpath d='M2.5 20c0-4 3-6 6.500-6s6.500 2 6.500 6M16 5a3.500 3.500 0 010 6.500M18.500 14.500c2 .8 3 2.700 3 5.500'/%3E%3C/svg%3E")}
+#tProf{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M17 3L9 17c-1 2-3 3.500-5.500 3.500h-1V18c2.500 0 5-1 7-2'/%3E%3Ccircle cx='17' cy='19' r='1.800'/%3E%3C/svg%3E")}
+#fly{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 11l18-8-7 18-3-7z'/%3E%3C/svg%3E")}
+#topv{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3l9 5-9 5-9-5zM3 13l9 5 9-5'/%3E%3C/svg%3E")}
+#free{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3v18M3 12h18M12 3l-2.500 2.500M12 3l2.500 2.500M12 21l-2.500-2.500M12 21l2.500-2.500M3 12l2.500-2.500M3 12l2.500 2.500M21 12l-2.500-2.500M21 12l-2.500 2.500'/%3E%3C/svg%3E")}
+#zoom{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='10' cy='10' r='6'/%3E%3Cpath d='M15 15l6 6'/%3E%3C/svg%3E")}
+#gps{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='6'/%3E%3Ccircle cx='12' cy='12' r='1.500'/%3E%3Cpath d='M12 2v4M12 18v4M2 12h4M18 12h4'/%3E%3C/svg%3E")}
+#undo{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M8 5L3.500 9.500 8 14M4 9.500h10a5.500 5.500 0 010 11h-3'/%3E%3C/svg%3E")}
+#more{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12h.01M12 12h.01M19 12h.01' stroke-width='4.500'/%3E%3C/svg%3E")}
+/* header: hole on the left, everything else on the right */
+#top{position:sticky;top:0;z-index:5;display:flex;gap:5px;align-items:stretch;background:var(--bg);padding:8px 0 6px}
+#top .ic{flex:0 0 50px;height:46px}#hole{flex:1;min-width:0;display:flex}
+#hole .ic{flex:0 0 40px;font-size:0;background:none;padding:0;min-width:44px;margin:0 -4px}#hole .ic::before{width:24px;height:24px}
+#hbox{position:relative;flex:1;min-width:0;text-align:center;line-height:1.15;display:flex;flex-direction:column;justify-content:center}#hn{font-size:18px;font-weight:800}#hs{font-size:12px;color:var(--dim);white-space:nowrap}
+#hd{position:absolute;inset:0;width:100%;height:100%;opacity:0;font-size:16px}#hbox:focus-within{outline:2px solid #fff;border-radius:var(--r)}
+#top #tPlay{flex:1;display:flex;align-items:center;justify-content:flex-start;gap:4px;font-size:17px;padding:0 10px 0 6px}#tPlay::before{margin:0;width:24px;height:24px}
+#chips{display:flex;gap:5px;margin:0 0 6px}#chips button{flex:1;min-width:0;padding:0 6px;display:flex;align-items:center;justify-content:center;gap:5px;font-size:15px}
+#chips i{flex:0 0 11px;height:11px;border-radius:50%;background:var(--c);box-shadow:0 0 0 1.5px #10231a}#chips span{overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;font-size:14px;line-height:1.08;text-align:left;overflow-wrap:anywhere}#chips i.sc{flex-basis:24px;height:24px;font:800 14px/24px system-ui,sans-serif;color:var(--dark);text-align:center}
+/* map */
+#view{position:relative;height:max(270px,calc(100svh - 308px));border-radius:16px;overflow:hidden;background:#9fd0ee;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#view canvas{width:100%;height:100%;display:block;touch-action:none}#view svg{height:100%;min-height:0}#map{touch-action:none}
+#view #ovl{position:absolute;inset:0;width:100%;height:100%;background:none;border-radius:0;pointer-events:none}
+#tag{position:absolute;left:50%;top:10px;transform:translateX(-50%);background:#000c;color:#fff;padding:4px 12px;border-radius:20px;font-weight:800;font-size:18px;white-space:nowrap;pointer-events:none}
+#tools{position:absolute;left:8px;bottom:60px;display:grid;gap:6px}#tools .ic,#gps{width:56px;height:46px;background:#0b1f17cc}#tools .on,#gps.on{background:var(--ink)}
+#gps{position:absolute;right:8px;bottom:8px}#gps.on{background:var(--gps);color:#fff}
+#tri{position:absolute;left:8px;bottom:8px;background:#0b1f17cc;font-weight:700}
+#view.aim #tools,#view.aim #tri,#view.aim #gps,#view.bar #tools,#view.bar #gps,#view.free #tri,#view.free #gps,#view.free #tools>:not(#free){display:none}
+#view.free #tools{left:62px;top:10px;bottom:auto}#view.free #free{background:var(--go);color:var(--dark);width:auto;padding:0 18px;font-size:16px}#view.free #free::before{display:none}
 .stick{position:absolute;bottom:14px;width:104px;height:104px;border-radius:50%;background:#0006;border:2px solid #fff8;touch-action:none}
 #stickL{left:14px}#stickR{right:14px}.stick b{position:absolute;left:31px;top:31px;width:42px;height:42px;border-radius:50%;background:#fffd;pointer-events:none}
 #track{position:absolute;left:10px;top:14px;bottom:14px;width:44px;border-radius:22px;background:#0006;touch-action:none}
 #track b{position:absolute;left:6px;width:32px;height:32px;border-radius:50%;background:#fff;pointer-events:none}
 #track i{position:absolute;left:0;right:0;text-align:center;font-style:normal;font-size:12px;pointer-events:none}#track i:first-child{top:4px}#track i:last-of-type{bottom:6px}
-#ctl{position:absolute;right:10px;top:10px;background:#000a;padding:6px 10px}
-#view [hidden]{display:none}
-#view #ovl{position:absolute;inset:0;width:100%;height:100%;background:none;border-radius:0;pointer-events:none}
-#tri{position:absolute;left:10px;bottom:10px;background:#000a;padding:6px 12px}
-.wh{position:absolute;right:0;top:50%;width:84px;height:220px;margin-top:-110px;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}#view .wh svg{overflow:visible;position:static;width:84px;height:220px;background:none;border-radius:0;display:block}
-#plan{position:absolute;left:10px;right:10px;top:10px;z-index:1;background:#000c;border-radius:10px;padding:6px 6px 6px 12px;display:flex;gap:6px;align-items:center;font-weight:700}#plan>span{flex:1}#plan small{display:block;font-weight:400}#plsave{background:#ffe14a;color:#10231a;font-weight:800}
-#drop{position:absolute;left:10px;right:10px;top:10px;z-index:3;background:#000d;border-radius:10px;padding:10px 12px;font-weight:700}#drop small{display:block;font-weight:400}#dropask{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px}#dropask small,#dropre,#dropno{grid-column:1/-1}#dropgo{display:flex;gap:6px;margin-top:8px}#dropgo button{flex:1;padding:8px}#dropok{background:#f4f1e6;color:#10231a;font-weight:800}#drop [hidden],#view #dropask[hidden],#view #dropgo[hidden]{display:none}
-#ask{position:absolute;left:10px;right:10px;top:10px;z-index:2;background:#000c;border-radius:10px;padding:6px 6px 6px 12px;font-weight:700}#ask>div{display:flex;gap:8px;align-items:center;justify-content:space-between}#ask>#askgps{margin-top:6px;font-weight:400;font-size:14px}#askgps button{flex:1;padding:8px 4px}#ask>[hidden],#ask>#askgps[hidden]{display:none}#ask small{display:block;font-weight:400}#askok{background:#f4f1e6;color:#10231a;font-weight:800;flex:0 0 96px}
-.big{font-size:30px;line-height:1.1}
-
+#ctl{position:absolute;right:10px;top:10px;background:#0b1f17cc}
+.wh{position:absolute;right:0;top:50%;width:84px;height:220px;margin-top:-118px;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}#view .wh svg{overflow:visible;position:static;width:84px;height:220px;background:none;border-radius:0;display:block}
+#plan,#drop,#ask{position:absolute;left:8px;right:8px;top:8px;background:#0b1f17ee;border-radius:14px;padding:8px 8px 8px 12px;font-weight:700}#plan small,#drop small,#ask small{display:block;font-weight:400}
+#plan{z-index:1;display:flex;gap:6px;align-items:center}#plan>span{flex:1}
+#drop{z-index:3;padding:10px}#dropask{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px}#dropask small,#dropre,#dropno{grid-column:1/-1}#dropask small{font-size:13px;line-height:1.25}#dropgo{display:flex;gap:6px;margin-top:8px}#dropgo button{flex:1}
+#ask{z-index:2}#ask>div{display:flex;gap:8px;align-items:center;justify-content:space-between}#ask>#askgps{margin-top:6px;font-weight:400;font-size:14px;gap:6px}#askgps button{flex:1;padding:8px 4px}#askok{flex:0 0 104px}
+/* below the map: what is happening, the next thing to do, then the three fixed buttons */
+#say{min-height:68px;padding:8px 2px 4px}#info .last{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#gpsinfo{font-size:15px}#say.gpsok .grn{display:none}
+.big{font-size:28px;line-height:1.05}#gpsinfo small{white-space:nowrap}
+#act{display:flex;flex-wrap:wrap;gap:6px;min-height:48px;align-items:stretch}#act>*{flex:1 1 150px;min-width:0}#hint{align-self:center;text-align:center;color:var(--dim);font-size:15px}
+#here,#fixes button{font-weight:800;font-size:15px;line-height:1.15;min-height:48px;padding:4px 8px}#here{background:var(--gps);color:#fff}#fixes,#fixes:empty{display:contents}#fixes button{flex:1 1 150px;min-width:0}
+#puttbox{display:flex;gap:5px;align-items:center;flex-basis:100%!important}#puttbox span{font-weight:700;padding:0 4px 0 2px}#puttbox button{flex:1;padding:0;min-height:48px;font-size:19px;font-weight:800;background:var(--go);color:var(--dark)}
+#puttbox:not([hidden])~#here,#puttbox:not([hidden])~#fixes{display:none!important}
+#bar{display:flex;gap:6px;margin-top:6px}#bar .ic{flex:0 0 64px;font-size:12px}#finish{flex:1;min-height:48px}
+/* the sheet for things you rarely need */
+#sheet{position:fixed;inset:0;z-index:10;background:#0009;display:flex;align-items:flex-end;justify-content:center}
+#sheet>div{width:100%;max-width:480px;max-height:86svh;overflow:auto;overscroll-behavior:contain;background:#123627;border-radius:20px 20px 0 0;padding:6px 14px calc(14px + env(safe-area-inset-bottom))}
+#sheet label{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:8px 0;font-weight:600}#sheet select{flex:0 1 210px;min-width:0}
+#names .row button{flex:0 0 112px}
 </style></head><body><main>
 <button id="newver" hidden style="width:100%;margin-bottom:6px;background:#ffe14a;color:#10231a;font-weight:800">New version ready. Tap to update</button>
-<div class="row"><button id="tPlay" class="on">Play</button><button id="tRep">Report</button><button id="tFam" hidden>Family</button><button id="tProf">Clubs</button></div>
+<header id="top"><button id="tPlay" class="ic" hidden>Back to the hole</button>
+ <div id="hole"><button id="prev" class="ic">Previous hole</button><div id="hbox"><span id="hn"></span><span id="hs"></span><select id="hd" aria-label="Jump to hole"></select></div><button id="next" class="ic">Next hole</button></div>
+ <button id="tRep" class="ic">Report</button><button id="tFam" class="ic" hidden>Family</button><button id="tProf" class="ic">Clubs</button></header>
 <section id="prof" hidden>
  <div class="row" id="profwho"></div>
  <div id="prof1"><label>Name<input id="profname" maxlength="20" placeholder="Your name" autocomplete="off" style="width:100%;margin:4px 0 12px"></label><label>Handicap<input id="profhcp" type="text" inputmode="decimal" maxlength="5" placeholder="Leave blank for 24" autocomplete="off" style="width:100%;margin:4px 0"></label><p id="profmsg" aria-live="polite"></p><button id="profgo" style="width:100%">Next: club yardages</button><p><button id="profskip">Skip, use 24 handicap for everyone not set up</button></p></div>
@@ -48,27 +97,27 @@ table{width:100%;border-collapse:collapse;font-size:14px}td,th{border-bottom:1px
  <h2 id="famoldt" hidden>Past rounds</h2><div id="famold" style="display:grid;gap:6px"></div>
 </section>
 <section id="play">
- <div class="row"><button id="prev" style="flex:0 0 52px">‹</button><select id="hd" aria-label="Jump to hole"></select><button id="next" style="flex:0 0 52px">›</button></div>
- <div class="row" id="chips"></div>
- <div id="view"><canvas id="c3" aria-label="3D view of the hole. Drag to place your ball"></canvas><svg id="map" role="img" aria-label="Hole sketch" hidden></svg><svg id="ovl" aria-hidden="true"></svg><div id="tag" hidden></div><button id="tri">Plan shot</button><div id="drop" hidden><div><span id="dropt"></span><small id="dropt2"></small></div><div id="dropask"><button id="dropre"></button><button id="drop1">Drop, +1</button><button id="drop2">Drop, +2</button><button id="dropno">Cancel</button><small>+1 for water or an unplayable lie. +2 if it is lost or out of bounds and you drop by the fairway instead of going back, where the course allows it.</small></div><div id="dropgo" hidden><button id="dropok">Drop here</button><button id="dropgps">Where I am</button><button id="dropback">Cancel</button></div></div><div id="plan" hidden><span><span id="plt"></span><small id="plt2"></small></span><button id="plsave">Save plan</button><button id="plclear">Clear</button></div><div id="wheel" class="wh" role="slider" tabindex="0" aria-label="Club" hidden></div><div id="ask" hidden><div><span><span id="askt" aria-live="polite"></span><small>Turn the wheel to change club</small></span><button id="askok">Log shot</button></div><div id="askcmp" style="font-weight:400;margin-top:4px" hidden></div><div id="askgps"><span>Ball finished at</span><button id="useF">Finger spot</button><button id="useG">GPS spot</button></div></div>
-  <div id="track" hidden aria-label="Move along the hole"><i>⚑</i><b></b><i>tee</i></div>
+ <div id="chips"></div>
+ <div id="view"><canvas id="c3" aria-label="3D view of the hole. Drag to place your ball"></canvas><svg id="map" role="img" aria-label="Hole sketch" hidden></svg><svg id="ovl" aria-hidden="true"></svg><div id="tag" hidden></div><div id="tools"><button id="fly" class="ic">Fly over</button><button id="topv" class="ic">Top view</button><button id="free" class="ic">Free cam</button><button id="zoom" class="ic">Zoom to green</button></div><button id="gps" class="ic">GPS</button><button id="tri">Plan shot</button><div id="drop" hidden><div><span id="dropt"></span><small id="dropt2"></small></div><div id="dropask"><button id="dropre"></button><button id="drop1">Drop, +1</button><button id="drop2">Drop, +2</button><button id="dropno">Cancel</button><small>+1 for water or an unplayable lie. +2 if it is lost or out of bounds and you drop by the fairway instead of going back, where the course allows it.</small></div><div id="dropgo" hidden><button id="dropok">Drop here</button><button id="dropgps">Where I am</button><button id="dropback">Cancel</button></div></div><div id="plan" hidden><span><span id="plt"></span><small id="plt2"></small></span><button id="plsave">Save plan</button><button id="plclear">Clear</button></div><div id="wheel" class="wh" role="slider" tabindex="0" aria-label="Club" hidden></div><div id="ask" hidden><div><span><span id="askt" aria-live="polite"></span><small>Turn the wheel to change club</small></span><button id="askok">Log shot</button></div><div id="askcmp" style="font-weight:400;margin-top:4px" hidden></div><div id="askgps"><span>Ball finished at</span><button id="useF">Finger spot</button><button id="useG">GPS spot</button></div></div>
+  <div id="track" hidden aria-label="Move along the hole"><i>pin</i><b></b><i>tee</i></div>
   <div id="stickL" class="stick" hidden aria-label="Move"><b></b></div><div id="stickR" class="stick" hidden aria-label="Look"><b></b></div>
   <button id="ctl" hidden></button></div>
- <div id="gpsinfo" aria-live="polite" style="margin:6px 0" hidden></div>
- <button id="here" style="width:100%;margin-top:6px;background:#2f8cff;color:#fff;font-weight:700" hidden></button>
- <div id="fixes" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:6px;margin-top:6px"></div>
- <div id="info" style="min-height:2.6em;margin:6px 0"></div>
- <div class="row"><button id="undo">Undo</button><button id="lost">Lost ball</button><button id="pen">+1 penalty</button></div>
- <div class="row"><select id="putts" aria-label="Putts"></select><button id="done">Finish hole</button></div>
- <div class="row"><button id="fly">Fly-through</button><button id="topv">Top view</button><button id="free">Free cam</button><button id="zoom">Zoom to green</button></div>
- <div class="row"><button id="gps">GPS</button></div>
- <small>Drag from your ball to where it finished and let go. Next up is whoever is furthest from the pin. Pinch to zoom, two fingers to turn or slide. Free cam: thumb sticks or the hole slider (switch top right); on a computer, W A S D to move, Q and E for height. All 18 holes are traced from top-down course maps (pocketyardage.com) and styled from the TrackMan fly-throughs; holes are placed on real tee platforms and greens from laser survey, and yardages are off the yellow tees. Plan shot: drag the yellow ball, or turn the wheel, to try a shot without it counting, then compare it with the real one. Ground heights: © Environment Agency, LIDAR 2023, Open Government Licence v3.0.</small>
- <details><summary>Who's playing / new round</summary><div id="names"></div><button id="reset">Clear all shots</button><p><small id="ver"></small></p></details>
- 
+ <div id="say"><div id="gpsinfo" aria-live="polite" hidden></div><div id="info"></div></div>
+ <div id="act"><div id="puttbox" hidden></div><button id="here" hidden></button><div id="fixes"></div><span id="hint"></span></div>
+ <div id="bar"><button id="undo" class="ic">Undo</button><button id="finish">Finish hole</button><button id="more" class="ic" aria-haspopup="dialog">More</button></div>
+ <div id="sheet" hidden><div role="dialog" aria-modal="true" aria-label="More">
+  <div class="row"><h2>More</h2><button id="moreno" style="flex:0 0 84px">Close</button></div>
+  <div class="row"><button id="lost">Lost ball</button><button id="pen">+1 penalty</button></div>
+  <label id="shotslot">Next shot</label>
+  <label>Putts<select id="putts" aria-label="Putts"></select><button id="done">Save</button></label>
+  <h2>Who's playing</h2><div id="names"></div><button id="reset" class="wide">Clear all shots</button><p><small id="ver"></small></p>
+  <details><summary>How it works</summary><small>Drag from your ball to where it finished and let go. Next up is whoever is furthest from the pin. Pinch to zoom, two fingers to turn or slide. Plan shot: drag the yellow ball, or turn the wheel, to try a shot without it counting, then compare it with the real one. Free cam: thumb sticks or the hole slider; on a computer, W A S D to move, Q and E for height.</small></details>
+  <details><summary>Map credits</summary><small>All 18 holes are traced from top-down course maps (pocketyardage.com) and styled from the TrackMan fly-throughs. Tees and greens are placed from laser survey, and yardages are off the yellow tees. Ground heights: © Environment Agency, LIDAR 2023, Open Government Licence v3.0.</small></details>
+ </div></div>
 </section>
-<section id="rep" hidden><button id="copy">Copy report text</button><div id="out"></div></section>
+<section id="rep" hidden><button id="copy" class="wide">Copy report text</button><div id="out"></div></section>
 </main><script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script><script>
-const VER='31 Dec 00:37';
+const VER='31 Dec 00:40';
 // All distances in yards. [u,v]: u = up the hole from the tee, v = right (+) or left (-).
 // Holes 1-9: positions traced from top-down course maps (pocketyardage.com), look and species from the TrackMan fly-throughs.
 // Map pixels: m = metres along the map's line, line = tee..pin, T = tree clumps [species,x,y,rx,ry].
@@ -286,8 +335,8 @@ function draw(h,players,u){const G=geo(h),[px,py]=G.pin,area=(l,c)=>`<polygon po
   s+=`<circle cx="${x}" cy="${y}" r="${(p===S.p?2:1.4)*u}" fill="${COL[p]}" stroke="#000" stroke-width="${u*.3}"/>`});
  return s}
 function render(quiet){const h=S.h,m=$('map'),b=box(h,zoom);$('c3').hidden=!G3;m.toggleAttribute('hidden',!!G3);$('zoom').textContent=zoom?'Whole hole':'Zoom to green';
- $('hd').value=h;
- $('chips').innerHTML='';S.n.forEach((n,p)=>{if(!IN().includes(p))return;const e=document.createElement('button'),sc=score(rec(h,p));e.textContent=n+(sc!=null?' ✓'+sc:'');e.style.borderBottom='5px solid '+COL[p];if(p===S.p)e.className='on';e.onclick=()=>{dropOff();S.p=p;picked=p;save();render()};$('chips').append(e)});
+ $('hd').value=h;$('hn').textContent='Hole '+(h+1);$('hs').textContent=`Par ${PAR[h]} · ${Y[h]} yd`;
+ $('chips').innerHTML='';S.n.forEach((n,p)=>{if(!IN().includes(p))return;const e=document.createElement('button'),sc=score(rec(h,p));const nm=document.createElement('span');nm.textContent=n;e.style.setProperty('--c',COL[p]);const dot=document.createElement('i');if(sc!=null){dot.className='sc';dot.textContent=sc}e.append(dot,nm);if(p===S.p){e.className='on';e.setAttribute('aria-current','true')}e.onclick=()=>{dropOff();S.p=p;picked=p;save();render()};$('chips').append(e)});
  if(G3){if(quiet&&G3.refresh())G3.draw();else G3.sync()}else{m.setAttribute('viewBox',b.join(' '));const r=m.getBoundingClientRect(),u=Math.max(b[2]/(r.width||360),b[3]/(r.height||450))*4;m.innerHTML=draw(h,IN(),u)}
  status();const x=rec();$('putts').value=x.putts??2}
 const m=$('map');
@@ -321,7 +370,7 @@ const go=d=>{if(club.ask)askDone();triOff();dropOff();picked=null;zoom=false;top
 PAR.forEach((p,i)=>$('hd').add(new Option(`Hole ${i+1} · par ${p} · ${Y[i]} yd`,i)));$('hd').onchange=()=>go(+$('hd').value-S.h);
 const labs=[],relabel=()=>labs.forEach(f=>f());
 S.n.forEach((n,p)=>{const w=document.createElement('div');w.className='row';const i=document.createElement('input');i.value=n;i.maxLength=20;i.setAttribute('aria-label','Player '+(p+1));i.style.margin='3px';i.oninput=()=>{S.n[p]=i.value;save();render()};i.onchange=()=>{if(i.value.trim()&&!(S.prof||{})[p])profile(p)};
- const b=document.createElement('button');b.style.flex='0 0 116px';const lab=()=>{const on=IN().includes(p);b.textContent=on?'Playing':'Not playing';b.className=on?'on':''};
+ const b=document.createElement('button');const lab=()=>{const on=IN().includes(p);b.textContent=on?'Playing':'Not playing';b.className=on?'on':''};
  b.onclick=()=>{const on=IN().includes(p);if(on&&IN().length<2)return;S.out=on?[...(S.out||[]),p]:S.out.filter(x=>x!==p);picked=null;S.p=turn();lab();save();render()};lab();labs.push(lab);w.append(i,b);$('names').append(w)});
 let armed=false;$('reset').onclick=()=>{if(!armed){armed=true;$('reset').textContent='Tap again to clear';return}armed=false;$('reset').textContent='Clear all shots';S.d={};S.plan={};S.gw={};S.clb={};S.hist=[];S.last='';S.h=0;S.p=IN()[0];save();render()};
 let text='';
@@ -334,7 +383,7 @@ function planSum(p){const all=planned(p);if(!all.length)return null;const mean=l
 const planLine=r=>`${r.n} planned shot${r.n>1?'s':''}, finishing ${r.gap} yd from the plan on average. Usually: ${r.len}, ${r.dir}.`;
 function planTable(p){const s=planSum(p);return s?`<h3 style="font-size:15px;margin:10px 0 2px">Against your plans</h3><p style="margin:2px 0">${planLine(s.all)}</p>${s.clubs.length?`<table><tr><th>Club</th><th>Plans</th><th>Average gap</th><th>Length</th><th>Line</th></tr>${s.clubs.map(r=>`<tr><td>${r.name}</td><td>${r.n}</td><td>${r.gap}</td><td>${r.len}</td><td>${r.dir}</td></tr>`).join('')}</table>`:''}`:''}
 const planText=p=>{const s=planSum(p);return s?`Against your plans (yards)\n${planLine(s.all)}\n${s.clubs.map(r=>`${r.name}: ${r.n} plans, average gap ${r.gap}, ${r.len}, ${r.dir}\n`).join('')}`:''};
-function tab(r){$('play').hidden=!!r;$('rep').hidden=r!==true;$('fam').hidden=r!=='fam';$('prof').hidden=r!=='prof';$('tProf').className=r==='prof'?'on':'';$('tRep').className=r===true?'on':'';$('tPlay').className=r?'':'on';$('tFam').className=r==='fam'?'on':'';if(r===true){report();repEnd()}else if(!r)render()}
+function tab(r){$('sheet').hidden=true;$('hole').hidden=!!r;$('tPlay').hidden=!r;$('play').hidden=!!r;$('rep').hidden=r!==true;$('fam').hidden=r!=='fam';$('prof').hidden=r!=='prof';$('tProf').classList.toggle('on',r==='prof');$('tRep').classList.toggle('on',r===true);$('tFam').classList.toggle('on',r==='fam');if(r===true){report();repEnd()}else if(!r)render()}
 $('tPlay').onclick=()=>tab(false);$('tRep').onclick=()=>tab(true);
 $('copy').onclick=()=>{navigator.clipboard.writeText(text).then(()=>$('copy').textContent='Copied').catch(()=>$('copy').textContent='Copy blocked')};
 // ---- turn order: everyone tees off, then furthest from the pin plays ----
@@ -350,12 +399,19 @@ function putt(n){if(live.drop){S.last='Finish the lost ball first, or cancel it'
  if(IN().every(p=>rec(h,p).putts!=null)&&h<17)setTimeout(()=>{if(S.h===h&&IN().every(p=>rec(h,p).putts!=null))go(1)},1500)}
 function status(){const h=S.h,r=rec(),G=geo(h),q=r.s.at(-1),n=S.n[S.p].replace(/</g,'&lt;'),all=IN().every(p=>rec(h,p).putts!=null);
  let t=all?`<b>Hole ${h+1} done.</b>`:`<b style="color:${COL[S.p]}">${n}${NET&&NET.me===S.p&&nextUp()!==S.p?'':' to play'}</b> · ${r.putts!=null?'finished in '+score(r):q?Math.round(dist(q,G.pin)*K)+' yd to pin':Y[h]+' yd on the card'}`;
- if(!all&&NET&&NET.me===S.p&&nextUp()!==S.p)t+=`<br><small>Next up: ${S.n[nextUp()].replace(/</g,'&lt;')}</small>`;
- if(S.last)t+=`<br><small>Last: ${S.last.replace(/</g,'&lt;')}</small>`;
- if(!all){const f=q||G.tee,d=G.green.map(g=>dist(f,g)),m=Math.round(dist(f,G.pin));if(m>25)t+=`<br><small>Straight to green: front ${Math.round(Math.min(...d))} · middle ${m} · back ${Math.round(Math.max(...d))}</small>`}
+  if(!all){const f=q||G.tee,d=G.green.map(g=>dist(f,g)),m=Math.round(dist(f,G.pin));if(m>25)t+=`<small class="grn"><br>Green: front ${Math.round(Math.min(...d))} · middle ${m} · back ${Math.round(Math.max(...d))}</small>`}
+ {const nx=!all&&NET&&NET.me===S.p&&nextUp()!==S.p?'Next up: '+S.n[nextUp()]:'',l=[nx,S.last].filter(Boolean).join(' · ');if(l)t+=`<small class="last">${l.replace(/</g,'&lt;')}</small>`}
  $('pen').textContent='+1 penalty ('+S.n[penFor()]+')';
- $('info').innerHTML=t;liveText();
- if(!all&&q&&onGreen(h,q)&&r.putts==null){const d=document.createElement('div');d.className='row';d.append('Putts');[1,2,3,4].forEach(i=>{const b=document.createElement('button');b.textContent=i;b.onclick=()=>putt(i);d.append(b)});$('info').append(d)}}
+ $('info').innerHTML=t;
+ // putts: offered once the ball is on the green, or when Finish is tapped
+ const k=h+'-'+S.p,box=$('puttbox');if(puttsFor!==k)puttsFor='';const show=!all&&!!q&&r.putts==null&&(onGreen(h,q)||puttsFor===k);box.hidden=!show;
+ if(show&&!box.children.length){const l=document.createElement('span');l.textContent='Putts';box.append(l);for(let i=0;i<6;i++){const b=document.createElement('button');b.textContent=i;b.setAttribute('aria-label',i+(i===1?' putt':' putts'));b.onclick=()=>{puttsFor='';putt(i)};box.append(b)}}
+ $('finish').textContent=all?(h<17?'Next hole':'See the report'):'Finish hole';$('finish').className=all?'go':'';liveText()}
+let puttsFor='';
+$('finish').onclick=()=>{const h=S.h,q=rec().s.length;if(IN().every(p=>rec(h,p).putts!=null)){if(h<17)go(1);else tab(true);return}if(rec().putts!=null){S.last=S.n[S.p]+' has finished this hole. Undo to change it';status();return}if(!q||live.drop){putt(2);return}if(club.ask)askDone();puttsFor=h+'-'+S.p;status()};
+const sheet=v=>{$('sheet').hidden=!v;if(v)$('moreno').focus()};
+$('more').onclick=()=>{status();sheet(true)};$('moreno').onclick=()=>sheet(false);$('sheet').onclick=e=>{if(e.target===$('sheet'))sheet(false)};addEventListener('keydown',e=>{if(e.key==='Escape')sheet(false)});
+for(const i of['lost','pen','done'])$(i).addEventListener('click',()=>sheet(false));
 // Supabase project address and its publishable key (made to be public; the database only opens up to three functions).
 const SB={url:'https://fcknmvppmewhuseoqorm.supabase.co',key:'sb_publishable_94pHK9jc-TbgrRp3xIZZFw_GKTYOkcJ'};
 // ---- live distances: GPS, the planning ball, and the dotted line while you drag ----
@@ -378,12 +434,12 @@ function gpsOn(on){live.on=on;if(live.watch!=null)navigator.geolocation.clearWat
  // a rough position from Wi-Fi or masts comes quicker than GPS, and works indoors
  if(on)navigator.geolocation.getCurrentPosition(p=>{if(live.on&&!live.fix)gotFix(p)},()=>{},{enableHighAccuracy:false,maximumAge:60000,timeout:15000});
  liveText();if(G3)G3.draw()}
-function liveText(){$('gps').textContent=live.on?'GPS on':'GPS';$('gps').className=live.on?'on':'';let t=live.err;
+function liveText(){$('gps').textContent=live.on?'GPS on':'GPS';$('gps').classList.toggle('on',live.on);let t=live.err;
  const f=live.fix,age=f?Math.round((Date.now()-f.t)/1000):0,far=f?offHole(f.q):0,rough=f&&f.acc>50,ok=f&&!rough&&far<150,done=rec().putts!=null;
  if(live.on&&!f&&!t)t='Finding you…';
  if(rough&&far-f.acc<150)t=`Rough position only, to about ${f.acc} yd. Waiting for GPS`;else if(f&&!ok)t=far>1760?`You're ${(far/1760).toFixed(1)} miles from this hole`:`You're ${Math.round(far)} yd from this hole. Check the hole number`;
- if(ok){const g=greenFrom(f.q);t=`<b class="big">${g.m}</b> to middle · front <b>${g.f}</b> · back <b>${g.b}</b><br><small>From where you stand, ${age>20?`but this position is ${age} seconds old. Waiting for signal`:`accurate to about ${f.acc} yd${f.acc>12?'. Wait for a better signal':''}`}</small>`}
- if(live.shown!==t){live.shown=t;$('gpsinfo').innerHTML=t}$('gpsinfo').hidden=!t;$('here').hidden=!ok||done||age>30||rec().s.length&&onGreen(S.h,rec().s.at(-1))||waits().some(k=>spot(k).p===S.p);fixText();$('here').textContent=S.n[S.p]==='Me'?'My ball is here':S.n[S.p]+"'s ball is here"}
+ if(ok){const g=greenFrom(f.q);t=`<b class="big">${g.m}</b> to middle · front <b>${g.f}</b> · back <b>${g.b}</b> <small>${age>20?`${age} s old`:`±${f.acc} yd${f.acc>12?', signal weak':''}`}</small>`}
+ if(live.shown!==t){live.shown=t;$('gpsinfo').innerHTML=t}$('gpsinfo').hidden=!t;$('here').hidden=!ok||done||age>30||rec().s.length&&onGreen(S.h,rec().s.at(-1))||waits().some(k=>spot(k).p===S.p);fixText();$('say').classList.toggle('gpsok',!!ok);{const done2=rec().putts!=null,n=S.n[S.p];$('hint').textContent=done2?'':`Drag ${n==='Me'?'your':n+"'s"} ball to where it finished`;$('hint').hidden=done2||!$('here').hidden||!$('puttbox').hidden||$('fixes').children.length>0}$('here').textContent=S.n[S.p]==='Me'?'My ball is here':S.n[S.p]+"'s ball is here"}
 // a phone standing still can stop sending positions, so ask again, and say when the reading is old
 setInterval(()=>{if(!live.on)return;if(live.fix&&Date.now()-live.fix.t>8000)navigator.geolocation.getCurrentPosition(gotFix,()=>{},{enableHighAccuracy:true,maximumAge:0,timeout:9000});liveText()},5000);
 $('gps').hidden=!CANGPS;$('gps').onclick=()=>gpsOn(!live.on);
@@ -403,7 +459,7 @@ function logShot(){const k=club.ask;askDone();if(!k||!(S.gw||{})[k]){render();re
  // already standing at the ball: take it now, otherwise the button under the map waits for you
  if(gpsGood()&&dist(live.fix.q,spot(k).from)>25)moveBall(k);else{render();if(!live.on)gpsOn(true)}}
 function fixText(){const w=waits(),own=x=>S.n[x.p]==='Me'?'My':S.n[x.p]+"'s",box=$('fixes'),good=gpsGood();
- const last=S.d[S.h+'-'+S.p],k=last&&last.s.length?S.h+'-'+S.p+'-'+(last.s.length-1):null,list=w.map(k=>[k,1]);if(live.on&&good&&k&&!w.includes(k)&&last.putts==null&&!last.s.at(-1)[2]&&!onGreen(S.h,last.s.at(-1))&&dist(live.fix.q,last.s.at(-1))>5)list.push([k,0]);
+ const last=S.d[S.h+'-'+S.p],k=last&&last.s.length?S.h+'-'+S.p+'-'+(last.s.length-1):null,list=w.map(k=>[k,1]);if(live.on&&good&&k&&!w.length&&last.putts==null&&!last.s.at(-1)[2]&&!onGreen(S.h,last.s.at(-1))&&dist(live.fix.q,last.s.at(-1))>5)list.push([k,0]);
  const sig=JSON.stringify([list,good,S.n,live.on]);if(box.dataset.k===sig)return;box.dataset.k=sig;box.innerHTML='';
  for(const[k,wait]of list){const x=spot(k),b=document.createElement('button');b.textContent=wait?(good?`${own(x)} ball finished here`:`${own(x)} ball: ${live.on?'waiting for GPS':'tap to use GPS'}`):`Move ${own(x).replace('My','my')} last ball to here`;if(wait&&good)b.style.cssText='background:#2f8cff;color:#fff;font-weight:700';
   b.onclick=()=>{if(!live.on){gpsOn(true);return}if(!gpsGood()){liveText();return}if(dist(live.fix.q,x.from)<=2){$('gpsinfo').hidden=false;live.shown='';$('gpsinfo').textContent='You are still where the shot was hit from. Walk to the ball, then tap';return}moveBall(k)};box.append(b)}}
@@ -430,7 +486,7 @@ function overlay(at,w,h){let s='';const pill=(x,y,t)=>`<g transform="translate($
  if(!live.tri&&live.aim&&dist(live.aim,ballAt())>2){const b=at(live.aim),c=at(geo(S.h).pin);
   s+=dots(b,c);if(b)s+=`<text x="${Math.max(44,Math.min(w-(G3?170:90),b[0]+14))}" y="${Math.max(60,Math.min(h-12,b[1]+6))}" fill="#fff" stroke="#000" stroke-width="4" stroke-linejoin="round" paint-order="stroke" font-size="17" font-weight="700">${Math.round(dist(live.aim,geo(S.h).pin))} left</text>`}
  if(live.fix){const q=live.fix.q,a=at(q),e=at([q[0]+live.fix.acc,q[1]]);if(a){const r=e?Math.max(12,Math.min(90,Math.hypot(e[0]-a[0],e[1]-a[1]))):12;s+=`<circle cx="${a[0]}" cy="${a[1]}" r="${r}" fill="#2f8cff" fill-opacity=".22"/><circle cx="${a[0]}" cy="${a[1]}" r="8" fill="#2f8cff" stroke="#fff" stroke-width="3"/>`}}
- $('ovl').innerHTML=s;wheel()}
+ $('ovl').innerHTML=s;wheel();const c=$('view').classList;c.toggle('aim',!!live.aim);c.toggle('bar',!!(club.ask||live.drop));c.toggle('free',!!(G3&&G3.isFree&&G3.isFree()))}
 // ---- clubs: which one a shot needs, the wheel on the right, and confirming what was hit ----
 // Shot Scope's published men's averages (total yards) at handicap 0, 5, 10, 15, 20 and 25
 const HCP=[0,5,10,15,20,25],CLUBS=[['D','Driver','#f6a5a5',[285,261,259,236,225,204]],['3W','3 wood','#f9c49a',[261,234,227,215,195,178]],['Hy','Hybrid','#f8e29a',[237,216,214,197,180,162]],['4i','4 iron','#ebeb9c',[223,201,199,186,169,151]],['5i','5 iron','#d5ec9f',[200,183,187,169,162,143]],['6i','6 iron','#a9e3a6',[185,172,171,162,151,137]],['7i','7 iron','#9fe5cb',[178,164,161,154,146,132]],['8i','8 iron','#a0dcee',[166,153,150,146,138,122]],['9i','9 iron','#a6c1f4',[155,139,140,136,129,108]],['PW','Pitching wedge','#bdb0f3',[141,126,127,121,108,90]],['GW','Gap wedge','#d9b0ef',[126,109,110,104,94,79]],['SW','Sand wedge','#f3b0dc',[105,86,98,84,85,80]],['LW','Lob wedge','#f5bcc4',[86,71,79,75,78,49]]].map(([id,name,col,t])=>({id,name,col,t:t.map((_,i)=>Math.min(...t.slice(0,i+1)))}));
@@ -1041,7 +1097,7 @@ function make3(){
  const shotSel=document.createElement('select');shotSel.id='shot';shotSel.setAttribute('aria-label','Shot type');
  {const opt=(g,v,t)=>g.append(new Option(t||v,v));opt(shotSel,'','Shot: Auto');
   [['Proper',Object.keys(SHAPES).filter(k=>!MEMES.includes(k))],['Trendy and tragic',MEMES]].forEach(([n,l])=>{const g=document.createElement('optgroup');g.label=n;l.forEach(k=>opt(g,k,'Shot: '+k));shotSel.append(g)});
-  const row=document.createElement('div');row.className='row';row.append(shotSel);$('undo').parentNode.before(row)}
+  $('shotslot').append(shotSel)}
  // a struck shot leaves on its own line and bends more as it slows, carrying the bend into the roll
  const veer=(S0,d,s,carry)=>{const x=Math.max(1,carry),u=s/x;return S0.veer*d*x*(u-Math.pow(u,S0.late))};
  function path(a,b,name,t){const S0=name&&typeof name==='object'?name:SHAPES[name];if(!S0)return fly3(a,b,t);const d=dist(a,b),carry=S0.carry||.94,f=S0.roll?0:S0.veer!=null&&carry<1?carry/(2-carry):.76,L=[a[0]+(b[0]-a[0])*carry,a[1]+(b[1]-a[1])*carry];
@@ -1084,7 +1140,7 @@ function make3(){
   if(key!==bandKey){bandBuild(from,list);bandKey=key;bandSel=null;bandShown=''}
   const id=clubNow(),sk=id+!!live.tri;if(sk!==bandShown){bandShown=sk;bandSel=id;bandG.children.forEach(m=>{const on=m.userData.id===id;if(m.userData.line){m.visible=!live.tri;m.material.opacity=on?1:.6;m.renderOrder=on?0:-1}else{m.visible=!!live.tri;m.material.opacity=on?.72:.42}})}}
  const bandLabels=()=>bandG.visible?bandAt.map(q=>({p:live.tri?q.p:q.e,t:q.t,sel:q.id===bandSel})):[];
- function bandText(at,w,h){let s='';const used=[];for(const q of bandLabels().sort((a,b)=>b.sel-a.sel)){const v=at(q.p);if(!v)continue;const f=q.sel?15:12,W2=q.t.length*f*.3+4,x=v[0],y=v[1];
+ function bandText(at,w,h){let s='';const used=[],pad=$('tools').offsetWidth&&!live.aim?60:0;for(const q of bandLabels().sort((a,b)=>b.sel-a.sel)){const v=at(q.p);if(!v)continue;const f=q.sel?15:12,W2=q.t.length*f*.3+4,x=v[0]>0?Math.max(v[0],pad+W2):v[0],y=v[1];
    if(x<W2||x>w-W2-($('wheel').hidden?0:72)||y<46||y>h-10||used.some(o=>Math.abs(o[0]-x)<o[2]+W2&&Math.abs(o[1]-y)<(o[3]+f)/2+3))continue;used.push([x,y,W2,f]);
    s+=`<text x="${x.toFixed(1)}" y="${(y+f*.35).toFixed(1)}" text-anchor="middle" fill="#fff" stroke="#000" stroke-opacity=".7" stroke-width="3" stroke-linejoin="round" paint-order="stroke" font-size="${f}" font-weight="700">${String(q.t).replace(/[<&]/g,'')}</text>`}return s}
  function set(v){cam.position.copy(v[0]);camT=v[1].clone();cam.lookAt(camT)}
@@ -1193,7 +1249,7 @@ function fly(){flying=true;const G=geo(S.h),P=G.line,L=plen(P),a0=P[0],a1=P[1],z
   tr.onpointerdown=e=>{pid=e.pointerId;tr.setPointerCapture(pid);go2(e)};tr.onpointermove=e=>{if(e.pointerId===pid)go2(e)};tr.onpointerup=tr.onpointercancel=()=>pid=null}
  const show=()=>{$('tri').hidden=free||live.tri||!!live.drop;$('ctl').hidden=!free;$('ctl').textContent=mode==='sticks'?'Use slider':'Use sticks';$('stickL').hidden=$('stickR').hidden=!free||mode!=='sticks';tr.hidden=!free||mode!=='slider'};
  $('ctl').onclick=()=>{mode=mode==='sticks'?'slider':'sticks';show();if(mode==='slider'){cancel();along=Math.min(along,plen(geo(S.h).line));seat()}};
- const setFree=v=>{if(v&&anim){cancel();scene()}free=v;$('free').textContent=v?'Done':'Free cam';$('free').className=v?'on':'';keys.clear();stick.stickL=[0,0];stick.stickR=[0,0];show();
+ const setFree=v=>{if(v&&anim){cancel();scene()}free=v;$('free').textContent=v?'Done':'Free cam';$('free').classList.toggle('on',v);keys.clear();stick.stickL=[0,0];stick.stickR=[0,0];show();
   if(v){cancel();flying=false;along=0;if(mode==='slider')seat();else{const f=camT.clone().sub(cam.position);camT.copy(cam.position).add(f);draw3()}}};
 
  return{isFree:()=>free,sync,bandLabels,refresh:()=>{if(built!==S.h||!camT)return false;scene();return true},busy:()=>!!(st||anim||live.drag!=null),fly,draw:draw3,setFree,

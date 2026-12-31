@@ -201,7 +201,7 @@ function make3(){
  const shotSel=document.createElement('select');shotSel.id='shot';shotSel.setAttribute('aria-label','Shot type');
  {const opt=(g,v,t)=>g.append(new Option(t||v,v));opt(shotSel,'','Shot: Auto');
   [['Proper',Object.keys(SHAPES).filter(k=>!MEMES.includes(k))],['Trendy and tragic',MEMES]].forEach(([n,l])=>{const g=document.createElement('optgroup');g.label=n;l.forEach(k=>opt(g,k,'Shot: '+k));shotSel.append(g)});
-  const row=document.createElement('div');row.className='row';row.append(shotSel);$('undo').parentNode.before(row)}
+  $('shotslot').append(shotSel)}
  // a struck shot leaves on its own line and bends more as it slows, carrying the bend into the roll
  const veer=(S0,d,s,carry)=>{const x=Math.max(1,carry),u=s/x;return S0.veer*d*x*(u-Math.pow(u,S0.late))};
  function path(a,b,name,t){const S0=name&&typeof name==='object'?name:SHAPES[name];if(!S0)return fly3(a,b,t);const d=dist(a,b),carry=S0.carry||.94,f=S0.roll?0:S0.veer!=null&&carry<1?carry/(2-carry):.76,L=[a[0]+(b[0]-a[0])*carry,a[1]+(b[1]-a[1])*carry];
@@ -244,7 +244,7 @@ function make3(){
   if(key!==bandKey){bandBuild(from,list);bandKey=key;bandSel=null;bandShown=''}
   const id=clubNow(),sk=id+!!live.tri;if(sk!==bandShown){bandShown=sk;bandSel=id;bandG.children.forEach(m=>{const on=m.userData.id===id;if(m.userData.line){m.visible=!live.tri;m.material.opacity=on?1:.6;m.renderOrder=on?0:-1}else{m.visible=!!live.tri;m.material.opacity=on?.72:.42}})}}
  const bandLabels=()=>bandG.visible?bandAt.map(q=>({p:live.tri?q.p:q.e,t:q.t,sel:q.id===bandSel})):[];
- function bandText(at,w,h){let s='';const used=[];for(const q of bandLabels().sort((a,b)=>b.sel-a.sel)){const v=at(q.p);if(!v)continue;const f=q.sel?15:12,W2=q.t.length*f*.3+4,x=v[0],y=v[1];
+ function bandText(at,w,h){let s='';const used=[],pad=$('tools').offsetWidth&&!live.aim?60:0;for(const q of bandLabels().sort((a,b)=>b.sel-a.sel)){const v=at(q.p);if(!v)continue;const f=q.sel?15:12,W2=q.t.length*f*.3+4,x=v[0]>0?Math.max(v[0],pad+W2):v[0],y=v[1];
    if(x<W2||x>w-W2-($('wheel').hidden?0:72)||y<46||y>h-10||used.some(o=>Math.abs(o[0]-x)<o[2]+W2&&Math.abs(o[1]-y)<(o[3]+f)/2+3))continue;used.push([x,y,W2,f]);
    s+=`<text x="${x.toFixed(1)}" y="${(y+f*.35).toFixed(1)}" text-anchor="middle" fill="#fff" stroke="#000" stroke-opacity=".7" stroke-width="3" stroke-linejoin="round" paint-order="stroke" font-size="${f}" font-weight="700">${String(q.t).replace(/[<&]/g,'')}</text>`}return s}
  function set(v){cam.position.copy(v[0]);camT=v[1].clone();cam.lookAt(camT)}
@@ -353,7 +353,7 @@ function fly(){flying=true;const G=geo(S.h),P=G.line,L=plen(P),a0=P[0],a1=P[1],z
   tr.onpointerdown=e=>{pid=e.pointerId;tr.setPointerCapture(pid);go2(e)};tr.onpointermove=e=>{if(e.pointerId===pid)go2(e)};tr.onpointerup=tr.onpointercancel=()=>pid=null}
  const show=()=>{$('tri').hidden=free||live.tri||!!live.drop;$('ctl').hidden=!free;$('ctl').textContent=mode==='sticks'?'Use slider':'Use sticks';$('stickL').hidden=$('stickR').hidden=!free||mode!=='sticks';tr.hidden=!free||mode!=='slider'};
  $('ctl').onclick=()=>{mode=mode==='sticks'?'slider':'sticks';show();if(mode==='slider'){cancel();along=Math.min(along,plen(geo(S.h).line));seat()}};
- const setFree=v=>{if(v&&anim){cancel();scene()}free=v;$('free').textContent=v?'Done':'Free cam';$('free').className=v?'on':'';keys.clear();stick.stickL=[0,0];stick.stickR=[0,0];show();
+ const setFree=v=>{if(v&&anim){cancel();scene()}free=v;$('free').textContent=v?'Done':'Free cam';$('free').classList.toggle('on',v);keys.clear();stick.stickL=[0,0];stick.stickR=[0,0];show();
   if(v){cancel();flying=false;along=0;if(mode==='slider')seat();else{const f=camT.clone().sub(cam.position);camT.copy(cam.position).add(f);draw3()}}};
 
  return{isFree:()=>free,sync,bandLabels,refresh:()=>{if(built!==S.h||!camT)return false;scene();return true},busy:()=>!!(st||anim||live.drag!=null),fly,draw:draw3,setFree,

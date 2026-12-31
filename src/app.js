@@ -26,8 +26,8 @@ function draw(h,players,u){const G=geo(h),[px,py]=G.pin,area=(l,c)=>`<polygon po
   s+=`<circle cx="${x}" cy="${y}" r="${(p===S.p?2:1.4)*u}" fill="${COL[p]}" stroke="#000" stroke-width="${u*.3}"/>`});
  return s}
 function render(quiet){const h=S.h,m=$('map'),b=box(h,zoom);$('c3').hidden=!G3;m.toggleAttribute('hidden',!!G3);$('zoom').textContent=zoom?'Whole hole':'Zoom to green';
- $('hd').value=h;
- $('chips').innerHTML='';S.n.forEach((n,p)=>{if(!IN().includes(p))return;const e=document.createElement('button'),sc=score(rec(h,p));e.textContent=n+(sc!=null?' ✓'+sc:'');e.style.borderBottom='5px solid '+COL[p];if(p===S.p)e.className='on';e.onclick=()=>{dropOff();S.p=p;picked=p;save();render()};$('chips').append(e)});
+ $('hd').value=h;$('hn').textContent='Hole '+(h+1);$('hs').textContent=`Par ${PAR[h]} · ${Y[h]} yd`;
+ $('chips').innerHTML='';S.n.forEach((n,p)=>{if(!IN().includes(p))return;const e=document.createElement('button'),sc=score(rec(h,p));const nm=document.createElement('span');nm.textContent=n;e.style.setProperty('--c',COL[p]);const dot=document.createElement('i');if(sc!=null){dot.className='sc';dot.textContent=sc}e.append(dot,nm);if(p===S.p){e.className='on';e.setAttribute('aria-current','true')}e.onclick=()=>{dropOff();S.p=p;picked=p;save();render()};$('chips').append(e)});
  if(G3){if(quiet&&G3.refresh())G3.draw();else G3.sync()}else{m.setAttribute('viewBox',b.join(' '));const r=m.getBoundingClientRect(),u=Math.max(b[2]/(r.width||360),b[3]/(r.height||450))*4;m.innerHTML=draw(h,IN(),u)}
  status();const x=rec();$('putts').value=x.putts??2}
 const m=$('map');
@@ -61,7 +61,7 @@ const go=d=>{if(club.ask)askDone();triOff();dropOff();picked=null;zoom=false;top
 PAR.forEach((p,i)=>$('hd').add(new Option(`Hole ${i+1} · par ${p} · ${Y[i]} yd`,i)));$('hd').onchange=()=>go(+$('hd').value-S.h);
 const labs=[],relabel=()=>labs.forEach(f=>f());
 S.n.forEach((n,p)=>{const w=document.createElement('div');w.className='row';const i=document.createElement('input');i.value=n;i.maxLength=20;i.setAttribute('aria-label','Player '+(p+1));i.style.margin='3px';i.oninput=()=>{S.n[p]=i.value;save();render()};i.onchange=()=>{if(i.value.trim()&&!(S.prof||{})[p])profile(p)};
- const b=document.createElement('button');b.style.flex='0 0 116px';const lab=()=>{const on=IN().includes(p);b.textContent=on?'Playing':'Not playing';b.className=on?'on':''};
+ const b=document.createElement('button');const lab=()=>{const on=IN().includes(p);b.textContent=on?'Playing':'Not playing';b.className=on?'on':''};
  b.onclick=()=>{const on=IN().includes(p);if(on&&IN().length<2)return;S.out=on?[...(S.out||[]),p]:S.out.filter(x=>x!==p);picked=null;S.p=turn();lab();save();render()};lab();labs.push(lab);w.append(i,b);$('names').append(w)});
 let armed=false;$('reset').onclick=()=>{if(!armed){armed=true;$('reset').textContent='Tap again to clear';return}armed=false;$('reset').textContent='Clear all shots';S.d={};S.plan={};S.gw={};S.clb={};S.hist=[];S.last='';S.h=0;S.p=IN()[0];save();render()};
 let text='';
@@ -74,7 +74,7 @@ function planSum(p){const all=planned(p);if(!all.length)return null;const mean=l
 const planLine=r=>`${r.n} planned shot${r.n>1?'s':''}, finishing ${r.gap} yd from the plan on average. Usually: ${r.len}, ${r.dir}.`;
 function planTable(p){const s=planSum(p);return s?`<h3 style="font-size:15px;margin:10px 0 2px">Against your plans</h3><p style="margin:2px 0">${planLine(s.all)}</p>${s.clubs.length?`<table><tr><th>Club</th><th>Plans</th><th>Average gap</th><th>Length</th><th>Line</th></tr>${s.clubs.map(r=>`<tr><td>${r.name}</td><td>${r.n}</td><td>${r.gap}</td><td>${r.len}</td><td>${r.dir}</td></tr>`).join('')}</table>`:''}`:''}
 const planText=p=>{const s=planSum(p);return s?`Against your plans (yards)\n${planLine(s.all)}\n${s.clubs.map(r=>`${r.name}: ${r.n} plans, average gap ${r.gap}, ${r.len}, ${r.dir}\n`).join('')}`:''};
-function tab(r){$('play').hidden=!!r;$('rep').hidden=r!==true;$('fam').hidden=r!=='fam';$('prof').hidden=r!=='prof';$('tProf').className=r==='prof'?'on':'';$('tRep').className=r===true?'on':'';$('tPlay').className=r?'':'on';$('tFam').className=r==='fam'?'on':'';if(r===true){report();repEnd()}else if(!r)render()}
+function tab(r){$('sheet').hidden=true;$('hole').hidden=!!r;$('tPlay').hidden=!r;$('play').hidden=!!r;$('rep').hidden=r!==true;$('fam').hidden=r!=='fam';$('prof').hidden=r!=='prof';$('tProf').classList.toggle('on',r==='prof');$('tRep').classList.toggle('on',r===true);$('tFam').classList.toggle('on',r==='fam');if(r===true){report();repEnd()}else if(!r)render()}
 $('tPlay').onclick=()=>tab(false);$('tRep').onclick=()=>tab(true);
 $('copy').onclick=()=>{navigator.clipboard.writeText(text).then(()=>$('copy').textContent='Copied').catch(()=>$('copy').textContent='Copy blocked')};
 // ---- turn order: everyone tees off, then furthest from the pin plays ----
@@ -90,9 +90,16 @@ function putt(n){if(live.drop){S.last='Finish the lost ball first, or cancel it'
  if(IN().every(p=>rec(h,p).putts!=null)&&h<17)setTimeout(()=>{if(S.h===h&&IN().every(p=>rec(h,p).putts!=null))go(1)},1500)}
 function status(){const h=S.h,r=rec(),G=geo(h),q=r.s.at(-1),n=S.n[S.p].replace(/</g,'&lt;'),all=IN().every(p=>rec(h,p).putts!=null);
  let t=all?`<b>Hole ${h+1} done.</b>`:`<b style="color:${COL[S.p]}">${n}${NET&&NET.me===S.p&&nextUp()!==S.p?'':' to play'}</b> · ${r.putts!=null?'finished in '+score(r):q?Math.round(dist(q,G.pin)*K)+' yd to pin':Y[h]+' yd on the card'}`;
- if(!all&&NET&&NET.me===S.p&&nextUp()!==S.p)t+=`<br><small>Next up: ${S.n[nextUp()].replace(/</g,'&lt;')}</small>`;
- if(S.last)t+=`<br><small>Last: ${S.last.replace(/</g,'&lt;')}</small>`;
- if(!all){const f=q||G.tee,d=G.green.map(g=>dist(f,g)),m=Math.round(dist(f,G.pin));if(m>25)t+=`<br><small>Straight to green: front ${Math.round(Math.min(...d))} · middle ${m} · back ${Math.round(Math.max(...d))}</small>`}
+  if(!all){const f=q||G.tee,d=G.green.map(g=>dist(f,g)),m=Math.round(dist(f,G.pin));if(m>25)t+=`<small class="grn"><br>Green: front ${Math.round(Math.min(...d))} · middle ${m} · back ${Math.round(Math.max(...d))}</small>`}
+ {const nx=!all&&NET&&NET.me===S.p&&nextUp()!==S.p?'Next up: '+S.n[nextUp()]:'',l=[nx,S.last].filter(Boolean).join(' · ');if(l)t+=`<small class="last">${l.replace(/</g,'&lt;')}</small>`}
  $('pen').textContent='+1 penalty ('+S.n[penFor()]+')';
- $('info').innerHTML=t;liveText();
- if(!all&&q&&onGreen(h,q)&&r.putts==null){const d=document.createElement('div');d.className='row';d.append('Putts');[1,2,3,4].forEach(i=>{const b=document.createElement('button');b.textContent=i;b.onclick=()=>putt(i);d.append(b)});$('info').append(d)}}
+ $('info').innerHTML=t;
+ // putts: offered once the ball is on the green, or when Finish is tapped
+ const k=h+'-'+S.p,box=$('puttbox');if(puttsFor!==k)puttsFor='';const show=!all&&!!q&&r.putts==null&&(onGreen(h,q)||puttsFor===k);box.hidden=!show;
+ if(show&&!box.children.length){const l=document.createElement('span');l.textContent='Putts';box.append(l);for(let i=0;i<6;i++){const b=document.createElement('button');b.textContent=i;b.setAttribute('aria-label',i+(i===1?' putt':' putts'));b.onclick=()=>{puttsFor='';putt(i)};box.append(b)}}
+ $('finish').textContent=all?(h<17?'Next hole':'See the report'):'Finish hole';$('finish').className=all?'go':'';liveText()}
+let puttsFor='';
+$('finish').onclick=()=>{const h=S.h,q=rec().s.length;if(IN().every(p=>rec(h,p).putts!=null)){if(h<17)go(1);else tab(true);return}if(rec().putts!=null){S.last=S.n[S.p]+' has finished this hole. Undo to change it';status();return}if(!q||live.drop){putt(2);return}if(club.ask)askDone();puttsFor=h+'-'+S.p;status()};
+const sheet=v=>{$('sheet').hidden=!v;if(v)$('moreno').focus()};
+$('more').onclick=()=>{status();sheet(true)};$('moreno').onclick=()=>sheet(false);$('sheet').onclick=e=>{if(e.target===$('sheet'))sheet(false)};addEventListener('keydown',e=>{if(e.key==='Escape')sheet(false)});
+for(const i of['lost','pen','done'])$(i).addEventListener('click',()=>sheet(false));

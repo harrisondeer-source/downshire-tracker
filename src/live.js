@@ -18,12 +18,12 @@ function gpsOn(on){live.on=on;if(live.watch!=null)navigator.geolocation.clearWat
  // a rough position from Wi-Fi or masts comes quicker than GPS, and works indoors
  if(on)navigator.geolocation.getCurrentPosition(p=>{if(live.on&&!live.fix)gotFix(p)},()=>{},{enableHighAccuracy:false,maximumAge:60000,timeout:15000});
  liveText();if(G3)G3.draw()}
-function liveText(){$('gps').textContent=live.on?'GPS on':'GPS';$('gps').className=live.on?'on':'';let t=live.err;
+function liveText(){$('gps').textContent=live.on?'GPS on':'GPS';$('gps').classList.toggle('on',live.on);let t=live.err;
  const f=live.fix,age=f?Math.round((Date.now()-f.t)/1000):0,far=f?offHole(f.q):0,rough=f&&f.acc>50,ok=f&&!rough&&far<150,done=rec().putts!=null;
  if(live.on&&!f&&!t)t='Finding you…';
  if(rough&&far-f.acc<150)t=`Rough position only, to about ${f.acc} yd. Waiting for GPS`;else if(f&&!ok)t=far>1760?`You're ${(far/1760).toFixed(1)} miles from this hole`:`You're ${Math.round(far)} yd from this hole. Check the hole number`;
- if(ok){const g=greenFrom(f.q);t=`<b class="big">${g.m}</b> to middle · front <b>${g.f}</b> · back <b>${g.b}</b><br><small>From where you stand, ${age>20?`but this position is ${age} seconds old. Waiting for signal`:`accurate to about ${f.acc} yd${f.acc>12?'. Wait for a better signal':''}`}</small>`}
- if(live.shown!==t){live.shown=t;$('gpsinfo').innerHTML=t}$('gpsinfo').hidden=!t;$('here').hidden=!ok||done||age>30||rec().s.length&&onGreen(S.h,rec().s.at(-1))||waits().some(k=>spot(k).p===S.p);fixText();$('here').textContent=S.n[S.p]==='Me'?'My ball is here':S.n[S.p]+"'s ball is here"}
+ if(ok){const g=greenFrom(f.q);t=`<b class="big">${g.m}</b> to middle · front <b>${g.f}</b> · back <b>${g.b}</b> <small>${age>20?`${age} s old`:`±${f.acc} yd${f.acc>12?', signal weak':''}`}</small>`}
+ if(live.shown!==t){live.shown=t;$('gpsinfo').innerHTML=t}$('gpsinfo').hidden=!t;$('here').hidden=!ok||done||age>30||rec().s.length&&onGreen(S.h,rec().s.at(-1))||waits().some(k=>spot(k).p===S.p);fixText();$('say').classList.toggle('gpsok',!!ok);{const done2=rec().putts!=null,n=S.n[S.p];$('hint').textContent=done2?'':`Drag ${n==='Me'?'your':n+"'s"} ball to where it finished`;$('hint').hidden=done2||!$('here').hidden||!$('puttbox').hidden||$('fixes').children.length>0}$('here').textContent=S.n[S.p]==='Me'?'My ball is here':S.n[S.p]+"'s ball is here"}
 // a phone standing still can stop sending positions, so ask again, and say when the reading is old
 setInterval(()=>{if(!live.on)return;if(live.fix&&Date.now()-live.fix.t>8000)navigator.geolocation.getCurrentPosition(gotFix,()=>{},{enableHighAccuracy:true,maximumAge:0,timeout:9000});liveText()},5000);
 $('gps').hidden=!CANGPS;$('gps').onclick=()=>gpsOn(!live.on);
@@ -43,7 +43,7 @@ function logShot(){const k=club.ask;askDone();if(!k||!(S.gw||{})[k]){render();re
  // already standing at the ball: take it now, otherwise the button under the map waits for you
  if(gpsGood()&&dist(live.fix.q,spot(k).from)>25)moveBall(k);else{render();if(!live.on)gpsOn(true)}}
 function fixText(){const w=waits(),own=x=>S.n[x.p]==='Me'?'My':S.n[x.p]+"'s",box=$('fixes'),good=gpsGood();
- const last=S.d[S.h+'-'+S.p],k=last&&last.s.length?S.h+'-'+S.p+'-'+(last.s.length-1):null,list=w.map(k=>[k,1]);if(live.on&&good&&k&&!w.includes(k)&&last.putts==null&&!last.s.at(-1)[2]&&!onGreen(S.h,last.s.at(-1))&&dist(live.fix.q,last.s.at(-1))>5)list.push([k,0]);
+ const last=S.d[S.h+'-'+S.p],k=last&&last.s.length?S.h+'-'+S.p+'-'+(last.s.length-1):null,list=w.map(k=>[k,1]);if(live.on&&good&&k&&!w.length&&last.putts==null&&!last.s.at(-1)[2]&&!onGreen(S.h,last.s.at(-1))&&dist(live.fix.q,last.s.at(-1))>5)list.push([k,0]);
  const sig=JSON.stringify([list,good,S.n,live.on]);if(box.dataset.k===sig)return;box.dataset.k=sig;box.innerHTML='';
  for(const[k,wait]of list){const x=spot(k),b=document.createElement('button');b.textContent=wait?(good?`${own(x)} ball finished here`:`${own(x)} ball: ${live.on?'waiting for GPS':'tap to use GPS'}`):`Move ${own(x).replace('My','my')} last ball to here`;if(wait&&good)b.style.cssText='background:#2f8cff;color:#fff;font-weight:700';
   b.onclick=()=>{if(!live.on){gpsOn(true);return}if(!gpsGood()){liveText();return}if(dist(live.fix.q,x.from)<=2){$('gpsinfo').hidden=false;live.shown='';$('gpsinfo').textContent='You are still where the shot was hit from. Walk to the ball, then tap';return}moveBall(k)};box.append(b)}}
@@ -70,4 +70,4 @@ function overlay(at,w,h){let s='';const pill=(x,y,t)=>`<g transform="translate($
  if(!live.tri&&live.aim&&dist(live.aim,ballAt())>2){const b=at(live.aim),c=at(geo(S.h).pin);
   s+=dots(b,c);if(b)s+=`<text x="${Math.max(44,Math.min(w-(G3?170:90),b[0]+14))}" y="${Math.max(60,Math.min(h-12,b[1]+6))}" fill="#fff" stroke="#000" stroke-width="4" stroke-linejoin="round" paint-order="stroke" font-size="17" font-weight="700">${Math.round(dist(live.aim,geo(S.h).pin))} left</text>`}
  if(live.fix){const q=live.fix.q,a=at(q),e=at([q[0]+live.fix.acc,q[1]]);if(a){const r=e?Math.max(12,Math.min(90,Math.hypot(e[0]-a[0],e[1]-a[1]))):12;s+=`<circle cx="${a[0]}" cy="${a[1]}" r="${r}" fill="#2f8cff" fill-opacity=".22"/><circle cx="${a[0]}" cy="${a[1]}" r="8" fill="#2f8cff" stroke="#fff" stroke-width="3"/>`}}
- $('ovl').innerHTML=s;wheel()}
+ $('ovl').innerHTML=s;wheel();const c=$('view').classList;c.toggle('aim',!!live.aim);c.toggle('bar',!!(club.ask||live.drop));c.toggle('free',!!(G3&&G3.isFree&&G3.isFree()))}

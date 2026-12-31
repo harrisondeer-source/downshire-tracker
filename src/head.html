@@ -4,35 +4,84 @@
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Downshire"><meta name="theme-color" content="#0d2a1f"><link rel="apple-touch-icon" href="icon.png"><link rel="icon" href="icon.png">
 <meta name="claude:search" content="A golf shot tracker for Downshire in Wokingham. Drag each player's ball on a map of each hole to log shots and approximate yardages, then read a report per player. A scorecard and shot map for a fourball.">
 <style>
-body{margin:0;background:#0d2a1f;color:#f4f1e6;font:16px system-ui,sans-serif}main{max-width:480px;margin:auto;padding:10px}
-button,select,summary{touch-action:manipulation}button,select,input{font:inherit;border:0;border-radius:10px;padding:10px;min-height:44px;box-sizing:border-box;background:#1d4a38;color:#f4f1e6;overflow-wrap:anywhere}
+:root{--bg:#0d2a1f;--panel:#1d4a38;--ink:#f4f1e6;--dim:#d5e8db;--dark:#10231a;--go:#ffd27a;--gps:#2f8cff;--r:12px}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.35 system-ui,sans-serif}main{max-width:480px;margin:auto;padding:0 10px 10px}
+[hidden]{display:none!important}
+button,select,summary{touch-action:manipulation}
+button,select,input{font:inherit;border:0;border-radius:var(--r);padding:8px 12px;min-height:44px;background:var(--panel);color:var(--ink);overflow-wrap:anywhere}
+button{font-weight:600}button:active{filter:brightness(1.2)}button:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid #fff;outline-offset:1px}
+.on{background:var(--ink);color:var(--dark)}
+.go,#askok,#plsave,#dropok,#profsave,#famstart,#profgo{background:var(--go);color:var(--dark);font-weight:800}
+.wide{width:100%}
 .row{display:flex;gap:6px;margin:6px 0;align-items:center}.row>*{flex:1;min-width:0}
-h1{font-size:18px;margin:4px 0}h2{font-size:17px}svg{width:100%;background:#1f5a3c;border-radius:14px;display:block}
-#map{height:56vh;min-height:360px;touch-action:none}.on{outline:3px solid #ffd27a}small{color:#d5e8db;font-size:14px}
+h2{font-size:18px;margin:14px 0 6px}small{color:var(--dim);font-size:14px}summary{padding:12px 0;font-weight:600;cursor:pointer}
 table{width:100%;border-collapse:collapse;font-size:14px}td,th{border-bottom:1px solid #2f6b4f;padding:4px;text-align:left;vertical-align:top}
-.minis{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
-#view{position:relative;height:58vh;height:50svh;min-height:320px;border-radius:14px;overflow:hidden;background:#9fd0ee;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
-#view canvas{width:100%;height:100%;display:block;touch-action:none}#view svg{height:100%;min-height:0}
-#tag{position:absolute;left:50%;top:10px;transform:translateX(-50%);background:#000c;color:#fff;padding:3px 8px;border-radius:8px;font-weight:700;white-space:nowrap;pointer-events:none}
-#hd{text-align:center;font-weight:700}
+svg{width:100%;background:#1f5a3c;border-radius:var(--r);display:block}
+/* icon buttons: the picture is drawn by CSS, the words stay in the button for screen readers and as a caption */
+.ic::before{content:'';display:block;width:21px;height:21px;margin:0 auto 1px;background:currentColor;-webkit-mask:var(--i) center/contain no-repeat;mask:var(--i) center/contain no-repeat}
+.ic{padding:4px 2px;font-size:11px;line-height:1.1;font-weight:700;white-space:nowrap}
+#tPlay{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M15 5l-7 7 7 7'/%3E%3C/svg%3E")}
+#prev{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M15 5l-7 7 7 7'/%3E%3C/svg%3E")}
+#next{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 5l7 7-7 7'/%3E%3C/svg%3E")}
+#tRep{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 3h9l4 4v14H6zM9 11h7M9 15h7'/%3E%3C/svg%3E")}
+#tFam{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='9' cy='8' r='3.5'/%3E%3Cpath d='M2.5 20c0-4 3-6 6.500-6s6.500 2 6.500 6M16 5a3.500 3.500 0 010 6.500M18.500 14.500c2 .8 3 2.700 3 5.500'/%3E%3C/svg%3E")}
+#tProf{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M17 3L9 17c-1 2-3 3.500-5.500 3.500h-1V18c2.500 0 5-1 7-2'/%3E%3Ccircle cx='17' cy='19' r='1.800'/%3E%3C/svg%3E")}
+#fly{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 11l18-8-7 18-3-7z'/%3E%3C/svg%3E")}
+#topv{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3l9 5-9 5-9-5zM3 13l9 5 9-5'/%3E%3C/svg%3E")}
+#free{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3v18M3 12h18M12 3l-2.500 2.500M12 3l2.500 2.500M12 21l-2.500-2.500M12 21l2.500-2.500M3 12l2.500-2.500M3 12l2.500 2.500M21 12l-2.500-2.500M21 12l-2.500 2.500'/%3E%3C/svg%3E")}
+#zoom{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='10' cy='10' r='6'/%3E%3Cpath d='M15 15l6 6'/%3E%3C/svg%3E")}
+#gps{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='6'/%3E%3Ccircle cx='12' cy='12' r='1.500'/%3E%3Cpath d='M12 2v4M12 18v4M2 12h4M18 12h4'/%3E%3C/svg%3E")}
+#undo{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M8 5L3.500 9.500 8 14M4 9.500h10a5.500 5.500 0 010 11h-3'/%3E%3C/svg%3E")}
+#more{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12h.01M12 12h.01M19 12h.01' stroke-width='4.500'/%3E%3C/svg%3E")}
+/* header: hole on the left, everything else on the right */
+#top{position:sticky;top:0;z-index:5;display:flex;gap:5px;align-items:stretch;background:var(--bg);padding:8px 0 6px}
+#top .ic{flex:0 0 50px;height:46px}#hole{flex:1;min-width:0;display:flex}
+#hole .ic{flex:0 0 40px;font-size:0;background:none;padding:0;min-width:44px;margin:0 -4px}#hole .ic::before{width:24px;height:24px}
+#hbox{position:relative;flex:1;min-width:0;text-align:center;line-height:1.15;display:flex;flex-direction:column;justify-content:center}#hn{font-size:18px;font-weight:800}#hs{font-size:12px;color:var(--dim);white-space:nowrap}
+#hd{position:absolute;inset:0;width:100%;height:100%;opacity:0;font-size:16px}#hbox:focus-within{outline:2px solid #fff;border-radius:var(--r)}
+#top #tPlay{flex:1;display:flex;align-items:center;justify-content:flex-start;gap:4px;font-size:17px;padding:0 10px 0 6px}#tPlay::before{margin:0;width:24px;height:24px}
+#chips{display:flex;gap:5px;margin:0 0 6px}#chips button{flex:1;min-width:0;padding:0 6px;display:flex;align-items:center;justify-content:center;gap:5px;font-size:15px}
+#chips i{flex:0 0 11px;height:11px;border-radius:50%;background:var(--c);box-shadow:0 0 0 1.5px #10231a}#chips span{overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;font-size:14px;line-height:1.08;text-align:left;overflow-wrap:anywhere}#chips i.sc{flex-basis:24px;height:24px;font:800 14px/24px system-ui,sans-serif;color:var(--dark);text-align:center}
+/* map */
+#view{position:relative;height:max(270px,calc(100svh - 308px));border-radius:16px;overflow:hidden;background:#9fd0ee;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#view canvas{width:100%;height:100%;display:block;touch-action:none}#view svg{height:100%;min-height:0}#map{touch-action:none}
+#view #ovl{position:absolute;inset:0;width:100%;height:100%;background:none;border-radius:0;pointer-events:none}
+#tag{position:absolute;left:50%;top:10px;transform:translateX(-50%);background:#000c;color:#fff;padding:4px 12px;border-radius:20px;font-weight:800;font-size:18px;white-space:nowrap;pointer-events:none}
+#tools{position:absolute;left:8px;bottom:60px;display:grid;gap:6px}#tools .ic,#gps{width:56px;height:46px;background:#0b1f17cc}#tools .on,#gps.on{background:var(--ink)}
+#gps{position:absolute;right:8px;bottom:8px}#gps.on{background:var(--gps);color:#fff}
+#tri{position:absolute;left:8px;bottom:8px;background:#0b1f17cc;font-weight:700}
+#view.aim #tools,#view.aim #tri,#view.aim #gps,#view.bar #tools,#view.bar #gps,#view.free #tri,#view.free #gps,#view.free #tools>:not(#free){display:none}
+#view.free #tools{left:62px;top:10px;bottom:auto}#view.free #free{background:var(--go);color:var(--dark);width:auto;padding:0 18px;font-size:16px}#view.free #free::before{display:none}
 .stick{position:absolute;bottom:14px;width:104px;height:104px;border-radius:50%;background:#0006;border:2px solid #fff8;touch-action:none}
 #stickL{left:14px}#stickR{right:14px}.stick b{position:absolute;left:31px;top:31px;width:42px;height:42px;border-radius:50%;background:#fffd;pointer-events:none}
 #track{position:absolute;left:10px;top:14px;bottom:14px;width:44px;border-radius:22px;background:#0006;touch-action:none}
 #track b{position:absolute;left:6px;width:32px;height:32px;border-radius:50%;background:#fff;pointer-events:none}
 #track i{position:absolute;left:0;right:0;text-align:center;font-style:normal;font-size:12px;pointer-events:none}#track i:first-child{top:4px}#track i:last-of-type{bottom:6px}
-#ctl{position:absolute;right:10px;top:10px;background:#000a;padding:6px 10px}
-#view [hidden]{display:none}
-#view #ovl{position:absolute;inset:0;width:100%;height:100%;background:none;border-radius:0;pointer-events:none}
-#tri{position:absolute;left:10px;bottom:10px;background:#000a;padding:6px 12px}
-.wh{position:absolute;right:0;top:50%;width:84px;height:220px;margin-top:-110px;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}#view .wh svg{overflow:visible;position:static;width:84px;height:220px;background:none;border-radius:0;display:block}
-#plan{position:absolute;left:10px;right:10px;top:10px;z-index:1;background:#000c;border-radius:10px;padding:6px 6px 6px 12px;display:flex;gap:6px;align-items:center;font-weight:700}#plan>span{flex:1}#plan small{display:block;font-weight:400}#plsave{background:#ffe14a;color:#10231a;font-weight:800}
-#drop{position:absolute;left:10px;right:10px;top:10px;z-index:3;background:#000d;border-radius:10px;padding:10px 12px;font-weight:700}#drop small{display:block;font-weight:400}#dropask{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px}#dropask small,#dropre,#dropno{grid-column:1/-1}#dropgo{display:flex;gap:6px;margin-top:8px}#dropgo button{flex:1;padding:8px}#dropok{background:#f4f1e6;color:#10231a;font-weight:800}#drop [hidden],#view #dropask[hidden],#view #dropgo[hidden]{display:none}
-#ask{position:absolute;left:10px;right:10px;top:10px;z-index:2;background:#000c;border-radius:10px;padding:6px 6px 6px 12px;font-weight:700}#ask>div{display:flex;gap:8px;align-items:center;justify-content:space-between}#ask>#askgps{margin-top:6px;font-weight:400;font-size:14px}#askgps button{flex:1;padding:8px 4px}#ask>[hidden],#ask>#askgps[hidden]{display:none}#ask small{display:block;font-weight:400}#askok{background:#f4f1e6;color:#10231a;font-weight:800;flex:0 0 96px}
-.big{font-size:30px;line-height:1.1}
-
+#ctl{position:absolute;right:10px;top:10px;background:#0b1f17cc}
+.wh{position:absolute;right:0;top:50%;width:84px;height:220px;margin-top:-118px;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}#view .wh svg{overflow:visible;position:static;width:84px;height:220px;background:none;border-radius:0;display:block}
+#plan,#drop,#ask{position:absolute;left:8px;right:8px;top:8px;background:#0b1f17ee;border-radius:14px;padding:8px 8px 8px 12px;font-weight:700}#plan small,#drop small,#ask small{display:block;font-weight:400}
+#plan{z-index:1;display:flex;gap:6px;align-items:center}#plan>span{flex:1}
+#drop{z-index:3;padding:10px}#dropask{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px}#dropask small,#dropre,#dropno{grid-column:1/-1}#dropask small{font-size:13px;line-height:1.25}#dropgo{display:flex;gap:6px;margin-top:8px}#dropgo button{flex:1}
+#ask{z-index:2}#ask>div{display:flex;gap:8px;align-items:center;justify-content:space-between}#ask>#askgps{margin-top:6px;font-weight:400;font-size:14px;gap:6px}#askgps button{flex:1;padding:8px 4px}#askok{flex:0 0 104px}
+/* below the map: what is happening, the next thing to do, then the three fixed buttons */
+#say{min-height:68px;padding:8px 2px 4px}#info .last{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#gpsinfo{font-size:15px}#say.gpsok .grn{display:none}
+.big{font-size:28px;line-height:1.05}#gpsinfo small{white-space:nowrap}
+#act{display:flex;flex-wrap:wrap;gap:6px;min-height:48px;align-items:stretch}#act>*{flex:1 1 150px;min-width:0}#hint{align-self:center;text-align:center;color:var(--dim);font-size:15px}
+#here,#fixes button{font-weight:800;font-size:15px;line-height:1.15;min-height:48px;padding:4px 8px}#here{background:var(--gps);color:#fff}#fixes,#fixes:empty{display:contents}#fixes button{flex:1 1 150px;min-width:0}
+#puttbox{display:flex;gap:5px;align-items:center;flex-basis:100%!important}#puttbox span{font-weight:700;padding:0 4px 0 2px}#puttbox button{flex:1;padding:0;min-height:48px;font-size:19px;font-weight:800;background:var(--go);color:var(--dark)}
+#puttbox:not([hidden])~#here,#puttbox:not([hidden])~#fixes{display:none!important}
+#bar{display:flex;gap:6px;margin-top:6px}#bar .ic{flex:0 0 64px;font-size:12px}#finish{flex:1;min-height:48px}
+/* the sheet for things you rarely need */
+#sheet{position:fixed;inset:0;z-index:10;background:#0009;display:flex;align-items:flex-end;justify-content:center}
+#sheet>div{width:100%;max-width:480px;max-height:86svh;overflow:auto;overscroll-behavior:contain;background:#123627;border-radius:20px 20px 0 0;padding:6px 14px calc(14px + env(safe-area-inset-bottom))}
+#sheet label{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:8px 0;font-weight:600}#sheet select{flex:0 1 210px;min-width:0}
+#names .row button{flex:0 0 112px}
 </style></head><body><main>
 <button id="newver" hidden style="width:100%;margin-bottom:6px;background:#ffe14a;color:#10231a;font-weight:800">New version ready. Tap to update</button>
-<div class="row"><button id="tPlay" class="on">Play</button><button id="tRep">Report</button><button id="tFam" hidden>Family</button><button id="tProf">Clubs</button></div>
+<header id="top"><button id="tPlay" class="ic" hidden>Back to the hole</button>
+ <div id="hole"><button id="prev" class="ic">Previous hole</button><div id="hbox"><span id="hn"></span><span id="hs"></span><select id="hd" aria-label="Jump to hole"></select></div><button id="next" class="ic">Next hole</button></div>
+ <button id="tRep" class="ic">Report</button><button id="tFam" class="ic" hidden>Family</button><button id="tProf" class="ic">Clubs</button></header>
 <section id="prof" hidden>
  <div class="row" id="profwho"></div>
  <div id="prof1"><label>Name<input id="profname" maxlength="20" placeholder="Your name" autocomplete="off" style="width:100%;margin:4px 0 12px"></label><label>Handicap<input id="profhcp" type="text" inputmode="decimal" maxlength="5" placeholder="Leave blank for 24" autocomplete="off" style="width:100%;margin:4px 0"></label><p id="profmsg" aria-live="polite"></p><button id="profgo" style="width:100%">Next: club yardages</button><p><button id="profskip">Skip, use 24 handicap for everyone not set up</button></p></div>
@@ -48,22 +97,22 @@ table{width:100%;border-collapse:collapse;font-size:14px}td,th{border-bottom:1px
  <h2 id="famoldt" hidden>Past rounds</h2><div id="famold" style="display:grid;gap:6px"></div>
 </section>
 <section id="play">
- <div class="row"><button id="prev" style="flex:0 0 52px">‹</button><select id="hd" aria-label="Jump to hole"></select><button id="next" style="flex:0 0 52px">›</button></div>
- <div class="row" id="chips"></div>
- <div id="view"><canvas id="c3" aria-label="3D view of the hole. Drag to place your ball"></canvas><svg id="map" role="img" aria-label="Hole sketch" hidden></svg><svg id="ovl" aria-hidden="true"></svg><div id="tag" hidden></div><button id="tri">Plan shot</button><div id="drop" hidden><div><span id="dropt"></span><small id="dropt2"></small></div><div id="dropask"><button id="dropre"></button><button id="drop1">Drop, +1</button><button id="drop2">Drop, +2</button><button id="dropno">Cancel</button><small>+1 for water or an unplayable lie. +2 if it is lost or out of bounds and you drop by the fairway instead of going back, where the course allows it.</small></div><div id="dropgo" hidden><button id="dropok">Drop here</button><button id="dropgps">Where I am</button><button id="dropback">Cancel</button></div></div><div id="plan" hidden><span><span id="plt"></span><small id="plt2"></small></span><button id="plsave">Save plan</button><button id="plclear">Clear</button></div><div id="wheel" class="wh" role="slider" tabindex="0" aria-label="Club" hidden></div><div id="ask" hidden><div><span><span id="askt" aria-live="polite"></span><small>Turn the wheel to change club</small></span><button id="askok">Log shot</button></div><div id="askcmp" style="font-weight:400;margin-top:4px" hidden></div><div id="askgps"><span>Ball finished at</span><button id="useF">Finger spot</button><button id="useG">GPS spot</button></div></div>
-  <div id="track" hidden aria-label="Move along the hole"><i>⚑</i><b></b><i>tee</i></div>
+ <div id="chips"></div>
+ <div id="view"><canvas id="c3" aria-label="3D view of the hole. Drag to place your ball"></canvas><svg id="map" role="img" aria-label="Hole sketch" hidden></svg><svg id="ovl" aria-hidden="true"></svg><div id="tag" hidden></div><div id="tools"><button id="fly" class="ic">Fly over</button><button id="topv" class="ic">Top view</button><button id="free" class="ic">Free cam</button><button id="zoom" class="ic">Zoom to green</button></div><button id="gps" class="ic">GPS</button><button id="tri">Plan shot</button><div id="drop" hidden><div><span id="dropt"></span><small id="dropt2"></small></div><div id="dropask"><button id="dropre"></button><button id="drop1">Drop, +1</button><button id="drop2">Drop, +2</button><button id="dropno">Cancel</button><small>+1 for water or an unplayable lie. +2 if it is lost or out of bounds and you drop by the fairway instead of going back, where the course allows it.</small></div><div id="dropgo" hidden><button id="dropok">Drop here</button><button id="dropgps">Where I am</button><button id="dropback">Cancel</button></div></div><div id="plan" hidden><span><span id="plt"></span><small id="plt2"></small></span><button id="plsave">Save plan</button><button id="plclear">Clear</button></div><div id="wheel" class="wh" role="slider" tabindex="0" aria-label="Club" hidden></div><div id="ask" hidden><div><span><span id="askt" aria-live="polite"></span><small>Turn the wheel to change club</small></span><button id="askok">Log shot</button></div><div id="askcmp" style="font-weight:400;margin-top:4px" hidden></div><div id="askgps"><span>Ball finished at</span><button id="useF">Finger spot</button><button id="useG">GPS spot</button></div></div>
+  <div id="track" hidden aria-label="Move along the hole"><i>pin</i><b></b><i>tee</i></div>
   <div id="stickL" class="stick" hidden aria-label="Move"><b></b></div><div id="stickR" class="stick" hidden aria-label="Look"><b></b></div>
   <button id="ctl" hidden></button></div>
- <div id="gpsinfo" aria-live="polite" style="margin:6px 0" hidden></div>
- <button id="here" style="width:100%;margin-top:6px;background:#2f8cff;color:#fff;font-weight:700" hidden></button>
- <div id="fixes" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:6px;margin-top:6px"></div>
- <div id="info" style="min-height:2.6em;margin:6px 0"></div>
- <div class="row"><button id="undo">Undo</button><button id="lost">Lost ball</button><button id="pen">+1 penalty</button></div>
- <div class="row"><select id="putts" aria-label="Putts"></select><button id="done">Finish hole</button></div>
- <div class="row"><button id="fly">Fly-through</button><button id="topv">Top view</button><button id="free">Free cam</button><button id="zoom">Zoom to green</button></div>
- <div class="row"><button id="gps">GPS</button></div>
- <small>Drag from your ball to where it finished and let go. Next up is whoever is furthest from the pin. Pinch to zoom, two fingers to turn or slide. Free cam: thumb sticks or the hole slider (switch top right); on a computer, W A S D to move, Q and E for height. All 18 holes are traced from top-down course maps (pocketyardage.com) and styled from the TrackMan fly-throughs; holes are placed on real tee platforms and greens from laser survey, and yardages are off the yellow tees. Plan shot: drag the yellow ball, or turn the wheel, to try a shot without it counting, then compare it with the real one. Ground heights: © Environment Agency, LIDAR 2023, Open Government Licence v3.0.</small>
- <details><summary>Who's playing / new round</summary><div id="names"></div><button id="reset">Clear all shots</button><p><small id="ver"></small></p></details>
- 
+ <div id="say"><div id="gpsinfo" aria-live="polite" hidden></div><div id="info"></div></div>
+ <div id="act"><div id="puttbox" hidden></div><button id="here" hidden></button><div id="fixes"></div><span id="hint"></span></div>
+ <div id="bar"><button id="undo" class="ic">Undo</button><button id="finish">Finish hole</button><button id="more" class="ic" aria-haspopup="dialog">More</button></div>
+ <div id="sheet" hidden><div role="dialog" aria-modal="true" aria-label="More">
+  <div class="row"><h2>More</h2><button id="moreno" style="flex:0 0 84px">Close</button></div>
+  <div class="row"><button id="lost">Lost ball</button><button id="pen">+1 penalty</button></div>
+  <label id="shotslot">Next shot</label>
+  <label>Putts<select id="putts" aria-label="Putts"></select><button id="done">Save</button></label>
+  <h2>Who's playing</h2><div id="names"></div><button id="reset" class="wide">Clear all shots</button><p><small id="ver"></small></p>
+  <details><summary>How it works</summary><small>Drag from your ball to where it finished and let go. Next up is whoever is furthest from the pin. Pinch to zoom, two fingers to turn or slide. Plan shot: drag the yellow ball, or turn the wheel, to try a shot without it counting, then compare it with the real one. Free cam: thumb sticks or the hole slider; on a computer, W A S D to move, Q and E for height.</small></details>
+  <details><summary>Map credits</summary><small>All 18 holes are traced from top-down course maps (pocketyardage.com) and styled from the TrackMan fly-throughs. Tees and greens are placed from laser survey, and yardages are off the yellow tees. Ground heights: © Environment Agency, LIDAR 2023, Open Government Licence v3.0.</small></details>
+ </div></div>
 </section>
-<section id="rep" hidden><button id="copy">Copy report text</button><div id="out"></div></section>
+<section id="rep" hidden><button id="copy" class="wide">Copy report text</button><div id="out"></div></section>
