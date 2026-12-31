@@ -223,7 +223,7 @@ function make3(){
   balls.forEach(b=>b.scale.setScalar(Math.max(.35,cam.position.distanceTo(b.position)*(b.userData.me?.011:.0075))));
   extras.forEach(s=>{const z=Math.max(3,cam.position.distanceTo(s.position)*.078);s.scale.set(z,z/2,1)});bandSync();light();R.render(sc,cam);cam.updateMatrixWorld();const px=p=>{const v=V(p,.5).project(cam);return v.z<1?[(v.x+1)/2*w,(1-v.y)/2*h]:null};overlay(px,w,h);if(bandG.visible)$('ovl').insertAdjacentHTML('afterbegin',bandText(px,w,h))}
  // ---- how far each club goes: soft rings on the ground around the ball, cached until the ball, hole, player or clubs change ----
- const bandG=new T.Group(),bandAt=[];let bandKey='',bandSel=null;sc.add(bandG);
+ const bandG=new T.Group(),bandAt=[];let bandKey='',bandSel=null,bandShown='';sc.add(bandG);
  function bandBuild(from,list){bandG.children.slice().forEach(m=>{bandG.remove(m);m.geometry.dispose();m.material.dispose()});bandAt.length=0;
   const G=geo(S.h),L=G.line,HALF=32*Math.PI/180,far=Math.max(...G.green.map(p=>dist(from,p)))+40;let aim=G.pin,c=0;
   for(let i=1;i<L.length-1;i++){c+=dist(L[i-1],L[i]);if(dist(from,G.pin)>plen(L)-c+30){aim=L[i];break}}
@@ -234,12 +234,15 @@ function make3(){
      pos.push(x,hgt(x,z)+.4,z);rgb.push(k.r,k.g,k.b,e*e*(3-2*e));if(a<rows&&b<cols){const v=a*(cols+1)+b;ix.push(v,v+1,v+cols+1,v+1,v+cols+2,v+cols+1)}}
    const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('color',new T.Float32BufferAttribute(rgb,4));g.setIndex(ix);
    const m=new T.Mesh(g,new T.MeshBasicMaterial({vertexColors:true,transparent:true,opacity:.42,depthWrite:false,side:2,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-4}));m.userData.id=q.id;m.renderOrder=-1;bandG.add(m);
+   // on a real shot only this thin line shows, so the ground stays clear
+   if(q.yd<far){const W=Math.max(.35,Math.min(.9,q.yd*.005)),lp=[],li=[],n2=72;for(let b=0;b<=n2;b++){const w=face+(b/n2*2-1)*HALF*.8;for(const e of[-W,W]){const r=q.yd+e,x=from[0]+Math.cos(w)*r,z=from[1]+Math.sin(w)*r;lp.push(x,hgt(x,z)+.45,z)}if(b<n2){const v=b*2;li.push(v,v+1,v+2,v+1,v+3,v+2)}}
+    const lg=new T.BufferGeometry();lg.setAttribute('position',new T.Float32BufferAttribute(lp,3));lg.setIndex(li);const lm=new T.Mesh(lg,new T.MeshBasicMaterial({color:q.col,transparent:true,opacity:.9,depthWrite:false,side:2,fog:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-4}));lm.userData={id:q.id,line:true};lm.renderOrder=-1;bandG.add(lm)}
    // label a little left of the line, clear of the shot being drawn
-   const r=(r0+hi)/2,w=face-.2;bandAt.push({id:q.id,t:q.id+' '+q.yd,p:[from[0]+Math.cos(w)*r,from[1]+Math.sin(w)*r]})})}
+   const r=(r0+hi)/2,w=face-.2;bandAt.push({id:q.id,t:q.id+' '+q.yd,p:[from[0]+Math.cos(w)*r,from[1]+Math.sin(w)*r],e:[from[0]+Math.cos(face-.2)*q.yd,from[1]+Math.sin(face-.2)*q.yd]})})}
  function bandSync(){const on=typeof bandsOn==='function'&&bandsOn()&&rec().putts==null;bandG.visible=on;if(!on)return;const from=ballAt(),list=bag(S.p).filter(q=>q.yd>0&&(q.id!=='D'||!rec().s.length)).sort((a,b)=>b.yd-a.yd),key=[S.h,S.p,from[0],from[1],list.map(q=>q.id+q.yd+q.col)].join();
-  if(key!==bandKey){bandBuild(from,list);bandKey=key;bandSel=null}
-  const id=clubNow();if(id!==bandSel){bandSel=id;bandG.children.forEach(m=>m.material.opacity=m.userData.id===id?.72:.42)}}
- const bandLabels=()=>bandG.visible?bandAt.map(q=>({p:q.p,t:q.t,sel:q.id===bandSel})):[];
+  if(key!==bandKey){bandBuild(from,list);bandKey=key;bandSel=null;bandShown=''}
+  const id=clubNow(),sk=id+!!live.tri;if(sk!==bandShown){bandShown=sk;bandSel=id;bandG.children.forEach(m=>{const on=m.userData.id===id;if(m.userData.line)m.visible=on&&!live.tri;else{m.visible=!!live.tri;m.material.opacity=on?.72:.42}})}}
+ const bandLabels=()=>bandG.visible?bandAt.filter(q=>live.tri||q.id===bandSel).map(q=>({p:live.tri?q.p:q.e,t:q.t,sel:q.id===bandSel})):[];
  function bandText(at,w,h){let s='';const used=[];for(const q of bandLabels().sort((a,b)=>b.sel-a.sel)){const v=at(q.p);if(!v)continue;const f=q.sel?15:12,W2=q.t.length*f*.3+4,x=v[0],y=v[1];
    if(x<W2||x>w-W2-($('wheel').hidden?0:72)||y<46||y>h-10||used.some(o=>Math.abs(o[0]-x)<o[2]+W2&&Math.abs(o[1]-y)<(o[3]+f)/2+3))continue;used.push([x,y,W2,f]);
    s+=`<text x="${x.toFixed(1)}" y="${(y+f*.35).toFixed(1)}" text-anchor="middle" fill="#fff" stroke="#000" stroke-opacity=".7" stroke-width="3" stroke-linejoin="round" paint-order="stroke" font-size="${f}" font-weight="700">${String(q.t).replace(/[<&]/g,'')}</text>`}return s}
@@ -263,7 +266,7 @@ function make3(){
   if(club.ask){const x=spot(club.ask),pl=(S.plan||{})[club.ask];if(pl&&x.h===h&&x.q)arc(x.from,pl.q,'#ffe14a',true,pick(dist(x.from,pl.q),.1))}
   if(!extra&&live.tri&&rec().putts==null)extra=triPoint();
   if(extra){const c=COL[S.p],r=mesh(new T.RingGeometry(1.1,1.6,32),c,V(extra,.25),true);r.rotation.x=-Math.PI/2;r.material.depthTest=false;r.renderOrder=4;
-   const dot=mesh(new T.SphereGeometry(.4,12,10),c,V(extra,.4),true);dot.material.depthTest=false;dot.renderOrder=5;const a=rec().s.at(-1)||G.tee;if(dist(a,extra)>2){const name=shotSel.value||(live.tri||planNow()?pick(dist(a,extra),st?st.r:.1):deal(dist(a,extra),want(h,S.p,rec().s.length,a),st?st.r:.99)),P=[];for(let i=0;i<=56;i++)P.push(path(a,extra,name,i/56));const curve=new T.CatmullRomCurve3(P),w=Math.max(.12,Math.min(.55,cam.position.distanceTo(P[28])*.0028));mesh(new T.TubeGeometry(curve,80,w,5),c,new T.Vector3(),true).material.depthTest=false;
+   const dot=mesh(new T.SphereGeometry(.4,12,10),c,V(extra,.4),true);dot.material.depthTest=false;dot.renderOrder=5;const a=rec().s.at(-1)||G.tee;if(dist(a,extra)>2){const name=shotSel.value||(live.tri||planNow()?pick(dist(a,extra),st?st.r:.1):deal(dist(a,extra),want(h,S.p,rec().s.length,a),st?st.r:.99)),P=[];for(let i=0;i<=56;i++)P.push(path(a,extra,name,i/56));const curve=new T.CatmullRomCurve3(P),w=Math.max(.06,Math.min(top3?.55:.2,cam.position.distanceTo(P[28])*(top3?.0028:.0016)));mesh(new T.TubeGeometry(curve,80,w,5),c,new T.Vector3(),true).material.depthTest=false;
    // its shadow on the ground, so the height reads from above
    const q=[];for(const v of P)q.push(V([v.x,v.z],.2));const m=mesh(new T.TubeGeometry(new T.CatmullRomCurve3(q),80,w*.7,4),'#06210c',new T.Vector3(),true);m.material.transparent=true;m.material.opacity=.4;if(st)st.name=name}}}
  function sync(){const changed=built!==S.h;if(free&&!changed){scene();draw3();return}if(free){free=false;setFree(false)}cancel();if(changed)build(S.h);if(changed||!camT){set(view());scene();draw3()}else{scene();glide()}}
@@ -278,7 +281,7 @@ function fly(){flying=true;const G=geo(S.h),P=G.line,L=plen(P),a0=P[0],a1=P[1],z
   return dist(q,rec().s.at(-1)||geo(S.h).tee)<480?[+q[0].toFixed(1),+q[1].toFixed(1)]:null}
  function chase(){if(!st)return;if(st.a&&!(st.plan&&top3)){const m=V(st.a),from=rec().s.at(-1)||geo(S.h).tee,flat=Math.hypot(m.x-from[0],m.z-from[1]),back=st.back[0].clone().sub(st.back[1]),len=st.cam.position.distanceTo(m);
     // never turn: up stays forwards, right stays right
-    const h=back.clone().setY(0).normalize(),want=top3?back.setLength(len*Math.min(1,Math.max(.3,70/len))):new T.Vector3(h.x*.86,.5,h.z*.86).setLength(Math.max(45,Math.min(580,flat*1.2))),look=top3?m:V(from).lerp(m,.5),o=cam.position.clone().sub(camT).lerp(want,.16);
+    const h=back.clone().setY(0).normalize(),want=top3?back.setLength(len*Math.min(1,Math.max(.3,70/len))):new T.Vector3(h.x*.8,.6,h.z*.8).setLength(Math.max(26,Math.min(112,24+flat*.46))),look=top3?m:V(from).lerp(m,Math.max(.5,Math.min(.94,.42+flat/330))),o=cam.position.clone().sub(camT).lerp(want,.16);
     camT.lerp(look,.18);cam.position.copy(camT).add(o);safe(cam.position);cam.lookAt(camT)}
   draw3();const t=$('tag');if(st.a){const q=shot(S.h,ballAt(),st.a);t.hidden=!!st.plan;t.textContent=(st.name?st.name+' · ':'')+`${q.yd} yd`}else t.hidden=true;
   anim=requestAnimationFrame(chase)}
