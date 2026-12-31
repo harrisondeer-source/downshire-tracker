@@ -218,7 +218,10 @@ function make3(){
   const dir=V(aim).sub(V(from)).setY(0).normalize(),D=dist(from,pin);
   if(!top3){const short=D<40,back=short?20:46,ahead=short?24:48;return[clearOf(safe(V(from,short?13:33).addScaledVector(dir,-back)),V(from,1)),V(from).addScaledVector(dir,ahead)]}
   const up=V(pin).sub(V(from)).setY(0).normalize(),mid=V(from).lerp(V(pin),.5),hh=Math.max(75,D*1.2+32);return[mid.clone().add(new T.Vector3(0,hh,0)).addScaledVector(up,-.04*hh),mid]}
- function draw3(){const w=cv.clientWidth,h=cv.clientHeight;if(!w||!camT)return;R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();
+ let dockH=0;new ResizeObserver(()=>{const n=free?0:Math.min($('dock').offsetHeight-18,cv.clientHeight*.45);if(Math.abs(n-dockH)<1)return;dockH=n;$('view').style.setProperty('--dock',n+'px');if(camT&&!anim)draw3()}).observe($('dock'));
+ function draw3(){const w=cv.clientWidth,h=cv.clientHeight;if(!w||!camT)return;R.setSize(w,h,false);
+  // the picture is composed for the part above the strip, then carried on downwards behind it, so the ball stays where it was
+  const ht=h-(free?0:dockH);cam.aspect=w/ht;if(ht<h)cam.setViewOffset(w,ht,0,0,w,h);else cam.clearViewOffset();cam.updateProjectionMatrix();
   const down=(cam.position.y-camT.y)/cam.position.distanceTo(camT)>.9;sc.fog.near=down?3000:free?800:300;sc.fog.far=down?6000:free?3200:2600;SKY.position.set(cam.position.x,-20,cam.position.z);
   if(dyn.userData.ring)dyn.children.forEach(m=>{if(m.userData.ring)m.scale.setScalar(Math.max(.8,Math.min(2.6,cam.position.distanceTo(m.position)/42)))});
   balls.forEach(b=>b.scale.setScalar(Math.max(.35,cam.position.distanceTo(b.position)*(b.userData.me?.011:.0075))));
@@ -295,7 +298,7 @@ function fly(){flying=true;const G=geo(S.h),P=G.line,L=plen(P),a0=P[0],a1=P[1],z
  const end=()=>{st=null;live.aim=null;$('tag').hidden=true;cancel()};
  const pts=new Map();let gesture=false,free=false;
  function orbit(yaw,tilt,zoomBy,px,py){const o=cam.position.clone().sub(camT),len=Math.max(12,Math.min(2200,o.length()*zoomBy));let a=Math.atan2(o.z,o.x)+yaw,el=Math.asin(o.y/o.length())+tilt;el=Math.max(.08,Math.min(1.569,el));
-  if(px||py){const k=len*.93/cv.clientHeight,right=new T.Vector3().setFromMatrixColumn(cam.matrixWorld,0).setY(0).normalize(),fwd=new T.Vector3(right.z,0,-right.x);const y0=hgt(camT.x,camT.z);camT.addScaledVector(right,-px*k).addScaledVector(fwd,py*k);camT.y+=hgt(camT.x,camT.z)-y0}
+  if(px||py){const k=len*.93/(cv.clientHeight-(free?0:dockH)),right=new T.Vector3().setFromMatrixColumn(cam.matrixWorld,0).setY(0).normalize(),fwd=new T.Vector3(right.z,0,-right.x);const y0=hgt(camT.x,camT.z);camT.addScaledVector(right,-px*k).addScaledVector(fwd,py*k);camT.y+=hgt(camT.x,camT.z)-y0}
   cam.position.set(Math.cos(a)*Math.cos(el),Math.sin(el),Math.sin(a)*Math.cos(el)).multiplyScalar(len).add(camT);safe(cam.position);cam.lookAt(camT);cam.updateMatrixWorld();draw3()}
  const pair=()=>{const[a,b]=[...pts.values()];return{d:Math.hypot(a[0]-b[0],a[1]-b[1])||1,a:Math.atan2(b[1]-a[1],b[0]-a[0]),x:(a[0]+b[0])/2,y:(a[1]+b[1])/2}};
  cv.onpointerdown=e=>{cv.setPointerCapture(e.pointerId);pts.set(e.pointerId,[e.clientX,e.clientY]);

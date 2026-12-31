@@ -44,30 +44,33 @@ svg{width:100%;background:#1f5a3c;border-radius:var(--r);display:block}
 #chips{display:flex;gap:5px;margin:0 0 6px}#chips button{flex:1;min-width:0;padding:0 6px;display:flex;align-items:center;justify-content:center;gap:5px;font-size:15px}
 #chips i{flex:0 0 11px;height:11px;border-radius:50%;background:var(--c);box-shadow:0 0 0 1.5px #10231a}#chips span{overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;font-size:14px;line-height:1.08;text-align:left;overflow-wrap:anywhere}#chips i.sc{flex-basis:24px;height:24px;font:800 14px/24px system-ui,sans-serif;color:var(--dark);text-align:center}
 /* map */
-#view{position:relative;height:max(270px,calc(100svh - 308px));border-radius:16px;overflow:hidden;background:#9fd0ee;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+/* the play screen fills the phone: the map takes whatever the buttons leave */
+#play{display:flex;flex-direction:column;height:max(560px,calc(100svh - 70px))}#play>*{flex:none}
+#view{--dock:0px;position:relative;flex:1 1 0!important;min-height:0;border-radius:16px;overflow:hidden;background:#9fd0ee;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 #view canvas{width:100%;height:100%;display:block;touch-action:none}#view svg{height:100%;min-height:0}#map{touch-action:none}
 #view #ovl{position:absolute;inset:0;width:100%;height:100%;background:none;border-radius:0;pointer-events:none}
 #tag{position:absolute;left:50%;top:10px;transform:translateX(-50%);background:#000c;color:#fff;padding:4px 12px;border-radius:20px;font-weight:800;font-size:18px;white-space:nowrap;pointer-events:none}
-#tools{position:absolute;left:8px;bottom:60px;display:grid;gap:6px}#tools .ic,#gps{width:56px;height:46px;background:#0b1f17cc}#tools .on,#gps.on{background:var(--ink)}
-#gps{position:absolute;right:8px;bottom:8px}#gps.on{background:var(--gps);color:#fff}
-#tri{position:absolute;left:8px;bottom:8px;background:#0b1f17cc;font-weight:700}
-#view.aim #tools,#view.aim #tri,#view.aim #gps,#view.bar #tools,#view.bar #gps,#view.free #tri,#view.free #gps,#view.free #tools>:not(#free){display:none}
-#view.free #tools{left:62px;top:10px;bottom:auto}#view.free #free{background:var(--go);color:var(--dark);width:auto;padding:0 18px;font-size:16px}#view.free #free::before{display:none}
+/* the strip along the bottom of the map: what is happening, then the five map buttons */
+#dock{position:absolute;left:0;right:0;bottom:0;padding:26px 8px 8px;background:linear-gradient(#0b1f1700,#0b1f17c4 30px,#0b1f17ea);pointer-events:none}#dock button,#dock summary{pointer-events:auto}
+#tools{display:flex;gap:6px;margin-top:8px}#tools .ic{flex:1;height:48px;background:#1d4a38e6}#tools .on{background:var(--ink)}#gps.on{background:var(--gps)!important;color:#fff}
+#view.aim #tools{opacity:.3}#view.free #dock{position:static;padding:0;background:none}#view.free #say,#view.free #tools>:not(#free){display:none}
+#view.free #tools{position:absolute;left:62px;top:10px;margin:0}#view.free #free{flex:none;height:44px;background:var(--go);color:var(--dark);width:auto;padding:0 18px;font-size:16px}#view.free #free::before{display:none}
+#tri{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 19C6 9 13 5 19 9' stroke-dasharray='2 3.500'/%3E%3Ccircle cx='19' cy='13' r='2.500'/%3E%3Ccircle cx='4' cy='20' r='1'/%3E%3C/svg%3E")}
 .stick{position:absolute;bottom:14px;width:104px;height:104px;border-radius:50%;background:#0006;border:2px solid #fff8;touch-action:none}
 #stickL{left:14px}#stickR{right:14px}.stick b{position:absolute;left:31px;top:31px;width:42px;height:42px;border-radius:50%;background:#fffd;pointer-events:none}
 #track{position:absolute;left:10px;top:14px;bottom:14px;width:44px;border-radius:22px;background:#0006;touch-action:none}
 #track b{position:absolute;left:6px;width:32px;height:32px;border-radius:50%;background:#fff;pointer-events:none}
 #track i{position:absolute;left:0;right:0;text-align:center;font-style:normal;font-size:12px;pointer-events:none}#track i:first-child{top:4px}#track i:last-of-type{bottom:6px}
 #ctl{position:absolute;right:10px;top:10px;background:#0b1f17cc}
-.wh{position:absolute;right:0;top:50%;width:84px;height:220px;margin-top:-118px;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}#view .wh svg{overflow:visible;position:static;width:84px;height:220px;background:none;border-radius:0;display:block}
+.wh{position:absolute;right:0;top:calc((100% - var(--dock))/2 + 4px);width:84px;height:220px;margin-top:-118px;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}#view .wh svg{overflow:visible;position:static;width:84px;height:220px;background:none;border-radius:0;display:block}
 #plan,#drop,#ask{position:absolute;left:8px;right:8px;top:8px;background:#0b1f17ee;border-radius:14px;padding:8px 8px 8px 12px;font-weight:700}#plan small,#drop small,#ask small{display:block;font-weight:400}
 #plan{z-index:1;display:flex;gap:6px;align-items:center}#plan>span{flex:1}
 #drop{z-index:3;padding:10px}#dropask{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px}#dropask small,#dropre,#dropno{grid-column:1/-1}#dropask small{font-size:13px;line-height:1.25}#dropgo{display:flex;gap:6px;margin-top:8px}#dropgo button{flex:1}
 #ask{z-index:2}#ask>div{display:flex;gap:8px;align-items:center;justify-content:space-between}#ask>#askgps{margin-top:6px;font-weight:400;font-size:14px;gap:6px}#askgps button{flex:1;padding:8px 4px}#askok{flex:0 0 104px}
 /* below the map: what is happening, the next thing to do, then the three fixed buttons */
-#say{min-height:68px;padding:8px 2px 4px}#info .last{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#gpsinfo{font-size:15px}#say.gpsok .grn{display:none}
+#say{padding:0 4px;text-shadow:0 1px 3px #000}#info .last{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#gpsinfo{font-size:15px}#say.gpsok .grn{display:none}
 .big{font-size:28px;line-height:1.05}#gpsinfo small{white-space:nowrap}
-#act{display:flex;flex-wrap:wrap;gap:6px;min-height:48px;align-items:stretch}#act>*{flex:1 1 150px;min-width:0}#hint{align-self:center;text-align:center;color:var(--dim);font-size:15px}
+#act{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;align-items:stretch}#act>*{flex:1 1 150px;min-width:0}#hint{display:block;color:var(--dim);font-size:14px}#hint:empty{display:none}
 #here,#fixes button{font-weight:800;font-size:15px;line-height:1.15;min-height:48px;padding:4px 8px}#here{background:var(--gps);color:#fff}#fixes,#fixes:empty{display:contents}#fixes button{flex:1 1 150px;min-width:0}
 #puttbox{display:flex;gap:5px;align-items:center;flex-basis:100%!important}#puttbox span{font-weight:700;padding:0 4px 0 2px}#puttbox button{flex:1;padding:0;min-height:48px;font-size:19px;font-weight:800;background:var(--go);color:var(--dark)}
 #puttbox:not([hidden])~#here,#puttbox:not([hidden])~#fixes{display:none!important}
@@ -98,12 +101,13 @@ svg{width:100%;background:#1f5a3c;border-radius:var(--r);display:block}
 </section>
 <section id="play">
  <div id="chips"></div>
- <div id="view"><canvas id="c3" aria-label="3D view of the hole. Drag to place your ball"></canvas><svg id="map" role="img" aria-label="Hole sketch" hidden></svg><svg id="ovl" aria-hidden="true"></svg><div id="tag" hidden></div><div id="tools"><button id="fly" class="ic">Fly over</button><button id="topv" class="ic">Top view</button><button id="free" class="ic">Free cam</button><button id="zoom" class="ic">Zoom to green</button></div><button id="gps" class="ic">GPS</button><button id="tri">Plan shot</button><div id="drop" hidden><div><span id="dropt"></span><small id="dropt2"></small></div><div id="dropask"><button id="dropre"></button><button id="drop1">Drop, +1</button><button id="drop2">Drop, +2</button><button id="dropno">Cancel</button><small>+1 for water or an unplayable lie. +2 if it is lost or out of bounds and you drop by the fairway instead of going back, where the course allows it.</small></div><div id="dropgo" hidden><button id="dropok">Drop here</button><button id="dropgps">Where I am</button><button id="dropback">Cancel</button></div></div><div id="plan" hidden><span><span id="plt"></span><small id="plt2"></small></span><button id="plsave">Save plan</button><button id="plclear">Clear</button></div><div id="wheel" class="wh" role="slider" tabindex="0" aria-label="Club" hidden></div><div id="ask" hidden><div><span><span id="askt" aria-live="polite"></span><small>Turn the wheel to change club</small></span><button id="askok">Log shot</button></div><div id="askcmp" style="font-weight:400;margin-top:4px" hidden></div><div id="askgps"><span>Ball finished at</span><button id="useF">Finger spot</button><button id="useG">GPS spot</button></div></div>
+ <div id="view"><canvas id="c3" aria-label="3D view of the hole. Drag to place your ball"></canvas><svg id="map" role="img" aria-label="Hole sketch" hidden></svg><svg id="ovl" aria-hidden="true"></svg><div id="tag" hidden></div><div id="drop" hidden><div><span id="dropt"></span><small id="dropt2"></small></div><div id="dropask"><button id="dropre"></button><button id="drop1">Drop, +1</button><button id="drop2">Drop, +2</button><button id="dropno">Cancel</button><small>+1 for water or an unplayable lie. +2 if it is lost or out of bounds and you drop by the fairway instead of going back, where the course allows it.</small></div><div id="dropgo" hidden><button id="dropok">Drop here</button><button id="dropgps">Where I am</button><button id="dropback">Cancel</button></div></div><div id="plan" hidden><span><span id="plt"></span><small id="plt2"></small></span><button id="plsave">Save plan</button><button id="plclear">Clear</button></div><div id="wheel" class="wh" role="slider" tabindex="0" aria-label="Club" hidden></div><div id="ask" hidden><div><span><span id="askt" aria-live="polite"></span><small>Turn the wheel to change club</small></span><button id="askok">Log shot</button></div><div id="askcmp" style="font-weight:400;margin-top:4px" hidden></div><div id="askgps"><span>Ball finished at</span><button id="useF">Finger spot</button><button id="useG">GPS spot</button></div></div>
   <div id="track" hidden aria-label="Move along the hole"><i>pin</i><b></b><i>tee</i></div>
   <div id="stickL" class="stick" hidden aria-label="Move"><b></b></div><div id="stickR" class="stick" hidden aria-label="Look"><b></b></div>
-  <button id="ctl" hidden></button></div>
- <div id="say"><div id="gpsinfo" aria-live="polite" hidden></div><div id="info"></div></div>
- <div id="act"><div id="puttbox" hidden></div><button id="here" hidden></button><div id="fixes"></div><span id="hint"></span></div>
+  <button id="ctl" hidden></button>
+  <div id="dock"><div id="say"><div id="gpsinfo" aria-live="polite" hidden></div><div id="info"></div><span id="hint"></span></div>
+   <div id="tools"><button id="fly" class="ic">Fly over</button><button id="topv" class="ic">Top view</button><button id="free" class="ic">Free cam</button><button id="zoom" class="ic">Zoom to green</button><button id="tri" class="ic">Plan shot</button><button id="gps" class="ic">GPS</button></div></div></div>
+ <div id="act"><div id="puttbox" hidden></div><button id="here" hidden></button><div id="fixes"></div></div>
  <div id="bar"><button id="undo" class="ic">Undo</button><button id="finish">Finish hole</button><button id="more" class="ic" aria-haspopup="dialog">More</button></div>
  <div id="sheet" hidden><div role="dialog" aria-modal="true" aria-label="More">
   <div class="row"><h2>More</h2><button id="moreno" style="flex:0 0 84px">Close</button></div>
