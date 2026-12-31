@@ -235,15 +235,15 @@ function make3(){
      pos.push(x,hgt(x,z)+.4,z);rgb.push(k.r,k.g,k.b,e*e*(3-2*e));if(a<rows&&b<cols){const v=a*(cols+1)+b;ix.push(v,v+1,v+cols+1,v+1,v+cols+2,v+cols+1)}}
    const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('color',new T.Float32BufferAttribute(rgb,4));g.setIndex(ix);
    const m=new T.Mesh(g,new T.MeshBasicMaterial({vertexColors:true,transparent:true,opacity:.42,depthWrite:false,side:2,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-4}));m.userData.id=q.id;m.renderOrder=-1;bandG.add(m);
-   // on a real shot only this thin line shows, so the ground stays clear
-   if(q.yd<far){const W=Math.max(.35,Math.min(.9,q.yd*.005)),lp=[],li=[],n2=72;for(let b=0;b<=n2;b++){const w=face+(b/n2*2-1)*HALF*.8;for(const e of[-W,W]){const r=q.yd+e,x=from[0]+Math.cos(w)*r,z=from[1]+Math.sin(w)*r;lp.push(x,hgt(x,z)+.45,z)}if(b<n2){const v=b*2;li.push(v,v+1,v+2,v+1,v+3,v+2)}}
+   // on a real shot each club is only a thin line, so the ground stays clear
+   if(q.yd<far){const W=Math.max(.2,Math.min(.5,q.yd*.003)),lp=[],li=[],n2=72;for(let b=0;b<=n2;b++){const w=face+(b/n2*2-1)*HALF*.8;for(const e of[-W,W]){const r=q.yd+e,x=from[0]+Math.cos(w)*r,z=from[1]+Math.sin(w)*r;lp.push(x,hgt(x,z)+.45,z)}if(b<n2){const v=b*2;li.push(v,v+1,v+2,v+1,v+3,v+2)}}
     const lg=new T.BufferGeometry();lg.setAttribute('position',new T.Float32BufferAttribute(lp,3));lg.setIndex(li);const lm=new T.Mesh(lg,new T.MeshBasicMaterial({color:q.col,transparent:true,opacity:.9,depthWrite:false,side:2,fog:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-4}));lm.userData={id:q.id,line:true};lm.renderOrder=-1;bandG.add(lm)}
    // label a little left of the line, clear of the shot being drawn
    const r=(r0+hi)/2,w=face-.2;bandAt.push({id:q.id,t:q.id+' '+q.yd,p:[from[0]+Math.cos(w)*r,from[1]+Math.sin(w)*r],e:[from[0]+Math.cos(face-.2)*q.yd,from[1]+Math.sin(face-.2)*q.yd]})})}
  function bandSync(){const on=typeof bandsOn==='function'&&bandsOn()&&rec().putts==null;bandG.visible=on;if(!on)return;const from=ballAt(),list=bag(S.p).filter(q=>q.yd>0&&(q.id!=='D'||!rec().s.length)).sort((a,b)=>b.yd-a.yd),key=[S.h,S.p,from[0],from[1],list.map(q=>q.id+q.yd+q.col)].join();
   if(key!==bandKey){bandBuild(from,list);bandKey=key;bandSel=null;bandShown=''}
-  const id=clubNow(),sk=id+!!live.tri;if(sk!==bandShown){bandShown=sk;bandSel=id;bandG.children.forEach(m=>{const on=m.userData.id===id;if(m.userData.line)m.visible=on&&!live.tri;else{m.visible=!!live.tri;m.material.opacity=on?.72:.42}})}}
- const bandLabels=()=>bandG.visible?bandAt.filter(q=>live.tri||q.id===bandSel).map(q=>({p:live.tri?q.p:q.e,t:q.t,sel:q.id===bandSel})):[];
+  const id=clubNow(),sk=id+!!live.tri;if(sk!==bandShown){bandShown=sk;bandSel=id;bandG.children.forEach(m=>{const on=m.userData.id===id;if(m.userData.line){m.visible=!live.tri;m.material.opacity=on?1:.6;m.renderOrder=on?0:-1}else{m.visible=!!live.tri;m.material.opacity=on?.72:.42}})}}
+ const bandLabels=()=>bandG.visible?bandAt.map(q=>({p:live.tri?q.p:q.e,t:q.t,sel:q.id===bandSel})):[];
  function bandText(at,w,h){let s='';const used=[];for(const q of bandLabels().sort((a,b)=>b.sel-a.sel)){const v=at(q.p);if(!v)continue;const f=q.sel?15:12,W2=q.t.length*f*.3+4,x=v[0],y=v[1];
    if(x<W2||x>w-W2-($('wheel').hidden?0:72)||y<46||y>h-10||used.some(o=>Math.abs(o[0]-x)<o[2]+W2&&Math.abs(o[1]-y)<(o[3]+f)/2+3))continue;used.push([x,y,W2,f]);
    s+=`<text x="${x.toFixed(1)}" y="${(y+f*.35).toFixed(1)}" text-anchor="middle" fill="#fff" stroke="#000" stroke-opacity=".7" stroke-width="3" stroke-linejoin="round" paint-order="stroke" font-size="${f}" font-weight="700">${String(q.t).replace(/[<&]/g,'')}</text>`}return s}
