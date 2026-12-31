@@ -68,7 +68,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}td,th{border-bottom:1px
 </section>
 <section id="rep" hidden><button id="copy">Copy report text</button><div id="out"></div></section>
 </main><script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script><script>
-const VER='31 Dec 00:30';
+const VER='31 Dec 00:33';
 // All distances in yards. [u,v]: u = up the hole from the tee, v = right (+) or left (-).
 // Holes 1-9: positions traced from top-down course maps (pocketyardage.com), look and species from the TrackMan fly-throughs.
 // Map pixels: m = metres along the map's line, line = tee..pin, T = tree clumps [species,x,y,rx,ry].
@@ -736,7 +736,9 @@ const playedBy=h=>[0,1,2,3].filter(p=>{const r=rec(h,p);return r.s.length||r.put
 // in the order they were played: a round that starts on the 10th ends on the 9th
 function playedHoles(){const st=((S.hist||[])[0]||[0])[0];return[...Array(18).keys()].filter(h=>playedBy(h).length).sort((a,b)=>(a-st+18)%18-(b-st+18)%18)}
 const allShots=(h,p)=>{let from=geo(h).tee;return rec(h,p).s.map((to,i)=>{const q=shot(h,from,to[2]||to),c=clubOf(h,p,i);from=to;return`${c?c.name+' ':''}${q.yd} yd (${side(q.off)}${to[2]?', lost':''})`}).join(', ')};
-function totals(holes){return IN().concat((S.out||[]).filter(p=>holes.some(h=>rec(h,p).s.length))).map(p=>{const d=holes.filter(h=>rec(h,p).putts!=null);return{p,n:d.length,s:d.reduce((t,h)=>t+score(rec(h,p)),0),par:d.reduce((t,h)=>t+PAR[h],0),putts:d.reduce((t,h)=>t+rec(h,p).putts,0)}}).filter(t=>t.n)}
+function totals(holes){return IN().concat((S.out||[]).filter(p=>holes.some(h=>rec(h,p).s.length))).map(p=>{const d=holes.filter(h=>rec(h,p).putts!=null);return{p,n:d.length,s:d.reduce((t,h)=>t+score(rec(h,p)),0),par:d.reduce((t,h)=>t+PAR[h],0),putts:d.reduce((t,h)=>t+rec(h,p).putts,0)}}).filter(t=>holes.some(h=>playedBy(h).includes(t.p)))}
+// strokes so far on a hole nobody has finished yet
+const soFar=(h,p)=>{const x=rec(h,p);return x.s.length+x.pen};
 let repSig='';
 function report(){const out=$('out'),holes=playedHoles(),sig=JSON.stringify([S.d,S.n,S.clb,S.plan,S.out,S.bag,S.hcp]);if(sig===repSig&&out.children.length)return;repSig=sig;
  const open=out.querySelector('details[open]')!=null;out.innerHTML='';text='Downshire report\n';
@@ -755,13 +757,13 @@ function report(){const out=$('out'),holes=playedHoles(),sig=JSON.stringify([S.d
   ps.forEach(p=>{const sc=score(rec(h,p)),d=add(a,'section',null,`border-left:4px solid ${COL[p]};padding:2px 0 2px 12px;margin:14px 0`),top=add(d,'div',null,'display:flex;justify-content:space-between;gap:10px;font-weight:700;font-size:17px');
    add(top,'span',S.n[p]);add(top,'span',sc==null?'still playing':`${sc} · ${scoreWord(sc,PAR[h])}`,'white-space:nowrap');const st=story(h,p);add(d,'p',st,'margin:4px 0;line-height:1.45');text+=`${S.n[p]}${sc==null?'':', '+sc+' ('+scoreWord(sc,PAR[h])+')'}: ${st}\n`});
   // putts and the running total, best first; the hole score is already above
-  const t=totals(holes.slice(0,i+1)).sort((x,y)=>(x.s-x.par)-(y.s-y.par)||x.s-y.s);if(t.length&&i<holes.length-1){const tb=add(a,'table'),row=(l,tag)=>{const r=add(tb,'tr');l.forEach((v,k)=>add(r,tag,v,(k?'text-align:right;':'')+'font-size:15px'));return r};row(['','Putts','Total','To par'],'th');
-   t.forEach(x=>{const r=rec(h,x.p),sc=score(r);const e=row([S.n[x.p]+(x.n<i+1?` (${x.n} hole${x.n>1?'s':''})`:''),sc==null?'–':r.putts,x.s,relPar(x.s-x.par)],'td');e.firstChild.style.color=COL[x.p];e.children[2].style.fontWeight=700});
-   text+=`Running total: ${t.map(x=>`${S.n[x.p]} ${x.s} (${relPar(x.s-x.par)})`).join(', ')}\n`}});
+  const t=totals(holes.slice(0,i+1)).sort((x,y)=>!x.n-!y.n||(x.s-x.par)-(y.s-y.par)||x.s-y.s);if(t.length){const tb=add(a,'table'),row=(l,tag)=>{const r=add(tb,'tr');l.forEach((v,k)=>add(r,tag,v,(k?'text-align:right;':'')+'font-size:15px'));return r};row(['','Putts','Total','To par'],'th');
+   t.forEach(x=>{const r=rec(h,x.p),sc=score(r);const e=row([S.n[x.p]+(x.n&&x.n<i+1?` (${x.n} hole${x.n>1?'s':''})`:''),sc==null?'–':r.putts,x.n?x.s:'–',x.n?relPar(x.s-x.par):'–'],'td');e.firstChild.style.color=COL[x.p];e.children[2].style.fontWeight=700});
+   text+=`Running total: ${t.filter(x=>x.n).map(x=>`${S.n[x.p]} ${x.s} (${relPar(x.s-x.par)})`).join(', ')}\n`}});
  // scorecard last, because the page opens at the bottom: score on each hole, running total beside it
  const pl=totals(holes).map(t=>t.p).sort();if(pl.length){add(out,'h2','Scorecard','margin:0 0 4px;border-top:1px solid #2f6b4f;padding-top:18px');const tb=add(out,'table'),hd=add(tb,'tr');add(hd,'th','Hole');add(hd,'th','Par');pl.forEach(p=>add(hd,'th',S.n[p],'overflow-wrap:anywhere;color:'+COL[p]));
-  const run={};let par=0;holes.forEach(h=>{const r=add(tb,'tr');add(r,'td',h+1);add(r,'td',PAR[h]);par+=PAR[h];pl.forEach(p=>{const sc=score(rec(h,p)),c=add(r,'td');if(sc==null){c.textContent='–';return}run[p]=(run[p]||0)+sc;add(c,'b',sc);add(c,'span',' '+run[p],'color:#9fc5ad;font-size:12px')})});
-  const T=totals(holes),f=add(tb,'tr');add(f,'th','Total');add(f,'th',par);pl.forEach(p=>{const t=T.find(x=>x.p===p);add(f,'th',`${t.s} (${relPar(t.s-t.par)})`)});text+=`\nTotals after ${holes.length} hole${holes.length>1?'s':''}: ${T.map(t=>`${S.n[t.p]} ${t.s} (${relPar(t.s-t.par)}${t.n<holes.length?', '+t.n+' played':''})`).join(', ')}\n`;const u=add(tb,'tr');add(u,'td','Putts');add(u,'td','');pl.forEach(p=>add(u,'td',T.find(x=>x.p===p).putts));add(out,'small','Bold is the hole, small is the running total.')}
+  const run={};let par=0;holes.forEach(h=>{const r=add(tb,'tr');add(r,'td',h+1);add(r,'td',PAR[h]);par+=PAR[h];pl.forEach(p=>{const sc=score(rec(h,p)),c=add(r,'td');if(sc==null){const n=soFar(h,p);c.textContent=n?n+'*':'–';if(n)c.style.color='#9fc5ad';return}run[p]=(run[p]||0)+sc;add(c,'b',sc);add(c,'span',' '+run[p],'color:#9fc5ad;font-size:12px')})});
+  const T=totals(holes),f=add(tb,'tr');add(f,'th','Total');add(f,'th',par);pl.forEach(p=>{const t=T.find(x=>x.p===p);add(f,'th',t.n?`${t.s} (${relPar(t.s-t.par)})`:'–')});text+=`\nTotals after ${holes.length} hole${holes.length>1?'s':''}: ${T.filter(t=>t.n).map(t=>`${S.n[t.p]} ${t.s} (${relPar(t.s-t.par)}${t.n<holes.length?', '+t.n+' played':''})`).join(', ')}\n`;const u=add(tb,'tr');add(u,'td','Putts');add(u,'td','');pl.forEach(p=>add(u,'td',T.find(x=>x.p===p).putts));add(out,'small','Bold is the hole, small is the running total.'+(pl.some(p=>holes.some(h=>score(rec(h,p))==null&&soFar(h,p)))?' * is strokes so far: tap Finish hole on that hole to count it.':''))}
  S.n.forEach((n,p)=>{const cl=clubLines(p);if(cl)text+=`\n${n} by club (yards)\n${cl}\n${planText(p)}`})}
 const repEnd=()=>requestAnimationFrame(()=>requestAnimationFrame(()=>scrollTo(0,document.documentElement.scrollHeight)));
 // ---- shared rounds: every phone keeps its own copy and swaps changes through Supabase ----
