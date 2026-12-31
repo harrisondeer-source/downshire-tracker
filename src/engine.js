@@ -216,7 +216,7 @@ function make3(){
  function view(){const h=S.h,G=geo(h),from=rec().s.at(-1)||G.tee,pin=G.pin,L=G.line;let aim=pin,c=0;
   for(let i=1;i<L.length-1;i++){c+=dist(L[i-1],L[i]);if(dist(from,pin)>plen(L)-c+30){aim=L[i];break}}
   const dir=V(aim).sub(V(from)).setY(0).normalize(),D=dist(from,pin);
-  if(!top3){const short=D<40,back=short?20:36,ahead=short?24:49;return[clearOf(safe(V(from,short?13:24).addScaledVector(dir,-back)),V(from,1)),V(from).addScaledVector(dir,ahead)]}
+  if(!top3){const short=D<40,back=short?20:46,ahead=short?24:48;return[clearOf(safe(V(from,short?13:33).addScaledVector(dir,-back)),V(from,1)),V(from).addScaledVector(dir,ahead)]}
   const up=V(pin).sub(V(from)).setY(0).normalize(),mid=V(from).lerp(V(pin),.5),hh=Math.max(75,D*1.2+32);return[mid.clone().add(new T.Vector3(0,hh,0)).addScaledVector(up,-.04*hh),mid]}
  function draw3(){const w=cv.clientWidth,h=cv.clientHeight;if(!w||!camT)return;R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();
   const down=(cam.position.y-camT.y)/cam.position.distanceTo(camT)>.9;sc.fog.near=down?3000:free?800:300;sc.fog.far=down?6000:free?3200:2600;SKY.position.set(cam.position.x,-20,cam.position.z);
@@ -239,7 +239,7 @@ function make3(){
    if(q.yd<far){const W=Math.max(.2,Math.min(.5,q.yd*.003)),lp=[],li=[],n2=72;for(let b=0;b<=n2;b++){const w=face+(b/n2*2-1)*HALF*.8;for(const e of[-W,W]){const r=q.yd+e,x=from[0]+Math.cos(w)*r,z=from[1]+Math.sin(w)*r;lp.push(x,hgt(x,z)+.45,z)}if(b<n2){const v=b*2;li.push(v,v+1,v+2,v+1,v+3,v+2)}}
     const lg=new T.BufferGeometry();lg.setAttribute('position',new T.Float32BufferAttribute(lp,3));lg.setIndex(li);const lm=new T.Mesh(lg,new T.MeshBasicMaterial({color:q.col,transparent:true,opacity:.9,depthWrite:false,side:2,fog:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-4}));lm.userData={id:q.id,line:true};lm.renderOrder=-1;bandG.add(lm)}
    // label a little left of the line, clear of the shot being drawn
-   const r=(r0+hi)/2,w=face-.2;bandAt.push({id:q.id,t:q.id+' '+q.yd,p:[from[0]+Math.cos(w)*r,from[1]+Math.sin(w)*r],e:[from[0]+Math.cos(face-.2)*q.yd,from[1]+Math.sin(face-.2)*q.yd]})})}
+   const r=(r0+hi)/2,w=face-.2;bandAt.push({id:q.id,t:q.id+' '+q.yd,p:[from[0]+Math.cos(w)*r,from[1]+Math.sin(w)*r],e:[from[0]+Math.cos(face+(i%2?.13:-.17))*q.yd,from[1]+Math.sin(face+(i%2?.13:-.17))*q.yd]})})}
  function bandSync(){const on=typeof bandsOn==='function'&&bandsOn()&&rec().putts==null;bandG.visible=on;if(!on)return;const from=ballAt(),list=bag(S.p).filter(q=>q.yd>0&&(q.id!=='D'||!rec().s.length)).sort((a,b)=>b.yd-a.yd),key=[S.h,S.p,from[0],from[1],list.map(q=>q.id+q.yd+q.col)].join();
   if(key!==bandKey){bandBuild(from,list);bandKey=key;bandSel=null;bandShown=''}
   const id=clubNow(),sk=id+!!live.tri;if(sk!==bandShown){bandShown=sk;bandSel=id;bandG.children.forEach(m=>{const on=m.userData.id===id;if(m.userData.line){m.visible=!live.tri;m.material.opacity=on?1:.6;m.renderOrder=on?0:-1}else{m.visible=!!live.tri;m.material.opacity=on?.72:.42}})}}

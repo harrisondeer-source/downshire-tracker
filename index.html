@@ -31,6 +31,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}td,th{border-bottom:1px
 .big{font-size:30px;line-height:1.1}
 
 </style></head><body><main>
+<button id="newver" hidden style="width:100%;margin-bottom:6px;background:#ffe14a;color:#10231a;font-weight:800">New version ready. Tap to update</button>
 <div class="row"><button id="tPlay" class="on">Play</button><button id="tRep">Report</button><button id="tFam" hidden>Family</button><button id="tProf">Clubs</button></div>
 <section id="prof" hidden>
  <div class="row" id="profwho"></div>
@@ -62,11 +63,12 @@ table{width:100%;border-collapse:collapse;font-size:14px}td,th{border-bottom:1px
  <div class="row"><button id="fly">Fly-through</button><button id="topv">Top view</button><button id="free">Free cam</button><button id="zoom">Zoom to green</button></div>
  <div class="row"><button id="gps">GPS</button></div>
  <small>Drag from your ball to where it finished and let go. Next up is whoever is furthest from the pin. Pinch to zoom, two fingers to turn or slide. Free cam: thumb sticks or the hole slider (switch top right); on a computer, W A S D to move, Q and E for height. All 18 holes are traced from top-down course maps (pocketyardage.com) and styled from the TrackMan fly-throughs; holes are placed on real tee platforms and greens from laser survey, and yardages are off the yellow tees. Plan shot: drag the yellow ball, or turn the wheel, to try a shot without it counting, then compare it with the real one. Ground heights: © Environment Agency, LIDAR 2023, Open Government Licence v3.0.</small>
- <details><summary>Who's playing / new round</summary><div id="names"></div><button id="reset">Clear all shots</button></details>
+ <details><summary>Who's playing / new round</summary><div id="names"></div><button id="reset">Clear all shots</button><p><small id="ver"></small></p></details>
  
 </section>
 <section id="rep" hidden><button id="copy">Copy report text</button><div id="out"></div></section>
 </main><script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script><script>
+const VER='31 Dec 00:28';
 // All distances in yards. [u,v]: u = up the hole from the tee, v = right (+) or left (-).
 // Holes 1-9: positions traced from top-down course maps (pocketyardage.com), look and species from the TrackMan fly-throughs.
 // Map pixels: m = metres along the map's line, line = tee..pin, T = tree clumps [species,x,y,rx,ry].
@@ -450,7 +452,7 @@ const shotKey=()=>S.h+'-'+S.p+'-'+rec().s.length;
 function clubNow(){if(club.key!==shotKey()){club.key=shotKey();club.pick=null}
  if(club.ask)return(S.clb||{})[club.ask]||clubFor(100);
  const pl=planNow();if(!club.pick&&!live.tri&&pl&&pl.c)return pl.c;if(!club.pick&&!live.tri&&onTee())return teeClub(S.h,S.p);return club.pick||clubFor(live.tri?dist(ballAt(),triPoint()):live.aim?dist(ballAt(),live.aim):dist(ballAt(),geo(S.h).pin))}
-const bandsOn=()=>!club.ask&&!live.drop&&rec().putts==null&&(live.tri||!!live.aim||Date.now()-club.touch<3500);
+const bandsOn=()=>!club.ask&&!live.drop&&rec().putts==null;
 // called by commit(): remember the club, then ask
 function logClub(h,p,i,d){const k=h+'-'+p+'-'+i;(S.clb=S.clb||{})[k]=club.key===k&&club.pick?club.pick:((S.plan||{})[k]||{}).c||(i?clubFor(d,p,false):teeClub(h,p));club.ask=k;club.pick=null;club.touch=0;club.show=Date.now()+2700}
 // planned against actual: along the planned line, then across it
@@ -475,7 +477,7 @@ function askDone(){const k=club.ask;if(k&&S.useG&&CANGPS&&club.gps!==k){const x=
 function wheel(){const el=$('wheel'),off=!G3||live.drop||(G3.isFree&&G3.isFree())||rec().putts!=null&&!club.ask;el.hidden=!!off;$('ask').hidden=!club.ask||!!off;if(off)return;
  const p=club.ask?+club.ask.split('-')[1]:S.p,b=bag(p),id=clubNow();let s=Math.max(0,b.findIndex(c=>c.id===id));club.at=s;
  const av=roundAvg(p,id),key=[p,id,av&&av.avg+'/'+av.n,club.pick,club.ask,club.ask?cmpText(club.ask):'',b.map(c=>c.id+c.yd)].join();if(el.dataset.k===key)return;el.dataset.k=key;
- el.innerHTML='<svg viewBox="0 0 84 220" aria-hidden="true"><circle cx="112" cy="110" r="108" fill="#000" fill-opacity=".55"/>'+b.map((c,i)=>{const a=(i-s)*19*Math.PI/180;if(Math.abs(i-s)>4)return'';const x=112-84*Math.cos(a),y=110+84*Math.sin(a)*1.12,on=i===s;return`<circle cx="${x}" cy="${y}" r="${on?21:13}" fill="${c.col}" fill-opacity="${on?1:.85-.12*Math.abs(i-s)}"${on?` stroke="#fff" stroke-width="${club.pick?4:2}"`:''}/><text x="${x}" y="${y+(on?1:4)}" text-anchor="middle" font-size="${on?16:11}" font-weight="800" fill="#10231a">${c.id}</text>${on?`<text x="${x}" y="${y+13}" text-anchor="middle" font-size="10" font-weight="700" fill="#10231a">${c.yd}</text>`:''}`}).join('')+(av?(()=>{const y=b[s].yd,t='avg '+av.avg,w=t.length*7.2+14;return`<g transform="translate(${2-w} 98)"><rect width="${w}" height="24" rx="12" fill="#000c"/><text x="${w/2}" y="16.5" text-anchor="middle" font-size="13" font-weight="800" fill="${av.avg<y-5?'#ffd27a':'#9fe5b0'}">${t}</text></g>`})():'')+'</svg>';
+ el.innerHTML='<svg viewBox="0 0 84 220" aria-hidden="true"><circle cx="112" cy="110" r="108" fill="#000" fill-opacity=".55"/>'+b.map((c,i)=>{const a=(i-s)*19*Math.PI/180;if(Math.abs(i-s)>4)return'';const x=112-84*Math.cos(a),y=110+84*Math.sin(a)*1.12,on=i===s;return`<circle cx="${x}" cy="${y}" r="${on?21:13}" fill="${c.col}" fill-opacity="${on?1:.85-.12*Math.abs(i-s)}"${on?` stroke="#fff" stroke-width="${club.pick?4:2}"`:''}/><text x="${x}" y="${y+(on?1:4)}" text-anchor="middle" font-size="${on?16:11}" font-weight="800" fill="#10231a">${c.id}</text>${on?`<text x="${x}" y="${y+13}" text-anchor="middle" font-size="10" font-weight="700" fill="#10231a">${c.yd}</text>`:''}`}).join('')+(b[s]?(()=>{const y=b[s].yd,t=b[s].id+(av?' avg '+av.avg:': no avg yet'),w=t.length*7.2+14;return`<g transform="translate(${80-w} -22)"><rect width="${w}" height="24" rx="12" fill="#000c"/><text x="${w/2}" y="16.5" text-anchor="middle" font-size="13" font-weight="800" fill="${!av?'#cfd8cf':av.avg<y-5?'#ffd27a':'#9fe5b0'}">${t}</text></g>`})():'')+'</svg>';
  el.setAttribute('aria-valuetext',clubName(id));
  if(club.ask){const who=S.n[p];$('askt').textContent=who+' · '+clubName(id);const sn=(S.sty||{})[club.ask],ct=cmp(club.ask)?cmpText(club.ask):sn&&sn!=='Auto'?sn:'';const soon=(club.show||0)-Date.now();$('askcmp').textContent=ct;$('askcmp').hidden=!ct||soon>0;if(soon>0)setTimeout(()=>{if(club.ask)$('askcmp').hidden=!$('askcmp').textContent},soon);askSpot();}}
 function setClub(id){if(club.ask){(S.clb=S.clb||{})[club.ask]=id;save()}else{clubNow();if(live.tri)planClub(id);club.pick=id;club.touch=Date.now();clearTimeout(club.t);club.t=setTimeout(()=>{if(G3&&!live.aim)G3.draw()},3600)}wheel();if(G3&&!live.aim){if(live.tri)G3.refresh();G3.draw()}}
@@ -825,6 +827,9 @@ if(CANSHARE){$('tFam').hidden=false;$('famhome').hidden=navigator.standalone!==f
  $('famshare').onclick=()=>{const u=link();if(navigator.share)navigator.share({title:'Downshire round',text:'Join our round. Code '+NET.code,url:u}).catch(()=>{});else navigator.clipboard.writeText(u).then(()=>say('Link copied')).catch(()=>say(u))};
  const hash=()=>{if(!location.hash.startsWith('#join-'))return;const c=cleanCode(location.hash);history.replaceState(null,'',location.pathname);if(NET&&NET.code===c)return;tab('fam');$('famin').value=c;if(NET){say('You are already in a round. Leave it first, then join '+c);famText();return}famText();joinRound(c)};
  addEventListener('hashchange',hash);setTimeout(hash,0);setInterval(()=>{if(NET&&!document.hidden)swap()},4000);addEventListener('online',swap);document.addEventListener('visibilitychange',()=>{if(!document.hidden)swap()});famText()}
+// tell a phone that has been left open when there is a newer version, rather than letting it run an old one
+const checkVer=()=>{if(window.self===window.top&&location.protocol==='https:'&&!document.hidden)fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{if(t.trim()&&t.trim()!==VER)$('newver').hidden=false}).catch(()=>{})};
+$('newver').onclick=()=>{save();location.reload()};$('ver').textContent='Version '+VER;setTimeout(checkVer,3000);setInterval(checkVer,120000);document.addEventListener('visibilitychange',checkVer);
 if('serviceWorker'in navigator&&window.self===window.top&&isSecureContext)navigator.serviceWorker.register('sw.js').catch(()=>{});
 function make3(){
  const T=THREE,cv=$('c3'),R=new T.WebGLRenderer({canvas:cv,antialias:true,powerPreference:'high-performance'});
@@ -1044,7 +1049,7 @@ function make3(){
  function view(){const h=S.h,G=geo(h),from=rec().s.at(-1)||G.tee,pin=G.pin,L=G.line;let aim=pin,c=0;
   for(let i=1;i<L.length-1;i++){c+=dist(L[i-1],L[i]);if(dist(from,pin)>plen(L)-c+30){aim=L[i];break}}
   const dir=V(aim).sub(V(from)).setY(0).normalize(),D=dist(from,pin);
-  if(!top3){const short=D<40,back=short?20:36,ahead=short?24:49;return[clearOf(safe(V(from,short?13:24).addScaledVector(dir,-back)),V(from,1)),V(from).addScaledVector(dir,ahead)]}
+  if(!top3){const short=D<40,back=short?20:46,ahead=short?24:48;return[clearOf(safe(V(from,short?13:33).addScaledVector(dir,-back)),V(from,1)),V(from).addScaledVector(dir,ahead)]}
   const up=V(pin).sub(V(from)).setY(0).normalize(),mid=V(from).lerp(V(pin),.5),hh=Math.max(75,D*1.2+32);return[mid.clone().add(new T.Vector3(0,hh,0)).addScaledVector(up,-.04*hh),mid]}
  function draw3(){const w=cv.clientWidth,h=cv.clientHeight;if(!w||!camT)return;R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();
   const down=(cam.position.y-camT.y)/cam.position.distanceTo(camT)>.9;sc.fog.near=down?3000:free?800:300;sc.fog.far=down?6000:free?3200:2600;SKY.position.set(cam.position.x,-20,cam.position.z);
@@ -1067,7 +1072,7 @@ function make3(){
    if(q.yd<far){const W=Math.max(.2,Math.min(.5,q.yd*.003)),lp=[],li=[],n2=72;for(let b=0;b<=n2;b++){const w=face+(b/n2*2-1)*HALF*.8;for(const e of[-W,W]){const r=q.yd+e,x=from[0]+Math.cos(w)*r,z=from[1]+Math.sin(w)*r;lp.push(x,hgt(x,z)+.45,z)}if(b<n2){const v=b*2;li.push(v,v+1,v+2,v+1,v+3,v+2)}}
     const lg=new T.BufferGeometry();lg.setAttribute('position',new T.Float32BufferAttribute(lp,3));lg.setIndex(li);const lm=new T.Mesh(lg,new T.MeshBasicMaterial({color:q.col,transparent:true,opacity:.9,depthWrite:false,side:2,fog:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-4}));lm.userData={id:q.id,line:true};lm.renderOrder=-1;bandG.add(lm)}
    // label a little left of the line, clear of the shot being drawn
-   const r=(r0+hi)/2,w=face-.2;bandAt.push({id:q.id,t:q.id+' '+q.yd,p:[from[0]+Math.cos(w)*r,from[1]+Math.sin(w)*r],e:[from[0]+Math.cos(face-.2)*q.yd,from[1]+Math.sin(face-.2)*q.yd]})})}
+   const r=(r0+hi)/2,w=face-.2;bandAt.push({id:q.id,t:q.id+' '+q.yd,p:[from[0]+Math.cos(w)*r,from[1]+Math.sin(w)*r],e:[from[0]+Math.cos(face+(i%2?.13:-.17))*q.yd,from[1]+Math.sin(face+(i%2?.13:-.17))*q.yd]})})}
  function bandSync(){const on=typeof bandsOn==='function'&&bandsOn()&&rec().putts==null;bandG.visible=on;if(!on)return;const from=ballAt(),list=bag(S.p).filter(q=>q.yd>0&&(q.id!=='D'||!rec().s.length)).sort((a,b)=>b.yd-a.yd),key=[S.h,S.p,from[0],from[1],list.map(q=>q.id+q.yd+q.col)].join();
   if(key!==bandKey){bandBuild(from,list);bandKey=key;bandSel=null;bandShown=''}
   const id=clubNow(),sk=id+!!live.tri;if(sk!==bandShown){bandShown=sk;bandSel=id;bandG.children.forEach(m=>{const on=m.userData.id===id;if(m.userData.line){m.visible=!live.tri;m.material.opacity=on?1:.6;m.renderOrder=on?0:-1}else{m.visible=!!live.tri;m.material.opacity=on?.72:.42}})}}

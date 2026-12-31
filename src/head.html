@@ -31,6 +31,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}td,th{border-bottom:1px
 .big{font-size:30px;line-height:1.1}
 
 </style></head><body><main>
+<button id="newver" hidden style="width:100%;margin-bottom:6px;background:#ffe14a;color:#10231a;font-weight:800">New version ready. Tap to update</button>
 <div class="row"><button id="tPlay" class="on">Play</button><button id="tRep">Report</button><button id="tFam" hidden>Family</button><button id="tProf">Clubs</button></div>
 <section id="prof" hidden>
  <div class="row" id="profwho"></div>
@@ -62,7 +63,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}td,th{border-bottom:1px
  <div class="row"><button id="fly">Fly-through</button><button id="topv">Top view</button><button id="free">Free cam</button><button id="zoom">Zoom to green</button></div>
  <div class="row"><button id="gps">GPS</button></div>
  <small>Drag from your ball to where it finished and let go. Next up is whoever is furthest from the pin. Pinch to zoom, two fingers to turn or slide. Free cam: thumb sticks or the hole slider (switch top right); on a computer, W A S D to move, Q and E for height. All 18 holes are traced from top-down course maps (pocketyardage.com) and styled from the TrackMan fly-throughs; holes are placed on real tee platforms and greens from laser survey, and yardages are off the yellow tees. Plan shot: drag the yellow ball, or turn the wheel, to try a shot without it counting, then compare it with the real one. Ground heights: © Environment Agency, LIDAR 2023, Open Government Licence v3.0.</small>
- <details><summary>Who's playing / new round</summary><div id="names"></div><button id="reset">Clear all shots</button></details>
+ <details><summary>Who's playing / new round</summary><div id="names"></div><button id="reset">Clear all shots</button><p><small id="ver"></small></p></details>
  
 </section>
 <section id="rep" hidden><button id="copy">Copy report text</button><div id="out"></div></section>

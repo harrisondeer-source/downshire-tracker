@@ -61,4 +61,7 @@ if(CANSHARE){$('tFam').hidden=false;$('famhome').hidden=navigator.standalone!==f
  $('famshare').onclick=()=>{const u=link();if(navigator.share)navigator.share({title:'Downshire round',text:'Join our round. Code '+NET.code,url:u}).catch(()=>{});else navigator.clipboard.writeText(u).then(()=>say('Link copied')).catch(()=>say(u))};
  const hash=()=>{if(!location.hash.startsWith('#join-'))return;const c=cleanCode(location.hash);history.replaceState(null,'',location.pathname);if(NET&&NET.code===c)return;tab('fam');$('famin').value=c;if(NET){say('You are already in a round. Leave it first, then join '+c);famText();return}famText();joinRound(c)};
  addEventListener('hashchange',hash);setTimeout(hash,0);setInterval(()=>{if(NET&&!document.hidden)swap()},4000);addEventListener('online',swap);document.addEventListener('visibilitychange',()=>{if(!document.hidden)swap()});famText()}
+// tell a phone that has been left open when there is a newer version, rather than letting it run an old one
+const checkVer=()=>{if(window.self===window.top&&location.protocol==='https:'&&!document.hidden)fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{if(t.trim()&&t.trim()!==VER)$('newver').hidden=false}).catch(()=>{})};
+$('newver').onclick=()=>{save();location.reload()};$('ver').textContent='Version '+VER;setTimeout(checkVer,3000);setInterval(checkVer,120000);document.addEventListener('visibilitychange',checkVer);
 if('serviceWorker'in navigator&&window.self===window.top&&isSecureContext)navigator.serviceWorker.register('sw.js').catch(()=>{});
