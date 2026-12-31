@@ -6,13 +6,15 @@ function clubStats(p){const by=new Map();
  return CLUBS.filter(c=>by.has(c.id)).map(c=>{const a=by.get(c.id),n=a.length,mean=l=>Math.round(l.reduce((x,q)=>x+q,0)/l.length),R=a.filter(q=>q.off>=5).map(q=>q.off),L=a.filter(q=>q.off<=-5).map(q=>-q.off),ok=n-R.length-L.length;
   const miss=R.length>L.length&&R.length>ok?`${mean(R)} right`:L.length>R.length&&L.length>ok?`${mean(L)} left`:ok>=R.length+L.length?'on line':'both sides';
   return{id:c.id,name:c.name,n,avg:mean(a.map(q=>q.yd)),max:Math.max(...a.map(q=>q.yd)),miss}})}
-function clubTable(p){const a=clubStats(p);return a.length?`<h3 style="font-size:15px;margin:10px 0 2px">By club</h3><table><tr><th>Club</th><th>Shots</th><th>Average</th><th>Longest</th><th>Usual miss</th></tr>${a.map(c=>`<tr><td>${c.name}</td><td>${c.n}</td><td>${c.avg}</td><td>${c.max}</td><td>${c.miss}</td></tr>`).join('')}</table><small>Yards. Leaves out lost balls and shots from inside 40 yd.</small>`:''}
-const clubLines=p=>clubStats(p).map(c=>`${c.name}: ${c.n} shot${c.n>1?'s':''}, average ${c.avg}, longest ${c.max}, ${c.miss}`).join('\n');
+// this round's averages, worked out again only when something has been logged
+let avgAt=-1,avgs={};function roundAvg(p,id){if(avgAt!==saves){avgAt=saves;avgs={}}return(avgs[p]=avgs[p]||Object.fromEntries(clubStats(p).map(c=>[c.id,c])))[id]}
+function clubTable(p){const a=clubStats(p);return a.length?`<h3 style="font-size:15px;margin:10px 0 2px">By club</h3><table><tr><th>Club</th><th>Shots</th><th>Average</th><th>Suggested</th><th>Longest</th><th>Usual miss</th></tr>${a.map(c=>`<tr><td>${c.name}</td><td>${c.n}</td><td><b>${c.avg}</b></td><td>${inBag(p,c.id)||'–'}</td><td>${c.max}</td><td>${c.miss}</td></tr>`).join('')}</table><small>Yards. Leaves out lost balls and shots from inside 40 yd.</small>`:''}
+const clubLines=p=>clubStats(p).map(c=>`${c.name}: ${c.n} shot${c.n>1?'s':''}, average ${c.avg}${inBag(p,c.id)?' (suggested '+inBag(p,c.id)+')':''}, longest ${c.max}, ${c.miss}`).join('\n');
 let bagP=0;const inBag=(p,id)=>{const v=((S.bag||{})[p]||{})[id];return v===undefined?defYd(p,id):v};
 function setBag(p,id,v){S.bag=S.bag||{};S.bag[p]=S.bag[p]||{};if(v===defYd(p,id))delete S.bag[p][id];else S.bag[p][id]=v}
 function bagSay(t){$('bagmsg').textContent=t}
 function bagEdit(){
- const l=$('baglist');l.innerHTML='';CLUBS.forEach(c=>{const lab=document.createElement('label'),i=document.createElement('input');lab.textContent=c.name;lab.style.cssText='display:flex;align-items:center;justify-content:space-between;gap:6px;min-width:0';
+ const l=$('baglist');l.innerHTML='';CLUBS.forEach(c=>{const lab=document.createElement('label'),i=document.createElement('input');{const s=document.createElement('span'),a=roundAvg(bagP,c.id);s.textContent=c.name;if(a){const m=document.createElement('small');m.style.cssText='display:block;font-weight:700;color:'+(a.avg<inBag(bagP,c.id)-5?'#ffd27a':'#9fe5b0');m.textContent=`avg ${a.avg} (${a.n})`;s.append(m)}lab.append(s)}lab.style.cssText='display:flex;align-items:center;justify-content:space-between;gap:6px;min-width:0';
   i.type='number';i.inputMode='numeric';i.min=0;i.max=350;i.id='bag-'+c.id;i.value=inBag(bagP,c.id)||'';i.placeholder=typical(c.id,hcpOf(bagP));i.style.cssText='width:76px;font-size:16px';
   i.onchange=()=>{let v=i.value.trim()===''?0:Math.round(+i.value);if(!Number.isFinite(v)||v<0)v=0;
    if(!v&&CLUBS.filter(x=>x.id!==c.id&&inBag(bagP,x.id)>0).length<2){bagSay('Keep at least two clubs in the bag');i.value=inBag(bagP,c.id)||'';return}

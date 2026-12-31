@@ -1,7 +1,7 @@
 const $=i=>document.getElementById(i),KEY='downshire-v4',COL=['#ffffff','#ffd23f','#5ec8ff','#ff7a7a'];
 let S={n:['Me','Dad','Uncle 1','Uncle 2'],h:0,p:0,d:{}},drag=null,zoom=false,G3=null,top3=false;
 try{const o=JSON.parse(localStorage.getItem('downshire-v3')||localStorage.getItem('downshire-v2')||localStorage.getItem('downshire-v1'));if(o)S.n=o.n;S=Object.assign(S,JSON.parse(localStorage.getItem(KEY))||{})}catch(e){}
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+let saves=0;const save=()=>{saves++;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const rec=(h=S.h,p=S.p,make)=>{const k=h+'-'+p;if(!S.d[k]&&make)S.d[k]={s:[],pen:0,putts:null};return S.d[k]||{s:[],pen:0,putts:null}};
 const geo=h=>hole(h),K=1;
 // players in this round; S.out lists anyone not playing
