@@ -260,7 +260,7 @@ function make3(){
   for(const[sets,op]of[[lines,.6],[dots,.75]])sets.forEach((l,p)=>{if(!l.length)return;const m=new T.Mesh(join(l),new T.MeshBasicMaterial({color:COL[p],side:2,fog:false,transparent:true,opacity:op}));oldG.add(m)});ball.dispose()}
  function scene(extra){dyn.children.slice().forEach(m=>{dyn.remove(m);m.geometry.dispose();m.material.dispose()});balls=[];
   const h=S.h,G=geo(h);
-  [0,1,2,3].forEach(p=>{const s=rec(h,p).s;let a=G.tee;s.forEach((b,i)=>{if(p===S.p||b===s.at(-1))arc(a,b,COL[p],false,shapeOf(h,p,i)).userData.key=p+'-'+i;a=b});
+  [0,1,2,3].forEach(p=>{const s=rec(h,p).s;let a=G.tee;s.forEach((b,i)=>{if(!(st&&!st.plan)&&(p===S.p||b===s.at(-1)))arc(a,b,COL[p],false,shapeOf(h,p,i)).userData.key=p+'-'+i;a=b});
    const b=mesh(new T.SphereGeometry(1,16,12),COL[p],V(where(h,p),.6),true);b.userData={me:p===S.p};b.visible=IN().includes(p)||s.length>0;b.material.depthTest=false;b.renderOrder=p===S.p?3:2;balls.push(b)});
   oldShots(h);
   // the planned flight, faint, beside the real one while you confirm the shot

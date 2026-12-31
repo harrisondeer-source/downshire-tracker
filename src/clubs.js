@@ -15,18 +15,20 @@ const onTee=()=>!rec().s.length;
 function clubFor(d,p=S.p,tee=onTee()){const b=bag(p).filter(c=>tee||c.id!=='D');return(b.length?b:bag(p)).reduce((a,c)=>Math.abs(c.yd-d)<Math.abs(a.yd-d)?c:a).id}
 // off the tee: driver on a par 4 or 5 (or the longest club carried), and on a par 3 whatever that player needs to reach the pin
 function teeClub(h,p){const b=bag(p);return PAR[h]>3?(b.find(c=>c.id==='D')||b[0]).id:clubFor(dist(geo(h).tee,geo(h).pin),p,true)}
+// away from the tee: nearest club to how far it went, unless it came up far too short of what was needed. Then it was the club for the job, badly hit
+function hitClub(d,from,h,p){const c=clubFor(dist(from,geo(h).pin),p,false),y=(bag(p).find(x=>x.id===c)||{}).yd||0;return y>60&&d<.6*Math.min(y,dist(from,geo(h).pin))?c:clubFor(d,p,false)}
 const shotKey=()=>S.h+'-'+S.p+'-'+rec().s.length;
 function clubNow(){if(club.key!==shotKey()){club.key=shotKey();club.pick=null}
  if(club.ask)return(S.clb||{})[club.ask]||clubFor(100);
- const pl=planNow();if(!club.pick&&!live.tri&&pl&&pl.c)return pl.c;if(!club.pick&&!live.tri&&onTee())return teeClub(S.h,S.p);return club.pick||clubFor(live.tri?dist(ballAt(),triPoint()):live.aim?dist(ballAt(),live.aim):dist(ballAt(),geo(S.h).pin))}
+ const pl=planNow();if(!club.pick&&!live.tri&&pl&&pl.c)return pl.c;if(!club.pick&&!live.tri&&onTee())return teeClub(S.h,S.p);if(!club.pick&&!live.tri&&live.aim)return hitClub(dist(ballAt(),live.aim),ballAt(),S.h,S.p);return club.pick||clubFor(live.tri?dist(ballAt(),triPoint()):dist(ballAt(),geo(S.h).pin))}
 const bandsOn=()=>!club.ask&&!live.drop&&rec().putts==null;
 // called by commit(): remember the club, then ask
-function logClub(h,p,i,d){const k=h+'-'+p+'-'+i;(S.clb=S.clb||{})[k]=club.key===k&&club.pick?club.pick:((S.plan||{})[k]||{}).c||(i?clubFor(d,p,false):teeClub(h,p));club.ask=k;club.pick=null;club.touch=0;club.show=Date.now()+2700}
+function logClub(h,p,i,d){const k=h+'-'+p+'-'+i;(S.clb=S.clb||{})[k]=club.key===k&&club.pick?club.pick:((S.plan||{})[k]||{}).c||(i?hitClub(d,rec(h,p).s[i-1],h,p):teeClub(h,p));club.ask=k;club.pick=null;club.touch=0;club.show=Date.now()+2700}
 // planned against actual: along the planned line, then across it
 function cmp(k){const pl=(S.plan||{})[k];if(!pl)return null;const x=spot(k);if(!x.q)return null;const q=x.q[2]||x.q,f=x.from,u=[pl.q[0]-f[0],pl.q[1]-f[1]],n=Math.hypot(...u)||1,v=[q[0]-f[0],q[1]-f[1]];
  return{plan:Math.round(n),act:Math.round(Math.hypot(...v)),along:Math.round((v[0]*u[0]+v[1]*u[1])/n-n),side:Math.round((u[0]*v[1]-u[1]*v[0])/n),gap:Math.round(dist(q,pl.q)),c:pl.c}}
 // what sort of strike turns the plan into what happened. The dice are seeded by the two spots, so every phone sees the same shot but no two shots match
-const dice=(...n)=>{let x=1;for(const v of n)x=(x*31+Math.round((v+5000)*10))%2147483647;x=x%2147483646+1;return()=>(x=x*16807%2147483647)/2147483647};
+const dice=(...n)=>{let x=1;for(const v of n)if(Number.isFinite(v))x=(x*31+Math.round((v+5000)*10))%2147483647;x=x%2147483646+1;return()=>(x=x*16807%2147483647)/2147483647};
 function strike(k){const c=cmp(k);if(!c||c.plan<5)return null;const x=spot(k),q=x.q[2]||x.q,pl=S.plan[k].q,rnd=dice(...x.from,...q,...pl),m=(a,b)=>a+(b-a)*rnd(),r=(c.plan+c.along)/c.plan,off=c.act-c.plan,close=Math.abs(off)<Math.max(6,c.plan*.07);
  // angle between where it was aimed and where it went, + right
  let turn=Math.atan2(c.side,Math.max(1,c.plan+c.along));turn=Math.max(-1.1,Math.min(1.1,turn));
