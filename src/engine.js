@@ -187,7 +187,7 @@ function make3(){
  const MEMES=['Kisser cut','Stinger','Moon ball','Texas wedge','Banana slice','Duck hook','Worm burner','Chunk','Hosel rocket','Top','Duff','Skull','Sky ball','Snap hook','Knuckleball'];
  // Auto only deals out shots you might mean to hit; the mis-hits are chosen from the list
  const pick=(d,r)=>{const l=d<30?['Bump and run','Flop with spin','Pitch','Texas wedge']:d<45?['Bump and run','Flop with spin','Pitch']:d<130?['Pitch','Bump and run','Flop with spin','High and straight','Draw','Fade','Kisser cut']:['High and straight','Draw','Fade','Kisser cut','Stinger'];return l[Math.floor(r*l.length)]};
- // unplanned shots: d is how far it went, want is how far that player would have been trying to hit it. The shorter it finished, the uglier it gets
+ // while aiming you only ever see a plain shot; what you really get is dealt when you let go. Unplanned shots: d is how far it went, want is how far that player would have been trying to hit it. The shorter it finished, the uglier it gets
  const want=(h,p,i,from)=>{const b=bag(p).filter(c=>!i&&PAR[h]>3||c.id!=='D');return Math.min(dist(from,geo(h).pin),b.length?b[0].yd:200)};
  function deal(d,w,r){const r2=(r*7919.37)%1,one=l=>l[Math.floor(r2*l.length)],q=d/Math.max(1,w);
   if(w>25&&q<.35)return r<.85?one(['Top','Duff','Worm burner','Chunk','Sky ball','Hosel rocket']):pick(d,r2);
@@ -220,6 +220,7 @@ function make3(){
   const up=V(pin).sub(V(from)).setY(0).normalize(),mid=V(from).lerp(V(pin),.5),hh=Math.max(75,D*1.2+32);return[mid.clone().add(new T.Vector3(0,hh,0)).addScaledVector(up,-.04*hh),mid]}
  function draw3(){const w=cv.clientWidth,h=cv.clientHeight;if(!w||!camT)return;R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();
   const down=(cam.position.y-camT.y)/cam.position.distanceTo(camT)>.9;sc.fog.near=down?3000:free?800:300;sc.fog.far=down?6000:free?3200:2600;SKY.position.set(cam.position.x,-20,cam.position.z);
+  if(dyn.userData.ring)dyn.children.forEach(m=>{if(m.userData.ring)m.scale.setScalar(Math.max(.8,Math.min(2.6,cam.position.distanceTo(m.position)/42)))});
   balls.forEach(b=>b.scale.setScalar(Math.max(.35,cam.position.distanceTo(b.position)*(b.userData.me?.011:.0075))));
   extras.forEach(s=>{const z=Math.max(3,cam.position.distanceTo(s.position)*.078);s.scale.set(z,z/2,1)});bandSync();light();R.render(sc,cam);cam.updateMatrixWorld();const px=p=>{const v=V(p,.5).project(cam);return v.z<1?[(v.x+1)/2*w,(1-v.y)/2*h]:null};overlay(px,w,h);if(bandG.visible)$('ovl').insertAdjacentHTML('afterbegin',bandText(px,w,h))}
  // ---- how far each club goes: soft rings on the ground around the ball, cached until the ball, hole, player or clubs change ----
@@ -265,10 +266,10 @@ function make3(){
   // the planned flight, faint, beside the real one while you confirm the shot
   if(club.ask){const x=spot(club.ask),pl=(S.plan||{})[club.ask];if(pl&&x.h===h&&x.q)arc(x.from,pl.q,'#ffe14a',true,pick(dist(x.from,pl.q),.1))}
   if(!extra&&live.tri&&rec().putts==null)extra=triPoint();
-  if(extra){const c=COL[S.p],r=mesh(new T.RingGeometry(1.1,1.6,32),c,V(extra,.25),true);r.rotation.x=-Math.PI/2;r.material.depthTest=false;r.renderOrder=4;
-   const dot=mesh(new T.SphereGeometry(.4,12,10),c,V(extra,.4),true);dot.material.depthTest=false;dot.renderOrder=5;const a=rec().s.at(-1)||G.tee;if(dist(a,extra)>2){const name=shotSel.value||(live.tri||planNow()?pick(dist(a,extra),st?st.r:.1):deal(dist(a,extra),want(h,S.p,rec().s.length,a),st?st.r:.99)),P=[];for(let i=0;i<=56;i++)P.push(path(a,extra,name,i/56));const curve=new T.CatmullRomCurve3(P),w=Math.max(.06,Math.min(top3?.55:.2,cam.position.distanceTo(P[28])*(top3?.0028:.0016)));mesh(new T.TubeGeometry(curve,80,w,5),c,new T.Vector3(),true).material.depthTest=false;
+  if(extra){const c=COL[S.p],r=mesh(new T.RingGeometry(1.1,1.6,32),c,V(extra,.25),true);r.rotation.x=-Math.PI/2;r.userData.ring=dyn.userData.ring=true;r.material.depthTest=false;r.renderOrder=4;
+   const dot=mesh(new T.SphereGeometry(.4,12,10),c,V(extra,.4),true);dot.material.depthTest=false;dot.renderOrder=5;dot.userData.ring=true;const a=rec().s.at(-1)||G.tee;if(dist(a,extra)>2){const name=shotSel.value||(dist(a,extra)<45?'Pitch':'High and straight'),P=[];for(let i=0;i<=56;i++)P.push(path(a,extra,name,i/56));const curve=new T.CatmullRomCurve3(P),w=Math.max(.06,Math.min(top3?.55:.2,cam.position.distanceTo(P[28])*(top3?.0028:.0016)));mesh(new T.TubeGeometry(curve,80,w,5),c,new T.Vector3(),true).material.depthTest=false;
    // its shadow on the ground, so the height reads from above
-   const q=[];for(const v of P)q.push(V([v.x,v.z],.2));const m=mesh(new T.TubeGeometry(new T.CatmullRomCurve3(q),80,w*.7,4),'#06210c',new T.Vector3(),true);m.material.transparent=true;m.material.opacity=.4;if(st)st.name=name}}}
+   const q=[];for(const v of P)q.push(V([v.x,v.z],.2));const m=mesh(new T.TubeGeometry(new T.CatmullRomCurve3(q),80,w*.7,4),'#06210c',new T.Vector3(),true);m.material.transparent=true;m.material.opacity=.4;if(st)st.name=shotSel.value}}}
  function sync(){const changed=built!==S.h;if(free&&!changed){scene();draw3();return}if(free){free=false;setFree(false)}cancel();if(changed)build(S.h);if(changed||!camT){set(view());scene();draw3()}else{scene();glide()}}
  // the simulator's flight: low off the tee, up the fairway, settle over the green
 function fly(){flying=true;const G=geo(S.h),P=G.line,L=plen(P),a0=P[0],a1=P[1],z=P[P.length-2];
@@ -279,9 +280,12 @@ function fly(){flying=true;const G=geo(S.h),P=G.line,L=plen(P),a0=P[0],a1=P[1],z
   const o=ray.ray.origin,d=ray.ray.direction,at3=t=>o.y+d.y*t-hgt(o.x+d.x*t,o.z+d.z*t);let a=0,b=0,q=null;
   for(let t=2;t<2500;t+=Math.max(1,t*.004)){if(at3(t)<=0){b=t;break}a=t}if(!b)return null;for(let i=0;i<12;i++){const m=(a+b)/2;if(at3(m)>0)a=m;else b=m}q=[o.x+d.x*b,o.z+d.z*b];
   return dist(q,rec().s.at(-1)||geo(S.h).tee)<480?[+q[0].toFixed(1),+q[1].toFixed(1)]:null}
+ // where the camera wants to be while aiming: behind and above the landing spot, a little further off for longer shots, lifted a little over trees in the way
+ function aimView(m,from,h){const flat=Math.hypot(m.x-from[0],m.z-from[1]),len=Math.min(98,24+flat*.42),look=V(from).lerp(m,.94-.42*Math.exp(-flat/55));
+  const pos=look.clone().add(new T.Vector3(h.x*.8,.6,h.z*.8).setLength(len));safe(pos);const y=pos.y;clearOf(pos,m);pos.y=Math.min(pos.y,y+16);return[pos,look]}
  function chase(){if(!st)return;if(st.a&&!(st.plan&&top3)){const m=V(st.a),from=rec().s.at(-1)||geo(S.h).tee,flat=Math.hypot(m.x-from[0],m.z-from[1]),back=st.back[0].clone().sub(st.back[1]),len=st.cam.position.distanceTo(m);
     // never turn: up stays forwards, right stays right
-    const h=back.clone().setY(0).normalize(),want=top3?back.setLength(len*Math.min(1,Math.max(.3,70/len))):new T.Vector3(h.x*.8,.6,h.z*.8).setLength(Math.max(26,Math.min(112,24+flat*.46))),look=top3?m:V(from).lerp(m,Math.max(.5,Math.min(.94,.42+flat/330))),o=cam.position.clone().sub(camT).lerp(want,.16);
+    const h=back.clone().setY(0).normalize(),go=top3?null:aimView(m,from,h),want=top3?back.setLength(len*Math.min(1,Math.max(.3,70/len))):go[0].sub(go[1]),look=top3?m:go[1],o=cam.position.clone().sub(camT).lerp(want,.16);
     camT.lerp(look,.18);cam.position.copy(camT).add(o);safe(cam.position);cam.lookAt(camT)}
   draw3();const t=$('tag');if(st.a){const q=shot(S.h,ballAt(),st.a);t.hidden=!!st.plan;t.textContent=(st.name?st.name+' · ':'')+`${q.yd} yd`}else t.hidden=true;
   anim=requestAnimationFrame(chase)}

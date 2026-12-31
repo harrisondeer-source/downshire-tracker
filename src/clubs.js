@@ -21,7 +21,7 @@ function clubNow(){if(club.key!==shotKey()){club.key=shotKey();club.pick=null}
  const pl=planNow();if(!club.pick&&!live.tri&&pl&&pl.c)return pl.c;if(!club.pick&&!live.tri&&onTee())return teeClub(S.h,S.p);return club.pick||clubFor(live.tri?dist(ballAt(),triPoint()):live.aim?dist(ballAt(),live.aim):dist(ballAt(),geo(S.h).pin))}
 const bandsOn=()=>!club.ask&&!live.drop&&rec().putts==null&&(live.tri||!!live.aim||Date.now()-club.touch<3500);
 // called by commit(): remember the club, then ask
-function logClub(h,p,i,d){const k=h+'-'+p+'-'+i;(S.clb=S.clb||{})[k]=club.key===k&&club.pick?club.pick:((S.plan||{})[k]||{}).c||(i?clubFor(d,p,false):teeClub(h,p));club.ask=k;club.pick=null;club.touch=0}
+function logClub(h,p,i,d){const k=h+'-'+p+'-'+i;(S.clb=S.clb||{})[k]=club.key===k&&club.pick?club.pick:((S.plan||{})[k]||{}).c||(i?clubFor(d,p,false):teeClub(h,p));club.ask=k;club.pick=null;club.touch=0;club.show=Date.now()+2700}
 // planned against actual: along the planned line, then across it
 function cmp(k){const pl=(S.plan||{})[k];if(!pl)return null;const x=spot(k);if(!x.q)return null;const q=x.q[2]||x.q,f=x.from,u=[pl.q[0]-f[0],pl.q[1]-f[1]],n=Math.hypot(...u)||1,v=[q[0]-f[0],q[1]-f[1]];
  return{plan:Math.round(n),act:Math.round(Math.hypot(...v)),along:Math.round((v[0]*u[0]+v[1]*u[1])/n-n),side:Math.round((u[0]*v[1]-u[1]*v[0])/n),gap:Math.round(dist(q,pl.q)),c:pl.c}}
@@ -38,13 +38,15 @@ function strike(k){const c=cmp(k);if(!c||c.plan<5)return null;const x=spot(k),q=
   word:{pure:'',heavy:'A touch heavy',toe:'Out of the toe',chunk:'Chunked it',duff:'Duffed it',top:'Topped it',thin:'Thinned it',flier:'Caught a flier'}[kind]}}
 function cmpText(k){const c=cmp(k);if(!c)return'';const a=[],t=strike(k);if(Math.abs(c.along)>2)a.push(Math.abs(c.along)+(c.along>0?' long':' short'));if(Math.abs(c.side)>2)a.push(Math.abs(c.side)+(c.side>0?' right':' left'));
  let w=t?[t.word,t.side].filter(Boolean).join(' and '):'';if(w)w=w[0].toUpperCase()+w.slice(1)+'. ';return`${w}Plan ${c.plan}, hit ${c.act}: ${a.length?a.join(', '):'spot on'}`}
+// leaving the page with the bar open still keeps a GPS choice
+addEventListener('pagehide',()=>{if(club.ask)askDone()});
 function askDone(){const k=club.ask;if(k&&S.useG&&CANGPS&&club.gps!==k){const x=spot(k);if(x.q&&!x.q[2]&&x.r.putts==null)(S.gw=S.gw||{})[k]=1}save();club.ask=null;wheel();if(G3&&G3.busy&&!G3.busy()&&G3.refresh())G3.draw()}
 function wheel(){const el=$('wheel'),off=!G3||live.drop||(G3.isFree&&G3.isFree())||rec().putts!=null&&!club.ask;el.hidden=!!off;$('ask').hidden=!club.ask||!!off;if(off)return;
  const p=club.ask?+club.ask.split('-')[1]:S.p,b=bag(p),id=clubNow();let s=Math.max(0,b.findIndex(c=>c.id===id));club.at=s;
  const key=[p,id,club.pick,club.ask,club.ask?cmpText(club.ask):'',b.map(c=>c.id+c.yd)].join();if(el.dataset.k===key)return;el.dataset.k=key;
  el.innerHTML='<svg viewBox="0 0 84 220" aria-hidden="true"><circle cx="112" cy="110" r="108" fill="#000" fill-opacity=".55"/>'+b.map((c,i)=>{const a=(i-s)*19*Math.PI/180;if(Math.abs(i-s)>4)return'';const x=112-84*Math.cos(a),y=110+84*Math.sin(a)*1.12,on=i===s;return`<circle cx="${x}" cy="${y}" r="${on?21:13}" fill="${c.col}" fill-opacity="${on?1:.85-.12*Math.abs(i-s)}"${on?` stroke="#fff" stroke-width="${club.pick?4:2}"`:''}/><text x="${x}" y="${y+(on?1:4)}" text-anchor="middle" font-size="${on?16:11}" font-weight="800" fill="#10231a">${c.id}</text>${on?`<text x="${x}" y="${y+13}" text-anchor="middle" font-size="10" font-weight="700" fill="#10231a">${c.yd}</text>`:''}`}).join('')+'</svg>';
  el.setAttribute('aria-valuetext',clubName(id));
- if(club.ask){const who=S.n[p];$('askt').textContent=who+' · '+clubName(id);const sn=(S.sty||{})[club.ask],ct=cmp(club.ask)?cmpText(club.ask):sn&&sn!=='Auto'?sn:'';$('askcmp').textContent=ct;$('askcmp').hidden=!ct;askSpot();}}
+ if(club.ask){const who=S.n[p];$('askt').textContent=who+' · '+clubName(id);const sn=(S.sty||{})[club.ask],ct=cmp(club.ask)?cmpText(club.ask):sn&&sn!=='Auto'?sn:'';const soon=(club.show||0)-Date.now();$('askcmp').textContent=ct;$('askcmp').hidden=!ct||soon>0;if(soon>0)setTimeout(()=>{if(club.ask)$('askcmp').hidden=!$('askcmp').textContent},soon);askSpot();}}
 function setClub(id){if(club.ask){(S.clb=S.clb||{})[club.ask]=id;save()}else{clubNow();if(live.tri)planClub(id);club.pick=id;club.touch=Date.now();clearTimeout(club.t);club.t=setTimeout(()=>{if(G3&&!live.aim)G3.draw()},3600)}wheel();if(G3&&!live.aim){if(live.tri)G3.refresh();G3.draw()}}
 {const el=$('wheel');let id=null,y=0,at=0,moved=false;
  const b=()=>bag(club.ask?+club.ask.split('-')[1]:S.p),go2=i=>{const l=b(),c=l[Math.max(0,Math.min(l.length-1,i))];if(c&&c.id!==clubNow())setClub(c.id)};

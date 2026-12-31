@@ -5,7 +5,7 @@
 <meta name="claude:search" content="A golf shot tracker for Downshire in Wokingham. Drag each player's ball on a map of each hole to log shots and approximate yardages, then read a report per player. A scorecard and shot map for a fourball.">
 <style>
 body{margin:0;background:#0d2a1f;color:#f4f1e6;font:16px system-ui,sans-serif}main{max-width:480px;margin:auto;padding:10px}
-button,select,input{font:inherit;border:0;border-radius:10px;padding:10px;min-height:44px;box-sizing:border-box;background:#1d4a38;color:#f4f1e6;overflow-wrap:anywhere}
+button,select,summary{touch-action:manipulation}button,select,input{font:inherit;border:0;border-radius:10px;padding:10px;min-height:44px;box-sizing:border-box;background:#1d4a38;color:#f4f1e6;overflow-wrap:anywhere}
 .row{display:flex;gap:6px;margin:6px 0;align-items:center}.row>*{flex:1;min-width:0}
 h1{font-size:18px;margin:4px 0}h2{font-size:17px}svg{width:100%;background:#1f5a3c;border-radius:14px;display:block}
 #map{height:56vh;min-height:360px;touch-action:none}.on{outline:3px solid #ffd27a}small{color:#d5e8db;font-size:14px}
@@ -315,7 +315,7 @@ $('dropre').onclick=()=>{const f=dropFrom();dropEnd([f[0]+.2,f[1]],1)};
 const dropPick=pen=>{const d=live.drop;d.pen=pen;d.top=top3;d.q=rec(S.h,d.p).s[d.i].slice(0,2);S.p=picked=d.p;top3=true;$('topv').textContent='3D view';dropBar();if(G3)G3.setFree(false);render()};
 $('drop1').onclick=()=>dropPick(1);$('drop2').onclick=()=>dropPick(2);$('dropno').onclick=()=>{dropOff();render()};
 $('dropok').onclick=()=>dropEnd(live.drop.q,live.drop.pen);$('dropgps').onclick=()=>{if(gpsGood()){live.drop.q=live.fix.q.slice();dropBar();if(G3)G3.draw()}};$('dropback').onclick=()=>{dropOff();render()};
-const go=d=>{triOff();dropOff();club.ask=null;picked=null;zoom=false;top3=false;$('topv').textContent='Top view';S.h=(S.h+d+18)%18;S.p=turn();S.last='';save();render();if(G3){G3.setFree(false);G3.fly()}};$('zoom').onclick=()=>{zoom=!zoom;render()};$('prev').onclick=()=>go(-1);$('next').onclick=()=>go(1);
+const go=d=>{if(club.ask)askDone();triOff();dropOff();picked=null;zoom=false;top3=false;$('topv').textContent='Top view';S.h=(S.h+d+18)%18;S.p=turn();S.last='';save();render();if(G3){G3.setFree(false);G3.fly()}};$('zoom').onclick=()=>{zoom=!zoom;render()};$('prev').onclick=()=>go(-1);$('next').onclick=()=>go(1);
 PAR.forEach((p,i)=>$('hd').add(new Option(`Hole ${i+1} · par ${p} · ${Y[i]} yd`,i)));$('hd').onchange=()=>go(+$('hd').value-S.h);
 const labs=[],relabel=()=>labs.forEach(f=>f());
 S.n.forEach((n,p)=>{const w=document.createElement('div');w.className='row';const i=document.createElement('input');i.value=n;i.maxLength=20;i.setAttribute('aria-label','Player '+(p+1));i.style.margin='3px';i.oninput=()=>{S.n[p]=i.value;save();render()};
@@ -342,9 +342,9 @@ function turn(){return NET&&NET.me!=null&&IN().includes(NET.me)?NET.me:nextUp()}
 function nextUp(){const h=S.h,G=geo(h),open=IN().filter(p=>rec(h,p).putts==null);if(!open.length)return IN().includes(S.p)?S.p:IN()[0];
  const tee=open.find(p=>!rec(h,p).s.length);if(tee!=null)return tee;
  const key=p=>{const q=rec(h,p).s.at(-1);return dist(q,G.pin)};return open.sort((a,b)=>key(b)-key(a))[0]}
-function commit(q){picked=null;const from=rec().s.at(-1)||geo(S.h).tee,v=shot(S.h,from,q),p=S.p,r=rec(S.h,p,true);logClub(S.h,p,r.s.length,v.yd);r.s.push(q);r.putts=null;(S.hist=S.hist||[]).push([S.h,p,'s']);{const k=S.h+'-'+p+'-'+(r.s.length-1);S.last=`${S.n[p]}: ${v.yd} yd, ${side(v.off)}`+(cmp(k)?'. '+cmpText(k):'')}S.p=turn();save();return{p,from}}
+function commit(q){picked=null;const from=rec().s.at(-1)||geo(S.h).tee,v=shot(S.h,from,q),p=S.p,r=rec(S.h,p,true);logClub(S.h,p,r.s.length,v.yd);r.s.push(q);r.putts=null;(S.hist=S.hist||[]).push([S.h,p,'s']);{const k=S.h+'-'+p+'-'+(r.s.length-1);S.last=`${S.n[p]}: ${v.yd} yd, ${side(v.off)}`}S.p=turn();save();return{p,from}}
 let lastPutt=0;
-function putt(n){if(Date.now()-lastPutt<900||rec().putts!=null)return;if(!rec().s.length){S.last='Log a shot for '+S.n[S.p]+' first';status();return}lastPutt=Date.now();picked=null;const h=S.h,r=rec(h,S.p,true);r.putts=n;(S.hist=S.hist||[]).push([h,S.p,'putt']);S.last=`${S.n[S.p]}: ${score(r)} on hole ${h+1}`;S.p=turn();save();render();
+function putt(n){if(live.drop){S.last='Finish the lost ball first, or cancel it';status();return}if(Date.now()-lastPutt<900||rec().putts!=null)return;if(!rec().s.length){S.last='Log a shot for '+S.n[S.p]+' first';status();return}lastPutt=Date.now();picked=null;const h=S.h,r=rec(h,S.p,true);r.putts=n;(S.hist=S.hist||[]).push([h,S.p,'putt']);S.last=`${S.n[S.p]}: ${score(r)} on hole ${h+1}`;S.p=turn();save();render();
  if(IN().every(p=>rec(h,p).putts!=null)&&h<17)setTimeout(()=>{if(S.h===h&&IN().every(p=>rec(h,p).putts!=null))go(1)},1500)}
 function status(){const h=S.h,r=rec(),G=geo(h),q=r.s.at(-1),n=S.n[S.p].replace(/</g,'&lt;'),all=IN().every(p=>rec(h,p).putts!=null);
  let t=all?`<b>Hole ${h+1} done.</b>`:`<b style="color:${COL[S.p]}">${n}${NET&&NET.me===S.p&&nextUp()!==S.p?'':' to play'}</b> · ${r.putts!=null?'finished in '+score(r):q?Math.round(dist(q,G.pin)*K)+' yd to pin':Y[h]+' yd on the card'}`;
@@ -369,7 +369,7 @@ function gotFix(p){const c=p.coords,t=p.timestamp;live.err='';live.past=live.pas
  for(const f of use){const k=1/(f.a*f.a);w+=k;x+=f.q[0]*k;z+=f.q[1]*k}
  live.fix={q:[x/w,z/w],acc:Math.round(last.a/.9144),t:Date.now()};liveText();if(G3)G3.draw()}
 function gpsFail(e){if(e.code===1){live.on=false;if(live.watch!=null)navigator.geolocation.clearWatch(live.watch);live.watch=null;
-  live.err=`<b>Your phone is blocking location for this page.</b><br>iPhone: Settings › Privacy & Security › Location Services. Turn it on, then open Safari Websites, choose While Using and turn on Precise Location. Come back, reload the page and tap GPS<br><small>Error 1: ${String(e.message||'denied').replace(/[<&]/g,'')}</small>`}
+  live.err=`<details><summary><b>Location is blocked, so finger spots are used.</b> How to turn it on</summary>iPhone: Settings › Privacy & Security › Location Services. Turn it on, then open Safari Websites, choose While Using and turn on Precise Location. Come back, reload the page and tap GPS<br><small>Error 1: ${String(e.message||'denied').replace(/[<&]/g,'')}</small></details>`}
  else if(!live.fix)live.err=(e.code===3?'Still looking. Go outside or near a window and leave this open':'Your phone cannot find its position yet. Check Location Services is on, then try outside')+`<br><small>Error ${e.code}</small>`;liveText()}
 function gpsOn(on){live.on=on;if(live.watch!=null)navigator.geolocation.clearWatch(live.watch);live.watch=null;live.fix=null;live.past=[];live.err='';
  if(on)live.watch=navigator.geolocation.watchPosition(gotFix,gpsFail,{enableHighAccuracy:true,maximumAge:0,timeout:20000});
@@ -381,13 +381,13 @@ function liveText(){$('gps').textContent=live.on?'GPS on':'GPS';$('gps').classNa
  if(live.on&&!f&&!t)t='Finding you…';
  if(rough&&far-f.acc<150)t=`Rough position only, to about ${f.acc} yd. Waiting for GPS`;else if(f&&!ok)t=far>1760?`You're ${(far/1760).toFixed(1)} miles from this hole`:`You're ${Math.round(far)} yd from this hole. Check the hole number`;
  if(ok){const g=greenFrom(f.q);t=`<b class="big">${g.m}</b> to middle · front <b>${g.f}</b> · back <b>${g.b}</b><br><small>From where you stand, ${age>20?`but this position is ${age} seconds old. Waiting for signal`:`accurate to about ${f.acc} yd${f.acc>12?'. Wait for a better signal':''}`}</small>`}
- $('gpsinfo').innerHTML=t;$('gpsinfo').hidden=!t;$('here').hidden=!ok||done||age>30||rec().s.length&&onGreen(S.h,rec().s.at(-1))||waits().some(k=>spot(k).p===S.p);fixText();$('here').textContent=S.n[S.p]==='Me'?'My ball is here':S.n[S.p]+"'s ball is here"}
+ if(live.shown!==t){live.shown=t;$('gpsinfo').innerHTML=t}$('gpsinfo').hidden=!t;$('here').hidden=!ok||done||age>30||rec().s.length&&onGreen(S.h,rec().s.at(-1))||waits().some(k=>spot(k).p===S.p);fixText();$('here').textContent=S.n[S.p]==='Me'?'My ball is here':S.n[S.p]+"'s ball is here"}
 // a phone standing still can stop sending positions, so ask again, and say when the reading is old
 setInterval(()=>{if(!live.on)return;if(live.fix&&Date.now()-live.fix.t>8000)navigator.geolocation.getCurrentPosition(gotFix,()=>{},{enableHighAccuracy:true,maximumAge:0,timeout:9000});liveText()},5000);
 $('gps').hidden=!CANGPS;$('gps').onclick=()=>gpsOn(!live.on);
 // log the shot where you are standing, instead of dragging
-$('here').onclick=()=>{const f=live.fix;if(!f||rec().putts!=null)return;if(Date.now()-f.t>30000){live.err='';$('gpsinfo').textContent='That position is old. Wait a moment';return}
- if(dist(f.q,ballAt())<=2){$('gpsinfo').textContent='That is where the last shot was logged';return}commit(f.q.map(v=>+v.toFixed(1)));club.gps=club.ask;render()};
+$('here').onclick=()=>{const f=live.fix;if(!f||rec().putts!=null)return;if(Date.now()-f.t>30000){live.err='';live.shown='';$('gpsinfo').textContent='That position is old. Wait a moment';return}
+ if(dist(f.q,ballAt())<=2){live.shown='';$('gpsinfo').textContent='That is where the last shot was logged';return}commit(f.q.map(v=>+v.toFixed(1)));club.gps=club.ask;render()};
 // where a ball finished: the finger spot, or where you stand once you reach it. S.gw lists shots waiting for GPS
 const spot=k=>{const[h,p,i]=k.split('-').map(Number),r=rec(h,p);return{h,p,i,r,q:r.s[i],from:i?r.s[i-1]:geo(h).tee}};
 const gpsGood=()=>live.fix&&live.fix.acc<=20&&Date.now()-live.fix.t<30000&&offHole(live.fix.q)<150;
@@ -403,8 +403,8 @@ function logShot(){const k=club.ask;askDone();if(!k||!(S.gw||{})[k]){render();re
 function fixText(){const w=waits(),own=x=>S.n[x.p]==='Me'?'My':S.n[x.p]+"'s",box=$('fixes'),good=gpsGood();
  const last=S.d[S.h+'-'+S.p],k=last&&last.s.length?S.h+'-'+S.p+'-'+(last.s.length-1):null,list=w.map(k=>[k,1]);if(live.on&&good&&k&&!w.includes(k)&&last.putts==null&&!last.s.at(-1)[2]&&!onGreen(S.h,last.s.at(-1))&&dist(live.fix.q,last.s.at(-1))>5)list.push([k,0]);
  const sig=JSON.stringify([list,good,S.n,live.on]);if(box.dataset.k===sig)return;box.dataset.k=sig;box.innerHTML='';
- for(const[k,wait]of list){const x=spot(k),b=document.createElement('button');b.textContent=wait?(good?`${own(x)} ball finished here`:`${own(x)} ball: waiting for GPS`):`Move ${own(x).replace('My','my')} last ball to here`;if(wait&&good)b.style.cssText='background:#2f8cff;color:#fff;font-weight:700';
-  b.onclick=()=>{if(!live.on){gpsOn(true);return}if(!gpsGood()){liveText();return}if(dist(live.fix.q,x.from)<=2){$('gpsinfo').hidden=false;$('gpsinfo').textContent='You are still where the shot was hit from. Walk to the ball, then tap';return}moveBall(k)};box.append(b)}}
+ for(const[k,wait]of list){const x=spot(k),b=document.createElement('button');b.textContent=wait?(good?`${own(x)} ball finished here`:`${own(x)} ball: ${live.on?'waiting for GPS':'tap to use GPS'}`):`Move ${own(x).replace('My','my')} last ball to here`;if(wait&&good)b.style.cssText='background:#2f8cff;color:#fff;font-weight:700';
+  b.onclick=()=>{if(!live.on){gpsOn(true);return}if(!gpsGood()){liveText();return}if(dist(live.fix.q,x.from)<=2){$('gpsinfo').hidden=false;live.shown='';$('gpsinfo').textContent='You are still where the shot was hit from. Walk to the ball, then tap';return}moveBall(k)};box.append(b)}}
 // planning a shot: the yellow ball is where you mean it to land. Nothing counts until a real shot is logged
 const planNow=()=>(S.plan||{})[shotKey()];
 function triPoint(){const G=geo(S.h),from=ballAt(),k=shotKey();if(live.key!==k||!live.mid){live.key=k;const old=planNow(),L=G.line,D=dist(from,G.pin),top=bag(S.p).find(c=>onTee()||c.id!=='D')||bag(S.p)[0];let c=0,m=G.pin;
@@ -452,7 +452,7 @@ function clubNow(){if(club.key!==shotKey()){club.key=shotKey();club.pick=null}
  const pl=planNow();if(!club.pick&&!live.tri&&pl&&pl.c)return pl.c;if(!club.pick&&!live.tri&&onTee())return teeClub(S.h,S.p);return club.pick||clubFor(live.tri?dist(ballAt(),triPoint()):live.aim?dist(ballAt(),live.aim):dist(ballAt(),geo(S.h).pin))}
 const bandsOn=()=>!club.ask&&!live.drop&&rec().putts==null&&(live.tri||!!live.aim||Date.now()-club.touch<3500);
 // called by commit(): remember the club, then ask
-function logClub(h,p,i,d){const k=h+'-'+p+'-'+i;(S.clb=S.clb||{})[k]=club.key===k&&club.pick?club.pick:((S.plan||{})[k]||{}).c||(i?clubFor(d,p,false):teeClub(h,p));club.ask=k;club.pick=null;club.touch=0}
+function logClub(h,p,i,d){const k=h+'-'+p+'-'+i;(S.clb=S.clb||{})[k]=club.key===k&&club.pick?club.pick:((S.plan||{})[k]||{}).c||(i?clubFor(d,p,false):teeClub(h,p));club.ask=k;club.pick=null;club.touch=0;club.show=Date.now()+2700}
 // planned against actual: along the planned line, then across it
 function cmp(k){const pl=(S.plan||{})[k];if(!pl)return null;const x=spot(k);if(!x.q)return null;const q=x.q[2]||x.q,f=x.from,u=[pl.q[0]-f[0],pl.q[1]-f[1]],n=Math.hypot(...u)||1,v=[q[0]-f[0],q[1]-f[1]];
  return{plan:Math.round(n),act:Math.round(Math.hypot(...v)),along:Math.round((v[0]*u[0]+v[1]*u[1])/n-n),side:Math.round((u[0]*v[1]-u[1]*v[0])/n),gap:Math.round(dist(q,pl.q)),c:pl.c}}
@@ -469,13 +469,15 @@ function strike(k){const c=cmp(k);if(!c||c.plan<5)return null;const x=spot(k),q=
   word:{pure:'',heavy:'A touch heavy',toe:'Out of the toe',chunk:'Chunked it',duff:'Duffed it',top:'Topped it',thin:'Thinned it',flier:'Caught a flier'}[kind]}}
 function cmpText(k){const c=cmp(k);if(!c)return'';const a=[],t=strike(k);if(Math.abs(c.along)>2)a.push(Math.abs(c.along)+(c.along>0?' long':' short'));if(Math.abs(c.side)>2)a.push(Math.abs(c.side)+(c.side>0?' right':' left'));
  let w=t?[t.word,t.side].filter(Boolean).join(' and '):'';if(w)w=w[0].toUpperCase()+w.slice(1)+'. ';return`${w}Plan ${c.plan}, hit ${c.act}: ${a.length?a.join(', '):'spot on'}`}
+// leaving the page with the bar open still keeps a GPS choice
+addEventListener('pagehide',()=>{if(club.ask)askDone()});
 function askDone(){const k=club.ask;if(k&&S.useG&&CANGPS&&club.gps!==k){const x=spot(k);if(x.q&&!x.q[2]&&x.r.putts==null)(S.gw=S.gw||{})[k]=1}save();club.ask=null;wheel();if(G3&&G3.busy&&!G3.busy()&&G3.refresh())G3.draw()}
 function wheel(){const el=$('wheel'),off=!G3||live.drop||(G3.isFree&&G3.isFree())||rec().putts!=null&&!club.ask;el.hidden=!!off;$('ask').hidden=!club.ask||!!off;if(off)return;
  const p=club.ask?+club.ask.split('-')[1]:S.p,b=bag(p),id=clubNow();let s=Math.max(0,b.findIndex(c=>c.id===id));club.at=s;
  const key=[p,id,club.pick,club.ask,club.ask?cmpText(club.ask):'',b.map(c=>c.id+c.yd)].join();if(el.dataset.k===key)return;el.dataset.k=key;
  el.innerHTML='<svg viewBox="0 0 84 220" aria-hidden="true"><circle cx="112" cy="110" r="108" fill="#000" fill-opacity=".55"/>'+b.map((c,i)=>{const a=(i-s)*19*Math.PI/180;if(Math.abs(i-s)>4)return'';const x=112-84*Math.cos(a),y=110+84*Math.sin(a)*1.12,on=i===s;return`<circle cx="${x}" cy="${y}" r="${on?21:13}" fill="${c.col}" fill-opacity="${on?1:.85-.12*Math.abs(i-s)}"${on?` stroke="#fff" stroke-width="${club.pick?4:2}"`:''}/><text x="${x}" y="${y+(on?1:4)}" text-anchor="middle" font-size="${on?16:11}" font-weight="800" fill="#10231a">${c.id}</text>${on?`<text x="${x}" y="${y+13}" text-anchor="middle" font-size="10" font-weight="700" fill="#10231a">${c.yd}</text>`:''}`}).join('')+'</svg>';
  el.setAttribute('aria-valuetext',clubName(id));
- if(club.ask){const who=S.n[p];$('askt').textContent=who+' · '+clubName(id);const sn=(S.sty||{})[club.ask],ct=cmp(club.ask)?cmpText(club.ask):sn&&sn!=='Auto'?sn:'';$('askcmp').textContent=ct;$('askcmp').hidden=!ct;askSpot();}}
+ if(club.ask){const who=S.n[p];$('askt').textContent=who+' · '+clubName(id);const sn=(S.sty||{})[club.ask],ct=cmp(club.ask)?cmpText(club.ask):sn&&sn!=='Auto'?sn:'';const soon=(club.show||0)-Date.now();$('askcmp').textContent=ct;$('askcmp').hidden=!ct||soon>0;if(soon>0)setTimeout(()=>{if(club.ask)$('askcmp').hidden=!$('askcmp').textContent},soon);askSpot();}}
 function setClub(id){if(club.ask){(S.clb=S.clb||{})[club.ask]=id;save()}else{clubNow();if(live.tri)planClub(id);club.pick=id;club.touch=Date.now();clearTimeout(club.t);club.t=setTimeout(()=>{if(G3&&!live.aim)G3.draw()},3600)}wheel();if(G3&&!live.aim){if(live.tri)G3.refresh();G3.draw()}}
 {const el=$('wheel');let id=null,y=0,at=0,moved=false;
  const b=()=>bag(club.ask?+club.ask.split('-')[1]:S.p),go2=i=>{const l=b(),c=l[Math.max(0,Math.min(l.length-1,i))];if(c&&c.id!==clubNow())setClub(c.id)};
@@ -1011,7 +1013,7 @@ function make3(){
  const MEMES=['Kisser cut','Stinger','Moon ball','Texas wedge','Banana slice','Duck hook','Worm burner','Chunk','Hosel rocket','Top','Duff','Skull','Sky ball','Snap hook','Knuckleball'];
  // Auto only deals out shots you might mean to hit; the mis-hits are chosen from the list
  const pick=(d,r)=>{const l=d<30?['Bump and run','Flop with spin','Pitch','Texas wedge']:d<45?['Bump and run','Flop with spin','Pitch']:d<130?['Pitch','Bump and run','Flop with spin','High and straight','Draw','Fade','Kisser cut']:['High and straight','Draw','Fade','Kisser cut','Stinger'];return l[Math.floor(r*l.length)]};
- // unplanned shots: d is how far it went, want is how far that player would have been trying to hit it. The shorter it finished, the uglier it gets
+ // while aiming you only ever see a plain shot; what you really get is dealt when you let go. Unplanned shots: d is how far it went, want is how far that player would have been trying to hit it. The shorter it finished, the uglier it gets
  const want=(h,p,i,from)=>{const b=bag(p).filter(c=>!i&&PAR[h]>3||c.id!=='D');return Math.min(dist(from,geo(h).pin),b.length?b[0].yd:200)};
  function deal(d,w,r){const r2=(r*7919.37)%1,one=l=>l[Math.floor(r2*l.length)],q=d/Math.max(1,w);
   if(w>25&&q<.35)return r<.85?one(['Top','Duff','Worm burner','Chunk','Sky ball','Hosel rocket']):pick(d,r2);
@@ -1044,6 +1046,7 @@ function make3(){
   const up=V(pin).sub(V(from)).setY(0).normalize(),mid=V(from).lerp(V(pin),.5),hh=Math.max(75,D*1.2+32);return[mid.clone().add(new T.Vector3(0,hh,0)).addScaledVector(up,-.04*hh),mid]}
  function draw3(){const w=cv.clientWidth,h=cv.clientHeight;if(!w||!camT)return;R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();
   const down=(cam.position.y-camT.y)/cam.position.distanceTo(camT)>.9;sc.fog.near=down?3000:free?800:300;sc.fog.far=down?6000:free?3200:2600;SKY.position.set(cam.position.x,-20,cam.position.z);
+  if(dyn.userData.ring)dyn.children.forEach(m=>{if(m.userData.ring)m.scale.setScalar(Math.max(.8,Math.min(2.6,cam.position.distanceTo(m.position)/42)))});
   balls.forEach(b=>b.scale.setScalar(Math.max(.35,cam.position.distanceTo(b.position)*(b.userData.me?.011:.0075))));
   extras.forEach(s=>{const z=Math.max(3,cam.position.distanceTo(s.position)*.078);s.scale.set(z,z/2,1)});bandSync();light();R.render(sc,cam);cam.updateMatrixWorld();const px=p=>{const v=V(p,.5).project(cam);return v.z<1?[(v.x+1)/2*w,(1-v.y)/2*h]:null};overlay(px,w,h);if(bandG.visible)$('ovl').insertAdjacentHTML('afterbegin',bandText(px,w,h))}
  // ---- how far each club goes: soft rings on the ground around the ball, cached until the ball, hole, player or clubs change ----
@@ -1089,10 +1092,10 @@ function make3(){
   // the planned flight, faint, beside the real one while you confirm the shot
   if(club.ask){const x=spot(club.ask),pl=(S.plan||{})[club.ask];if(pl&&x.h===h&&x.q)arc(x.from,pl.q,'#ffe14a',true,pick(dist(x.from,pl.q),.1))}
   if(!extra&&live.tri&&rec().putts==null)extra=triPoint();
-  if(extra){const c=COL[S.p],r=mesh(new T.RingGeometry(1.1,1.6,32),c,V(extra,.25),true);r.rotation.x=-Math.PI/2;r.material.depthTest=false;r.renderOrder=4;
-   const dot=mesh(new T.SphereGeometry(.4,12,10),c,V(extra,.4),true);dot.material.depthTest=false;dot.renderOrder=5;const a=rec().s.at(-1)||G.tee;if(dist(a,extra)>2){const name=shotSel.value||(live.tri||planNow()?pick(dist(a,extra),st?st.r:.1):deal(dist(a,extra),want(h,S.p,rec().s.length,a),st?st.r:.99)),P=[];for(let i=0;i<=56;i++)P.push(path(a,extra,name,i/56));const curve=new T.CatmullRomCurve3(P),w=Math.max(.06,Math.min(top3?.55:.2,cam.position.distanceTo(P[28])*(top3?.0028:.0016)));mesh(new T.TubeGeometry(curve,80,w,5),c,new T.Vector3(),true).material.depthTest=false;
+  if(extra){const c=COL[S.p],r=mesh(new T.RingGeometry(1.1,1.6,32),c,V(extra,.25),true);r.rotation.x=-Math.PI/2;r.userData.ring=dyn.userData.ring=true;r.material.depthTest=false;r.renderOrder=4;
+   const dot=mesh(new T.SphereGeometry(.4,12,10),c,V(extra,.4),true);dot.material.depthTest=false;dot.renderOrder=5;dot.userData.ring=true;const a=rec().s.at(-1)||G.tee;if(dist(a,extra)>2){const name=shotSel.value||(dist(a,extra)<45?'Pitch':'High and straight'),P=[];for(let i=0;i<=56;i++)P.push(path(a,extra,name,i/56));const curve=new T.CatmullRomCurve3(P),w=Math.max(.06,Math.min(top3?.55:.2,cam.position.distanceTo(P[28])*(top3?.0028:.0016)));mesh(new T.TubeGeometry(curve,80,w,5),c,new T.Vector3(),true).material.depthTest=false;
    // its shadow on the ground, so the height reads from above
-   const q=[];for(const v of P)q.push(V([v.x,v.z],.2));const m=mesh(new T.TubeGeometry(new T.CatmullRomCurve3(q),80,w*.7,4),'#06210c',new T.Vector3(),true);m.material.transparent=true;m.material.opacity=.4;if(st)st.name=name}}}
+   const q=[];for(const v of P)q.push(V([v.x,v.z],.2));const m=mesh(new T.TubeGeometry(new T.CatmullRomCurve3(q),80,w*.7,4),'#06210c',new T.Vector3(),true);m.material.transparent=true;m.material.opacity=.4;if(st)st.name=shotSel.value}}}
  function sync(){const changed=built!==S.h;if(free&&!changed){scene();draw3();return}if(free){free=false;setFree(false)}cancel();if(changed)build(S.h);if(changed||!camT){set(view());scene();draw3()}else{scene();glide()}}
  // the simulator's flight: low off the tee, up the fairway, settle over the green
 function fly(){flying=true;const G=geo(S.h),P=G.line,L=plen(P),a0=P[0],a1=P[1],z=P[P.length-2];
@@ -1103,9 +1106,12 @@ function fly(){flying=true;const G=geo(S.h),P=G.line,L=plen(P),a0=P[0],a1=P[1],z
   const o=ray.ray.origin,d=ray.ray.direction,at3=t=>o.y+d.y*t-hgt(o.x+d.x*t,o.z+d.z*t);let a=0,b=0,q=null;
   for(let t=2;t<2500;t+=Math.max(1,t*.004)){if(at3(t)<=0){b=t;break}a=t}if(!b)return null;for(let i=0;i<12;i++){const m=(a+b)/2;if(at3(m)>0)a=m;else b=m}q=[o.x+d.x*b,o.z+d.z*b];
   return dist(q,rec().s.at(-1)||geo(S.h).tee)<480?[+q[0].toFixed(1),+q[1].toFixed(1)]:null}
+ // where the camera wants to be while aiming: behind and above the landing spot, a little further off for longer shots, lifted a little over trees in the way
+ function aimView(m,from,h){const flat=Math.hypot(m.x-from[0],m.z-from[1]),len=Math.min(98,24+flat*.42),look=V(from).lerp(m,.94-.42*Math.exp(-flat/55));
+  const pos=look.clone().add(new T.Vector3(h.x*.8,.6,h.z*.8).setLength(len));safe(pos);const y=pos.y;clearOf(pos,m);pos.y=Math.min(pos.y,y+16);return[pos,look]}
  function chase(){if(!st)return;if(st.a&&!(st.plan&&top3)){const m=V(st.a),from=rec().s.at(-1)||geo(S.h).tee,flat=Math.hypot(m.x-from[0],m.z-from[1]),back=st.back[0].clone().sub(st.back[1]),len=st.cam.position.distanceTo(m);
     // never turn: up stays forwards, right stays right
-    const h=back.clone().setY(0).normalize(),want=top3?back.setLength(len*Math.min(1,Math.max(.3,70/len))):new T.Vector3(h.x*.8,.6,h.z*.8).setLength(Math.max(26,Math.min(112,24+flat*.46))),look=top3?m:V(from).lerp(m,Math.max(.5,Math.min(.94,.42+flat/330))),o=cam.position.clone().sub(camT).lerp(want,.16);
+    const h=back.clone().setY(0).normalize(),go=top3?null:aimView(m,from,h),want=top3?back.setLength(len*Math.min(1,Math.max(.3,70/len))):go[0].sub(go[1]),look=top3?m:go[1],o=cam.position.clone().sub(camT).lerp(want,.16);
     camT.lerp(look,.18);cam.position.copy(camT).add(o);safe(cam.position);cam.lookAt(camT)}
   draw3();const t=$('tag');if(st.a){const q=shot(S.h,ballAt(),st.a);t.hidden=!!st.plan;t.textContent=(st.name?st.name+' · ':'')+`${q.yd} yd`}else t.hidden=true;
   anim=requestAnimationFrame(chase)}
