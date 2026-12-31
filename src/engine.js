@@ -284,7 +284,7 @@ function fly(){flying=true;const G=geo(S.h),P=G.line,L=plen(P),a0=P[0],a1=P[1],z
   anim=requestAnimationFrame(chase)}
  // from behind the ball the ground bunches up near the horizon, so finger travel sets the yards evenly; top view stays under the finger
  function pull(e){const from=st.base||ballAt(),d=st.back[1].clone().sub(st.back[0]).setY(0).normalize(),k=st.full/st.span,f=(st.y0-e.clientY)*k,s=(e.clientX-st.x0)*k;return[+(from[0]+d.x*f-d.z*s).toFixed(1),+(from[1]+d.z*f+d.x*s).toFixed(1)]}
- const aimAt=e=>{const up=Math.min(74,Math.hypot(e.clientX-st.x0,e.clientY-st.y0));st.a=top3?hit(e,st.cam,st.plan&&st.base!==ballAt()?0:up)||st.a:pull(e);live.aim=st.a;if(st.plan&&st.a)live.mid=st.a;scene(st.a)};
+ const aimAt=e=>{const up=Math.min(74,Math.hypot(e.clientX-st.x0,e.clientY-st.y0));st.a=top3?hit(e,st.cam,st.plan&&st.base!==ballAt()?0:up)||st.a:pull(e);if(st.drop){if(st.a)live.drop.q=st.a;dropBar();return}live.aim=st.a;if(st.plan&&st.a)live.mid=st.a;scene(st.a)};
  const end=()=>{st=null;live.aim=null;$('tag').hidden=true;cancel()};
  const pts=new Map();let gesture=false,free=false;
  function orbit(yaw,tilt,zoomBy,px,py){const o=cam.position.clone().sub(camT),len=Math.max(12,Math.min(2200,o.length()*zoomBy));let a=Math.atan2(o.z,o.x)+yaw,el=Math.asin(o.y/o.length())+tilt;el=Math.max(.08,Math.min(1.569,el));
@@ -298,10 +298,11 @@ function fly(){flying=true;const G=geo(S.h),P=G.line,L=plen(P),a0=P[0],a1=P[1],z
   if(free)return;
   if(rec().putts!=null){$('tag').hidden=true;S.last=S.n[S.p]+' has finished this hole. Undo to change it';status();return}
   // planning: take hold of the yellow ball or your own ball; letting go counts nothing
-  let base=null;if(live.tri){const rc=cv.getBoundingClientRect(),far=p=>{const v=V(p,.5).project(cam);return v.z<1?Math.hypot(e.clientX-rc.left-(v.x+1)/2*rc.width,e.clientY-rc.top-(1-v.y)/2*rc.height):1e9},m=far(triPoint()),b=far(ballAt());if(Math.min(m,b)>60)return;base=m<=b?live.mid.slice():ballAt();club.pick=null}
+  let base=null;const dp=live.drop;if(dp){if(!dp.q)return;const rc=cv.getBoundingClientRect(),v=V(dp.q,.5).project(cam);if(Math.hypot(e.clientX-rc.left-(v.x+1)/2*rc.width,e.clientY-rc.top-(1-v.y)/2*rc.height)>60)return;base=dp.q.slice()}
+  else if(live.tri){const rc=cv.getBoundingClientRect(),far=p=>{const v=V(p,.5).project(cam);return v.z<1?Math.hypot(e.clientX-rc.left-(v.x+1)/2*rc.width,e.clientY-rc.top-(1-v.y)/2*rc.height):1e9},m=far(triPoint()),b=far(ballAt());if(Math.min(m,b)>60)return;base=m<=b?live.mid.slice():ballAt();club.pick=null}
   // only a drag that starts on the player's ball counts, so a stray touch or swipe logs nothing
-  if(!live.tri){const rc=cv.getBoundingClientRect(),v=balls[S.p].position.clone().project(cam),bx=rc.left+(v.x+1)/2*rc.width,by=rc.top+(1-v.y)/2*rc.height;if(Math.hypot(e.clientX-bx,e.clientY-by)>60)return}
-  const c=cam.clone();c.updateMatrixWorld();if(club.ask)askDone();st={cam:c,plan:live.tri,base,back:[cam.position.clone(),camT.clone()],a:null,r:live.tri?.1:Math.random(),x0:e.clientX,y0:e.clientY,span:Math.max(140,e.clientY-cv.getBoundingClientRect().top-24),full:Math.min(300,dist(rec().s.at(-1)||geo(S.h).tee,geo(S.h).pin)+25)};aimAt(e);chase()};
+  if(!live.tri&&!dp){const rc=cv.getBoundingClientRect(),v=balls[S.p].position.clone().project(cam),bx=rc.left+(v.x+1)/2*rc.width,by=rc.top+(1-v.y)/2*rc.height;if(Math.hypot(e.clientX-bx,e.clientY-by)>60)return}
+  const c=cam.clone();c.updateMatrixWorld();if(club.ask)askDone();st={cam:c,plan:live.tri||!!dp,drop:!!dp,base,back:[cam.position.clone(),camT.clone()],a:null,r:live.tri?.1:Math.random(),x0:e.clientX,y0:e.clientY,span:Math.max(140,e.clientY-cv.getBoundingClientRect().top-24),full:Math.min(300,dist(rec().s.at(-1)||geo(S.h).tee,geo(S.h).pin)+25)};aimAt(e);chase()};
  cv.onpointermove=e=>{const was=pts.get(e.pointerId);if(!was)return;
   if(pts.size>1){const p=pair();pts.set(e.pointerId,[e.clientX,e.clientY]);const q=pair();let da=q.a-p.a;da=Math.atan2(Math.sin(da),Math.cos(da));orbit(da,0,p.d/q.d,q.x-p.x,q.y-p.y);return}
   pts.set(e.pointerId,[e.clientX,e.clientY]);

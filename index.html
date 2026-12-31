@@ -26,7 +26,8 @@ table{width:100%;border-collapse:collapse;font-size:14px}td,th{border-bottom:1px
 #tri{position:absolute;left:10px;bottom:10px;background:#000a;padding:6px 12px}
 .wh{position:absolute;right:0;top:50%;width:84px;height:220px;margin-top:-110px;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}#view .wh svg{position:static;width:84px;height:220px;background:none;border-radius:0;display:block}
 #plan{position:absolute;left:10px;right:10px;top:10px;z-index:1;background:#000c;border-radius:10px;padding:6px 6px 6px 12px;display:flex;gap:6px;align-items:center;font-weight:700}#plan>span{flex:1}#plan small{display:block;font-weight:400}#plsave{background:#ffe14a;color:#10231a;font-weight:800}
-#ask{position:absolute;left:10px;right:10px;top:10px;z-index:2;background:#000c;border-radius:10px;padding:6px 6px 6px 12px;font-weight:700}#ask>div{display:flex;gap:8px;align-items:center;justify-content:space-between}#ask>#askgps{margin-top:6px;font-weight:400;font-size:14px}#askgps button{flex:1;padding:8px 4px}#ask>[hidden],#ask>#askgps[hidden]{display:none}#ask small{display:block;font-weight:400}#askok{background:#f4f1e6;color:#10231a;font-weight:800;flex:0 0 64px}
+#drop{position:absolute;left:10px;right:10px;top:10px;z-index:3;background:#000d;border-radius:10px;padding:10px 12px;font-weight:700}#drop small{display:block;font-weight:400}#dropask{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px}#dropask small,#dropre,#dropno{grid-column:1/-1}#dropgo{display:flex;gap:6px;margin-top:8px}#dropgo button{flex:1;padding:8px}#dropok{background:#f4f1e6;color:#10231a;font-weight:800}#drop [hidden],#view #dropask[hidden],#view #dropgo[hidden]{display:none}
+#ask{position:absolute;left:10px;right:10px;top:10px;z-index:2;background:#000c;border-radius:10px;padding:6px 6px 6px 12px;font-weight:700}#ask>div{display:flex;gap:8px;align-items:center;justify-content:space-between}#ask>#askgps{margin-top:6px;font-weight:400;font-size:14px}#askgps button{flex:1;padding:8px 4px}#ask>[hidden],#ask>#askgps[hidden]{display:none}#ask small{display:block;font-weight:400}#askok{background:#f4f1e6;color:#10231a;font-weight:800;flex:0 0 96px}
 .big{font-size:30px;line-height:1.1}
 
 </style></head><body><main>
@@ -48,7 +49,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}td,th{border-bottom:1px
 <section id="play">
  <div class="row"><button id="prev" style="flex:0 0 52px">‹</button><select id="hd" aria-label="Jump to hole"></select><button id="next" style="flex:0 0 52px">›</button></div>
  <div class="row" id="chips"></div>
- <div id="view"><canvas id="c3" aria-label="3D view of the hole. Drag to place your ball"></canvas><svg id="map" role="img" aria-label="Hole sketch" hidden></svg><svg id="ovl" aria-hidden="true"></svg><div id="tag" hidden></div><button id="tri">Plan shot</button><div id="plan" hidden><span><span id="plt"></span><small id="plt2"></small></span><button id="plsave">Save plan</button><button id="plclear">Clear</button></div><div id="wheel" class="wh" role="slider" tabindex="0" aria-label="Club" hidden></div><div id="ask" hidden><div><span><span id="askt" aria-live="polite"></span><small>If not, turn the wheel</small></span><button id="askok">Yes</button></div><div id="askcmp" style="font-weight:400;margin-top:4px" hidden></div><div id="askgps"><span>Ball finished at</span><button id="useF">Finger spot</button><button id="useG">GPS spot</button></div></div>
+ <div id="view"><canvas id="c3" aria-label="3D view of the hole. Drag to place your ball"></canvas><svg id="map" role="img" aria-label="Hole sketch" hidden></svg><svg id="ovl" aria-hidden="true"></svg><div id="tag" hidden></div><button id="tri">Plan shot</button><div id="drop" hidden><div><span id="dropt"></span><small id="dropt2"></small></div><div id="dropask"><button id="dropre"></button><button id="drop1">Drop, +1</button><button id="drop2">Drop, +2</button><button id="dropno">Cancel</button><small>+1 for water or an unplayable lie. +2 if it is lost or out of bounds and you drop by the fairway instead of going back, where the course allows it.</small></div><div id="dropgo" hidden><button id="dropok">Drop here</button><button id="dropgps">Where I am</button><button id="dropback">Cancel</button></div></div><div id="plan" hidden><span><span id="plt"></span><small id="plt2"></small></span><button id="plsave">Save plan</button><button id="plclear">Clear</button></div><div id="wheel" class="wh" role="slider" tabindex="0" aria-label="Club" hidden></div><div id="ask" hidden><div><span><span id="askt" aria-live="polite"></span><small>Turn the wheel to change club</small></span><button id="askok">Log shot</button></div><div id="askcmp" style="font-weight:400;margin-top:4px" hidden></div><div id="askgps"><span>Ball finished at</span><button id="useF">Finger spot</button><button id="useG">GPS spot</button></div></div>
   <div id="track" hidden aria-label="Move along the hole"><i>⚑</i><b></b><i>tee</i></div>
   <div id="stickL" class="stick" hidden aria-label="Move"><b></b></div><div id="stickR" class="stick" hidden aria-label="Look"><b></b></div>
   <button id="ctl" hidden></button></div>
@@ -284,7 +285,7 @@ function draw(h,players,u){const G=geo(h),[px,py]=G.pin,area=(l,c)=>`<polygon po
  return s}
 function render(quiet){const h=S.h,m=$('map'),b=box(h,zoom);$('c3').hidden=!G3;m.toggleAttribute('hidden',!!G3);$('zoom').textContent=zoom?'Whole hole':'Zoom to green';
  $('hd').value=h;
- $('chips').innerHTML='';S.n.forEach((n,p)=>{if(!IN().includes(p))return;const e=document.createElement('button'),sc=score(rec(h,p));e.textContent=n+(sc!=null?' ✓'+sc:'');e.style.borderBottom='5px solid '+COL[p];if(p===S.p)e.className='on';e.onclick=()=>{S.p=p;picked=p;save();render()};$('chips').append(e)});
+ $('chips').innerHTML='';S.n.forEach((n,p)=>{if(!IN().includes(p))return;const e=document.createElement('button'),sc=score(rec(h,p));e.textContent=n+(sc!=null?' ✓'+sc:'');e.style.borderBottom='5px solid '+COL[p];if(p===S.p)e.className='on';e.onclick=()=>{dropOff();S.p=p;picked=p;save();render()};$('chips').append(e)});
  if(G3){if(quiet&&G3.refresh())G3.draw();else G3.sync()}else{m.setAttribute('viewBox',b.join(' '));const r=m.getBoundingClientRect(),u=Math.max(b[2]/(r.width||360),b[3]/(r.height||450))*4;m.innerHTML=draw(h,IN(),u)}
  status();const x=rec();$('putts').value=x.putts??2}
 const m=$('map');
@@ -296,14 +297,25 @@ m.onpointercancel=()=>{drag=null;render()};
 for(let i=0;i<=8;i++)$('putts').add(new Option(i+(i===1?' putt':' putts'),i));
 $('putts').onchange=()=>{const r=rec();if(r.putts!=null){r.putts=+$('putts').value;save();render()}};
 $('done').onclick=()=>putt(+$('putts').value);
-$('undo').onclick=()=>{club.ask=null;const a=(S.hist||[]).pop();if(!a)return;const[h,p,t]=a,r=rec(h,p,true);if(t==='putt')r.putts=null;else if(t==='pen')r.pen=Math.max(0,r.pen-1);else if(t==='move'){if(r.s[a[3]]){r.s[a[3]]=a[4];if(a[5])(S.gw=S.gw||{})[h+'-'+p+'-'+a[3]]=1}}else if(t==='lost'){const q=r.s.at(-1);if(q&&q[2]){r.s[r.s.length-1]=q[2];r.pen=Math.max(0,r.pen-1)}}else{r.s.pop();r.putts=null}S.h=h;S.p=p;S.last='';save();render()};
+$('undo').onclick=()=>{club.ask=null;if(live.drop){dropOff();render();return}const a=(S.hist||[]).pop();if(!a)return;const[h,p,t]=a,r=rec(h,p,true);if(t==='putt')r.putts=null;else if(t==='pen')r.pen=Math.max(0,r.pen-1);else if(t==='move'){if(r.s[a[3]]){r.s[a[3]]=a[4];if(a[5])(S.gw=S.gw||{})[h+'-'+p+'-'+a[3]]=1}}else if(t==='lost'){const q=r.s.at(-1);if(q&&q[2]){r.s[r.s.length-1]=q[2];r.pen=Math.max(0,r.pen-(a[4]||1))}}else{r.s.pop();r.putts=null}S.h=h;S.p=p;S.last='';save();render()};
 // a penalty belongs to whoever has just hit, unless another player's name has been tapped
 let picked=null;
 const penFor=()=>{if(picked!=null)return picked;const a=(S.hist||[]).filter(x=>x[0]===S.h).at(-1);return a&&a[2]!=='putt'?a[1]:S.p};
 $('pen').onclick=()=>{const p=penFor();if(rec(S.h,p).putts!=null)return;rec(S.h,p,true).pen++;(S.hist=S.hist||[]).push([S.h,p,'pen']);S.last=S.n[p]+': penalty';save();render()};
-$('lost').onclick=()=>{const p=penFor(),r=rec(S.h,p),q=r.s.at(-1);if(r.putts!=null||!q||q[2]){S.last=q&&q[2]?'Already back at the previous spot':'Log where it went first, then tap Lost ball';status();return}
- const f=r.s.at(-2)||geo(S.h).tee;r.s[r.s.length-1]=[+(f[0]+.2).toFixed(2),f[1],q];r.pen++;(S.hist=S.hist||[]).push([S.h,p,'lost']);picked=null;S.last=S.n[p]+': lost ball, +1, replaying';S.p=turn();save();render()};
-const go=d=>{triOff();club.ask=null;picked=null;zoom=false;top3=false;$('topv').textContent='Top view';S.h=(S.h+d+18)%18;S.p=turn();S.last='';save();render();if(G3){G3.setFree(false);G3.fly()}};$('zoom').onclick=()=>{zoom=!zoom;render()};$('prev').onclick=()=>go(-1);$('next').onclick=()=>go(1);
+// lost ball: play again from the same spot, or drop. s[i] becomes where the next shot is played from, with [2] where the ball was lost
+$('lost').onclick=()=>{const p=penFor(),r=rec(S.h,p),q=r.s.at(-1);if(r.putts!=null||!q||q[2]){S.last=q&&q[2]?'Already dealt with. Undo to change it':'Log where it went first, then tap Lost ball';status();return}
+ if(club.ask)askDone();triOff();live.drop={p,i:r.s.length-1,q:null,pen:1};dropBar();if(G3)G3.draw()};
+const dropFrom=()=>{const d=live.drop;return d.i?rec(S.h,d.p).s[d.i-1]:geo(S.h).tee};
+function dropBar(){const d=live.drop;$('drop').hidden=!d;$('tri').hidden=!!d;if(!d)return;const n=S.n[d.p]==='Me'?'Your':S.n[d.p]+"'s",pl=!!d.q;$('dropt').textContent=pl?'Drag the ball to where you will drop':n+' ball is lost';
+ $('dropt2').textContent=pl?`${Math.round(dist(d.q,geo(S.h).pin))} yd to the pin, +${d.pen} penalty`:'How are you playing on?';$('dropask').hidden=pl;$('dropgo').hidden=!pl;$('dropre').textContent=(d.i?'Hit again from the same spot':'Re-tee')+', +1';$('dropgps').hidden=!live.on||!gpsGood()}
+function dropEnd(q,pen){const d=live.drop,r=rec(S.h,d.p,true),was=r.s[d.i];if(!was)return;const lost=was.slice(0,2);r.s[d.i]=[+q[0].toFixed(2),+q[1].toFixed(2),lost];r.pen+=pen;if(S.gw)delete S.gw[S.h+'-'+d.p+'-'+d.i];(S.hist=S.hist||[]).push([S.h,d.p,'lost',d.i,pen]);
+ const re=dist(q,dropFrom())<1;S.last=`${S.n[d.p]}: lost ball, +${pen}, ${re?(d.i?'playing again':'back to the tee'):'dropped '+Math.round(dist(q,geo(S.h).pin))+' yd out'}`;dropOff();picked=null;S.p=turn();save();render()}
+function dropOff(){if(live.drop&&live.drop.top!=null){top3=live.drop.top;$('topv').textContent=top3?'3D view':'Top view'}live.drop=null;dropBar()}
+$('dropre').onclick=()=>{const f=dropFrom();dropEnd([f[0]+.2,f[1]],1)};
+const dropPick=pen=>{const d=live.drop;d.pen=pen;d.top=top3;d.q=rec(S.h,d.p).s[d.i].slice(0,2);S.p=picked=d.p;top3=true;$('topv').textContent='3D view';dropBar();if(G3)G3.setFree(false);render()};
+$('drop1').onclick=()=>dropPick(1);$('drop2').onclick=()=>dropPick(2);$('dropno').onclick=()=>{dropOff();render()};
+$('dropok').onclick=()=>dropEnd(live.drop.q,live.drop.pen);$('dropgps').onclick=()=>{if(gpsGood()){live.drop.q=live.fix.q.slice();dropBar();if(G3)G3.draw()}};$('dropback').onclick=()=>{dropOff();render()};
+const go=d=>{triOff();dropOff();club.ask=null;picked=null;zoom=false;top3=false;$('topv').textContent='Top view';S.h=(S.h+d+18)%18;S.p=turn();S.last='';save();render();if(G3){G3.setFree(false);G3.fly()}};$('zoom').onclick=()=>{zoom=!zoom;render()};$('prev').onclick=()=>go(-1);$('next').onclick=()=>go(1);
 PAR.forEach((p,i)=>$('hd').add(new Option(`Hole ${i+1} · par ${p} · ${Y[i]} yd`,i)));$('hd').onchange=()=>go(+$('hd').value-S.h);
 const labs=[],relabel=()=>labs.forEach(f=>f());
 S.n.forEach((n,p)=>{const w=document.createElement('div');w.className='row';const i=document.createElement('input');i.value=n;i.maxLength=20;i.setAttribute('aria-label','Player '+(p+1));i.style.margin='3px';i.oninput=()=>{S.n[p]=i.value;save();render()};
@@ -320,23 +332,7 @@ function planSum(p){const all=planned(p);if(!all.length)return null;const mean=l
 const planLine=r=>`${r.n} planned shot${r.n>1?'s':''}, finishing ${r.gap} yd from the plan on average. Usually: ${r.len}, ${r.dir}.`;
 function planTable(p){const s=planSum(p);return s?`<h3 style="font-size:15px;margin:10px 0 2px">Against your plans</h3><p style="margin:2px 0">${planLine(s.all)}</p>${s.clubs.length?`<table><tr><th>Club</th><th>Plans</th><th>Average gap</th><th>Length</th><th>Line</th></tr>${s.clubs.map(r=>`<tr><td>${r.name}</td><td>${r.n}</td><td>${r.gap}</td><td>${r.len}</td><td>${r.dir}</td></tr>`).join('')}</table>`:''}`:''}
 const planText=p=>{const s=planSum(p);return s?`Against your plans (yards)\n${planLine(s.all)}\n${s.clubs.map(r=>`${r.name}: ${r.n} plans, average gap ${r.gap}, ${r.len}, ${r.dir}\n`).join('')}`:''};
-function report(){const out=$('out');out.innerHTML='';text='Downshire report\n';
- S.n.forEach((n,p)=>{let tot=0,par=0,held=0,putts=0,tee=[],rows='',maps='',lines=[];const plans=Object.fromEntries(planned(p).map(c=>[c.k,cmpText(c.k)]));
-  for(let h=0;h<18;h++){const r=rec(h,p);if(!r.s.length&&r.putts==null)continue;let from=geo(h).tee;
-   const d=r.s.map((to,i)=>{const q=shot(h,from,to[2]||to);from=to;if(!i&&PAR[h]>3)tee.push(q);const c=clubOf(h,p,i);return`${c?c.name+' ':''}${q.yd} yd (${side(q.off)}${to[2]?', lost':''})`}).join(', '),pl=r.s.map((_,i)=>plans[h+'-'+p+'-'+i]).map((t,i)=>t?`Shot ${i+1}: ${t}`:'').filter(Boolean);
-   const sc=score(r);if(sc!=null){tot+=sc;par+=PAR[h];held++;putts+=r.putts}
-   rows+=`<tr><td>${h+1}</td><td>${PAR[h]}</td><td>${sc??'–'}</td><td>${d}${r.pen?' +'+r.pen+' pen':''}${pl.map(t=>`<br><small>${t}</small>`).join('')}</td></tr>`;
-   lines.push(`H${h+1} (par ${PAR[h]}) score ${sc??'-'}: ${d}${pl.map(t=>'\n   '+t).join('')}`);
-   maps+=`<div><small>Hole ${h+1}</small><svg viewBox="${box(h).join(' ')}" style="height:180px">${draw(h,[p],box(h)[3]/180*3)}</svg></div>`}
-  if(!rows)return;
-  const avg=a=>Math.round(a.reduce((x,y)=>x+y,0)/a.length);
-  let sum=held?`${tot} strokes over ${held} hole${held===1?'':'s'} (${tot-par>=0?'+':''}${tot-par}), ${putts} putts. `:'No holes finished yet. ';
-  if(tee.length)sum+=`Tee shots (par 4/5): average ${avg(tee.map(q=>q.yd))} yd; ${tee.filter(q=>q.off>=5).length} right, ${tee.filter(q=>q.off<=-5).length} left, ${tee.filter(q=>Math.abs(q.off)<5).length} on line.`;
-  const d=document.createElement('div');d.innerHTML=`<h2></h2><p>${sum}</p><table><tr><th>Hole</th><th>Par</th><th>Score</th><th>Shots</th></tr>${rows}</table>${clubTable(p)}${planTable(p)}<div class="minis">${maps}</div>`;d.querySelector('h2').textContent=n;d.querySelector('h2').style.color=COL[p];out.append(d);
-  const cl=clubLines(p);text+=`\n${n}: ${sum}\n${lines.join('\n')}\n${cl?'By club (yards)\n'+cl+'\n':''}${planText(p)}`});
- if(!out.children.length)out.textContent='No shots logged yet.'}
-
-function tab(r){$('play').hidden=!!r;$('rep').hidden=r!==true;$('fam').hidden=r!=='fam';$('prof').hidden=r!=='prof';$('tProf').className=r==='prof'?'on':'';$('tRep').className=r===true?'on':'';$('tPlay').className=r?'':'on';$('tFam').className=r==='fam'?'on':'';if(r===true)report();else if(!r)render()}
+function tab(r){$('play').hidden=!!r;$('rep').hidden=r!==true;$('fam').hidden=r!=='fam';$('prof').hidden=r!=='prof';$('tProf').className=r==='prof'?'on':'';$('tRep').className=r===true?'on':'';$('tPlay').className=r?'':'on';$('tFam').className=r==='fam'?'on':'';if(r===true){report();repEnd()}else if(!r)render()}
 $('tPlay').onclick=()=>tab(false);$('tRep').onclick=()=>tab(true);
 $('copy').onclick=()=>{navigator.clipboard.writeText(text).then(()=>$('copy').textContent='Copied').catch(()=>$('copy').textContent='Copy blocked')};
 // ---- turn order: everyone tees off, then furthest from the pin plays ----
@@ -361,7 +357,7 @@ function status(){const h=S.h,r=rec(),G=geo(h),q=r.s.at(-1),n=S.n[S.p].replace(/
 // Supabase project address and its publishable key (made to be public; the database only opens up to three functions).
 const SB={url:'https://fcknmvppmewhuseoqorm.supabase.co',key:'sb_publishable_94pHK9jc-TbgrRp3xIZZFw_GKTYOkcJ'};
 // ---- live distances: GPS, the planning ball, and the dotted line while you drag ----
-const live={on:false,fix:null,err:'',watch:null,past:[],tri:false,mid:null,key:'',drag:null,aim:null};
+const live={on:false,fix:null,err:'',watch:null,past:[],tri:false,mid:null,key:'',drag:null,aim:null,drop:null};
 // Claude shows artifacts in a frame that blocks location, so GPS is offered only when the page is opened at its own secure address
 const CANGPS=window.self===window.top&&window.isSecureContext&&'geolocation'in navigator;
 const ballAt=()=>rec().s.at(-1)||geo(S.h).tee;
@@ -398,11 +394,12 @@ const gpsGood=()=>live.fix&&live.fix.acc<=20&&Date.now()-live.fix.t<30000&&offHo
 function moveBall(k){const x=spot(k);if(!x.q||x.q[2]||x.h!==S.h||!gpsGood())return false;const q=live.fix.q.map(v=>+v.toFixed(1));(S.hist=S.hist||[]).push([x.h,x.p,'move',x.i,x.q,(S.gw||{})[k]?1:0]);x.r.s[x.i]=q;if(S.sty&&Math.abs(dist(x.from,q)-dist(x.from,x.q))>.12*dist(x.from,q))delete S.sty[k];if(S.gw)delete S.gw[k];
  const v=shot(x.h,x.from,q);S.last=`${S.n[x.p]}: ${v.yd} yd by GPS, ${side(v.off)}`+(cmp(k)?'. '+cmpText(k):'');picked=null;S.p=turn();save();render();return true}
 const waits=()=>Object.keys(S.gw||{}).filter(k=>{const x=spot(k);return x.h===S.h&&x.q&&!x.q[2]&&x.r.putts==null});
-function askSpot(){const k=club.ask,g=!!(S.gw||{})[k];$('askgps').hidden=!CANGPS||club.gps===k;$('useF').className=g?'':'on';$('useG').className=g?'on':''}
-$('useF').onclick=()=>{if(club.ask&&S.gw)delete S.gw[club.ask];save();askSpot();liveText()};
-$('useG').onclick=()=>{const k=club.ask;if(!k)return;(S.gw=S.gw||{})[k]=1;if(!live.on)gpsOn(true);save();
- // already standing at the ball: take it now
- if(gpsGood()&&dist(live.fix.q,spot(k).from)>25){moveBall(k);club.ask=k;render()}askSpot();liveText()};
+// finger or GPS is only a choice until Log shot is tapped, so nothing starts, asks or moves while the bar is open. The last choice is remembered
+function askSpot(){const k=club.ask,gpsPick=!!S.useG;$('askgps').hidden=!CANGPS||club.gps===k;$('useF').className=gpsPick?'':'on';$('useG').className=gpsPick?'on':'';$('useF').setAttribute('aria-pressed',!gpsPick);$('useG').setAttribute('aria-pressed',gpsPick)}
+$('useF').onclick=()=>{S.useG=0;save();askSpot()};$('useG').onclick=()=>{S.useG=1;save();askSpot()};
+function logShot(){const k=club.ask;askDone();if(!k||!(S.gw||{})[k]){render();return}
+ // already standing at the ball: take it now, otherwise the button under the map waits for you
+ if(gpsGood()&&dist(live.fix.q,spot(k).from)>25)moveBall(k);else{render();if(!live.on)gpsOn(true)}}
 function fixText(){const w=waits(),own=x=>S.n[x.p]==='Me'?'My':S.n[x.p]+"'s",box=$('fixes'),good=gpsGood();
  const last=S.d[S.h+'-'+S.p],k=last&&last.s.length?S.h+'-'+S.p+'-'+(last.s.length-1):null,list=w.map(k=>[k,1]);if(live.on&&good&&k&&!w.includes(k)&&last.putts==null&&!last.s.at(-1)[2]&&!onGreen(S.h,last.s.at(-1))&&dist(live.fix.q,last.s.at(-1))>5)list.push([k,0]);
  const sig=JSON.stringify([list,good,S.n,live.on]);if(box.dataset.k===sig)return;box.dataset.k=sig;box.innerHTML='';
@@ -421,6 +418,8 @@ $('plclear').onclick=()=>{if(S.plan)delete S.plan[shotKey()];triOff();save();ren
 const triOff=()=>{if(live.tri)club.pick=null;live.tri=false;live.mid=null;$('tri').hidden=false;$('plan').hidden=true};
 // drawn over the 3D view after every frame; at(p) turns a map point into screen pixels, or null if it is behind the camera
 function overlay(at,w,h){let s='';const pill=(x,y,t)=>`<g transform="translate(${Math.max(30,Math.min(w-30,x))} ${Math.max(18,Math.min(h-18,y))})"><rect x="-27" y="-15" width="54" height="30" rx="15" fill="#000c"/><text text-anchor="middle" y="6" fill="#fff" font-size="17" font-weight="700">${t}</text></g>`;
+ if(live.drop&&live.drop.q&&rec(S.h,live.drop.p).s[live.drop.i]){const d=live.drop,w0=at(rec(S.h,d.p).s[d.i]),b=at(d.q),c=at(geo(S.h).pin);if(w0)s+=`<path d="M${w0[0]-8} ${w0[1]-8}l16 16m0-16l-16 16" stroke="#000" stroke-width="7"/><path d="M${w0[0]-8} ${w0[1]-8}l16 16m0-16l-16 16" stroke="#ff6b5e" stroke-width="4"/>`;
+  if(b&&c)s+=`<path d="M${b}L${c}" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-dasharray="0 9"/>`;if(b)s+=`<circle cx="${b[0]}" cy="${b[1]}" r="21" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="6"/><circle cx="${b[0]}" cy="${b[1]}" r="11" fill="${COL[d.p]}" stroke="#000" stroke-width="2"/>`+pill(b[0]+(b[0]>w-110?-52:52),b[1],Math.round(dist(d.q,geo(S.h).pin)))}
  const dots=(u,v,col='#fff')=>u&&v?`<path d="M${u}L${v}" stroke="#000" stroke-opacity=".5" stroke-width="5" stroke-linecap="round" stroke-dasharray="0 9"/><path d="M${u}L${v}" stroke="${col}" stroke-width="3" stroke-linecap="round" stroke-dasharray="0 9"/>`:'',yellow=(b,on)=>`<circle cx="${b[0]}" cy="${b[1]}" r="${on?19:11}" fill="none" stroke="#ffe14a" stroke-opacity=".55" stroke-width="${on?7:3}"/><circle cx="${b[0]}" cy="${b[1]}" r="${on?11:4}" fill="#ffe14a" stroke="#000" stroke-width="2"/>`;
  if(live.tri&&rec().putts==null){const f=ballAt(),m=triPoint(),p=geo(S.h).pin,b=at(m),c=at(p);$('plt').textContent=`${clubName(clubNow())}, ${Math.round(dist(f,m))} yd`;$('plt2').textContent=dist(m,p)<4?'to the middle of the green':`leaves ${Math.round(dist(m,p))} to the pin`;
   if(b){s+=dots(b,c,'#ffe14a')+yellow(b,true)}}
@@ -451,7 +450,7 @@ const shotKey=()=>S.h+'-'+S.p+'-'+rec().s.length;
 function clubNow(){if(club.key!==shotKey()){club.key=shotKey();club.pick=null}
  if(club.ask)return(S.clb||{})[club.ask]||clubFor(100);
  const pl=planNow();if(!club.pick&&!live.tri&&pl&&pl.c)return pl.c;if(!club.pick&&!live.tri&&onTee())return teeClub(S.h,S.p);return club.pick||clubFor(live.tri?dist(ballAt(),triPoint()):live.aim?dist(ballAt(),live.aim):dist(ballAt(),geo(S.h).pin))}
-const bandsOn=()=>!club.ask&&rec().putts==null&&(live.tri||!!live.aim||Date.now()-club.touch<3500);
+const bandsOn=()=>!club.ask&&!live.drop&&rec().putts==null&&(live.tri||!!live.aim||Date.now()-club.touch<3500);
 // called by commit(): remember the club, then ask
 function logClub(h,p,i,d){const k=h+'-'+p+'-'+i;(S.clb=S.clb||{})[k]=club.key===k&&club.pick?club.pick:((S.plan||{})[k]||{}).c||(i?clubFor(d,p,false):teeClub(h,p));club.ask=k;club.pick=null;club.touch=0}
 // planned against actual: along the planned line, then across it
@@ -470,22 +469,22 @@ function strike(k){const c=cmp(k);if(!c||c.plan<5)return null;const x=spot(k),q=
   word:{pure:'',heavy:'A touch heavy',toe:'Out of the toe',chunk:'Chunked it',duff:'Duffed it',top:'Topped it',thin:'Thinned it',flier:'Caught a flier'}[kind]}}
 function cmpText(k){const c=cmp(k);if(!c)return'';const a=[],t=strike(k);if(Math.abs(c.along)>2)a.push(Math.abs(c.along)+(c.along>0?' long':' short'));if(Math.abs(c.side)>2)a.push(Math.abs(c.side)+(c.side>0?' right':' left'));
  let w=t?[t.word,t.side].filter(Boolean).join(' and '):'';if(w)w=w[0].toUpperCase()+w.slice(1)+'. ';return`${w}Plan ${c.plan}, hit ${c.act}: ${a.length?a.join(', '):'spot on'}`}
-function askDone(){club.ask=null;wheel();if(G3&&G3.busy&&!G3.busy()&&G3.refresh())G3.draw()}
-function wheel(){const el=$('wheel'),off=!G3||(G3.isFree&&G3.isFree())||rec().putts!=null&&!club.ask;el.hidden=!!off;$('ask').hidden=!club.ask||!!off;if(off)return;
+function askDone(){const k=club.ask;if(k&&S.useG&&CANGPS&&club.gps!==k){const x=spot(k);if(x.q&&!x.q[2]&&x.r.putts==null)(S.gw=S.gw||{})[k]=1}save();club.ask=null;wheel();if(G3&&G3.busy&&!G3.busy()&&G3.refresh())G3.draw()}
+function wheel(){const el=$('wheel'),off=!G3||live.drop||(G3.isFree&&G3.isFree())||rec().putts!=null&&!club.ask;el.hidden=!!off;$('ask').hidden=!club.ask||!!off;if(off)return;
  const p=club.ask?+club.ask.split('-')[1]:S.p,b=bag(p),id=clubNow();let s=Math.max(0,b.findIndex(c=>c.id===id));club.at=s;
  const key=[p,id,club.pick,club.ask,club.ask?cmpText(club.ask):'',b.map(c=>c.id+c.yd)].join();if(el.dataset.k===key)return;el.dataset.k=key;
  el.innerHTML='<svg viewBox="0 0 84 220" aria-hidden="true"><circle cx="112" cy="110" r="108" fill="#000" fill-opacity=".55"/>'+b.map((c,i)=>{const a=(i-s)*19*Math.PI/180;if(Math.abs(i-s)>4)return'';const x=112-84*Math.cos(a),y=110+84*Math.sin(a)*1.12,on=i===s;return`<circle cx="${x}" cy="${y}" r="${on?21:13}" fill="${c.col}" fill-opacity="${on?1:.85-.12*Math.abs(i-s)}"${on?` stroke="#fff" stroke-width="${club.pick?4:2}"`:''}/><text x="${x}" y="${y+(on?1:4)}" text-anchor="middle" font-size="${on?16:11}" font-weight="800" fill="#10231a">${c.id}</text>${on?`<text x="${x}" y="${y+13}" text-anchor="middle" font-size="10" font-weight="700" fill="#10231a">${c.yd}</text>`:''}`}).join('')+'</svg>';
  el.setAttribute('aria-valuetext',clubName(id));
- if(club.ask){const who=S.n[p];$('askt').textContent=(who==='Me'?'You':who)+' hit '+clubName(id)+'?';const sn=(S.sty||{})[club.ask],ct=cmp(club.ask)?cmpText(club.ask):sn&&sn!=='Auto'?sn:'';$('askcmp').textContent=ct;$('askcmp').hidden=!ct;askSpot();}}
+ if(club.ask){const who=S.n[p];$('askt').textContent=who+' · '+clubName(id);const sn=(S.sty||{})[club.ask],ct=cmp(club.ask)?cmpText(club.ask):sn&&sn!=='Auto'?sn:'';$('askcmp').textContent=ct;$('askcmp').hidden=!ct;askSpot();}}
 function setClub(id){if(club.ask){(S.clb=S.clb||{})[club.ask]=id;save()}else{clubNow();if(live.tri)planClub(id);club.pick=id;club.touch=Date.now();clearTimeout(club.t);club.t=setTimeout(()=>{if(G3&&!live.aim)G3.draw()},3600)}wheel();if(G3&&!live.aim){if(live.tri)G3.refresh();G3.draw()}}
 {const el=$('wheel');let id=null,y=0,at=0,moved=false;
  const b=()=>bag(club.ask?+club.ask.split('-')[1]:S.p),go2=i=>{const l=b(),c=l[Math.max(0,Math.min(l.length-1,i))];if(c&&c.id!==clubNow())setClub(c.id)};
  el.onpointerdown=e=>{id=e.pointerId;el.setPointerCapture(id);y=e.clientY;at=club.at||0;moved=false;if(!club.ask){club.touch=Date.now();if(G3)G3.draw()}};
  el.onpointermove=e=>{if(e.pointerId!==id)return;const n=Math.round((y-e.clientY)/24);if(n)moved=true;if(moved)go2(at+n)};
- el.onpointerup=e=>{if(e.pointerId!==id)return;id=null;if(!moved){const r=el.getBoundingClientRect();const n=Math.round((e.clientY-r.top-r.height/2)/(r.height/7.6));if(n)go2(at+n);else if(club.ask)askDone();else if(club.pick&&!live.tri){club.pick=null;wheel();if(G3)G3.draw()}}};
+ el.onpointerup=e=>{if(e.pointerId!==id)return;id=null;if(!moved){const r=el.getBoundingClientRect();const n=Math.round((e.clientY-r.top-r.height/2)/(r.height/7.6));if(n)go2(at+n);else if(!club.ask&&club.pick&&!live.tri){club.pick=null;wheel();if(G3)G3.draw()}}};
  el.onpointercancel=()=>id=null;
  el.onkeydown=e=>{const d={ArrowUp:-1,ArrowDown:1}[e.key];if(d){e.preventDefault();go2((club.at||0)+d)}};
- $('askok').onclick=askDone}
+ $('askok').onclick=logShot}
 // ---- clubs: averages from logged shots, and the editor for each player's bag ----
 const clubOf=(h,p,i)=>CLUBS.find(c=>c.id===(S.clb||{})[h+'-'+p+'-'+i]);
 // full shots only: a lost ball, or anything started within 40 yd of the pin, says nothing about how far a club goes
@@ -523,6 +522,218 @@ $('profback').onclick=()=>profile(bagP,1);
 $('profsave').onclick=()=>{(S.prof=S.prof||{})[bagP]=1;save();if(isMine())tab(false);else profile(bagP,3)};
 $('profplay').onclick=()=>tab(false);$('tProf').onclick=()=>profile();
 $('profskip').onclick=()=>{S.skip=1;save();tab(false)};
+// ---- the story of a hole: a few plain sentences per player, built only from what was logged ----
+const lieBox=new Map();
+function lieNear(l,q,m){let b=lieBox.get(l);if(!b){const x=l.map(p=>p[0]),y=l.map(p=>p[1]);lieBox.set(l,b=[Math.min(...x),Math.max(...x),Math.min(...y),Math.max(...y)])}
+ return q[0]>=b[0]-m&&q[0]<=b[1]+m&&q[1]>=b[2]-m&&q[1]<=b[3]+m&&(inside(q,l)||m>0&&edged(q,l)<=m)}
+// where a ball is lying. `on` is the hole number (1 to 18) when it is on somebody else's fairway, green or sand
+function lie(h,q){const G=geo(h);if(lieNear(G.green,q,0))return{k:'green'};
+ for(let o=0;o<18;o++){const n=(h+o)%18;if(geo(n).bunk.some(b=>lieNear(b,q,.7)))return{k:'bunker',...(n===h?{}:{on:n+1})}}
+ for(let n=0;n<18;n++)if(geo(n).water.some(w=>lieNear(w,q,0)))return{k:'water'};
+ if(lieNear(G.green,q,4))return{k:'fringe'};
+ if(dist(q,G.tee)<8)return{k:'tee'};
+ if(G.fws.some(f=>lieNear(f,q,1)))return{k:'fairway'};
+ for(let n=0;n<18;n++)if(n!==h){const B=geo(n);if(lieNear(B.green,q,0))return{k:'green',on:n+1};if(B.fws.some(f=>lieNear(f,q,0)))return{k:'fairway',on:n+1}}
+ for(let n=0;n<18;n++)for(const a of geo(n).trees)if(a[2]!=='f'&&a[2]!=='s'&&Math.abs(a[0]-q[0])<7&&Math.abs(a[1]-q[1])<7&&Math.hypot(a[0]-q[0],a[1]-q[1])<Math.min(7,a[3]*.32))return{k:'trees'};
+ return{k:'rough'}}
+const STORY={
+ ace:['A hole in one. {N} can stop now.','Hole in one. No notes.','One shot, in the hole. The bar is that way.'],
+ holed:['{N} holed {it} and left the putter in the bag.','{It} went in. No putter required.','{It} dropped, which saves on putting.','{N} holed out with {it}. Lovely stuff.'],
+ lost:['{It} was lost, so it was back to play another.','{It} is still out there somewhere. {N} played again from the same spot.','{It} was lost, and the replay came with a penalty.','{N} lost {it} and reloaded.','A lost ball with {it}, then the same shot again.'],
+ lostdrop:['{It} was lost, so {N} took a drop.','{N} lost {it} and dropped another, {l} yards from the pin.','A lost ball with {it}, and a drop {l} yards out.','{It} was not found. A drop, a penalty, and on.'],
+ wetdrop:['{It} found the water. {N} took a drop {l} yards out.','{It} went for a swim, so out came another ball for the drop.','Water for {it}, then a drop {l} yards from the pin.'],
+ wet:['{It} found the water, and it was back to play another.','{It} went for a swim. {N} played again from the same spot.','{N} put {it} in the water and reloaded.','Water for {it}, then the same shot again.'],
+ lostN:['{n} balls went missing or wet on this one.','{n} balls down before this hole was finished with.','{n} balls gone. A generous donation to the course.'],
+ water:['{It} found the water.','{It} went for a swim.','{N} put {it} in the water.','{It} finished wet.'],
+ sandout:['{It} found {b}, but it came out first time{to}.','{It} went into {b} and {N} got out at the first go{to}.','Sand for {it}, then out in one{to}.','{N} visited {b} with {it} and left promptly{to}.'],
+ sandstay:['{It} found {b} and it took {n} shots to get out.','{N} put {it} in {b}, then needed {n} goes to leave.','{It} went into {b}. {n2} shots later, daylight.','It took {n} shots to escape {b} after {it} went in.'],
+ sandin:['{It} found {b}, and there is still work to do in there.','{It} went into {b} and is not out yet, despite an attempt.'],
+ sandnow:['{It} is sitting in {b}.','{It} found {b}. Rake at the ready.','The next one is out of {b}, courtesy of {it}.'],
+ sandend:['{It} finished in {b}.','{It} found {b}.','{N} put {it} in {b}.'],
+ other:['{It} finished on the {o}, which is a different hole.','{It} ended up on the {o}. Wrong hole.','{N} sent {it} onto the {o}.','{It} paid a visit to the {o}.','{N} played part of this one from the {o}, thanks to {it}.'],
+ top:['{It} was planned at {a} and topped {b}.','{N} planned {a} with {it} and topped it {b}.','{It} was topped: {b} yards of a planned {a}.','Plan: {a}. Result: a topped {b} with {it}.'],
+ duff:['{It} was planned at {a} and duffed {b}.','{N} planned {a} with {it} and duffed it {b}.','Plan: {a}. Result: a duffed {b} with {it}.','{It} was duffed: {b} yards of a planned {a}.'],
+ chunk:['{It} was chunked, {b} yards of a planned {a}.','{N} planned {a} with {it} and chunked it {b}.','{It} was chunky: planned {a}, went {b}.','Plan: {a}. Result: a chunked {b} with {it}.'],
+ thin:['{It} was thinned {b} yards when {a} was the plan.','{N} planned {a} with {it} and thinned it {b}.','{It} came out thin and went {b}, not the planned {a}.'],
+ flier:['{It} was a flier: {b} yards against a planned {a}.','{N} planned {a} with {it} and got {b} out of it.'],
+ plan:['{It} went where it was planned, {g}.','{N} called {it} and hit it, {g}.','{It} did as it was told, finishing {g}.','Planned {a} with {it}, hit {b}. As advertised.'],
+ over:['{It} went over the green, {l} yards past the pin.','{It} was too much: over the back, {l} yards from the pin.','{N} flew past the target with {it}, {l} yards beyond the pin.','{It} finished over the green, {l} yards past the flag.'],
+ fairoff:['From the fairway, {it} went {o} yards {s} into the {w}.','{N} had the fairway, then sent {it} {o} yards {s} into the {w}.','Nicely placed on the fairway, until {it} went {o} yards {s} into the {w}.','{It} left the fairway for the {w}, {o} yards {s}.','A good fairway lie went begging: {it} finished {o} yards {s} in the {w}.'],
+ teeoff:['{It} finished {o} yards {s}, in the {w}.','{N} sent {it} {o} yards {s} into the {w}.','{It} went exploring, {o} yards {s} in the {w}.','{It} was {o} yards {s} of the line, in the {w}.'],
+ wide:['{It} drifted {o} yards {s}, into the {w}.','{It} finished {o} yards {s} in the {w}.','{N} missed {o} yards {s} with {it}, into the {w}.'],
+ stub:['{It} went {b} yards. Not the plan, presumably.','{It} travelled {b} yards, which is not many.','{N} got {b} yards out of {it}.','{b} yards was all {it} managed.'],
+ nudge:['{It} moved it {b} yards.','{It} only went {b} yards.','{N} advanced the ball {b} yards with {it}.','Just {b} yards came of {it}.'],
+ long:['{It} went {b} yards, {x} past the usual number.','{N} got hold of {it}: {b} yards, {x} more than usual.','{b} yards with {it}, {x} more than that club is meant to go.','{It} was a proper one, {b} yards.'],
+ close:['{It} finished about {l} from the pin.','{N} put {it} about {l} from the flag.','{It} was a beauty, about {l} from the pin.','{It} stopped about {l} away. Very tidy.','About {l} from the pin with {it}. More of those.'],
+ updown:['Up and down from {d} yards.','A chip and a putt from {d} yards tidied it up.','{N} got up and down from {d} yards.','Missed the green, saved it from {d} yards with one putt.'],
+ sandsave:['Out of the sand and in with one putt.','{N} got up and down out of the sand.','Bunker, one putt, no harm done.'],
+ bomb:['The first putt went in from about {d} yards.','{N} holed a putt of about {d} yards.','One putt, from about {d} yards. Outrageous.','Then in from about {d} yards with the putter.'],
+ one:['One putt finished it.','{N} needed one putt.','Just the one putt.','A single putt did the job.'],
+ three:['Three putts, unfortunately.','{N} took three putts.','Three putts, and the less said the better.','The green asked for three putts.','Three putts to finish.'],
+ many:['{n} putts. Moving on.','{N} took {n2} putts.','{n} putts, which is plenty.'],
+ gir:['On the green in {n}, as the card intended.','{N} was on the green in regulation.','Green reached in {n}, right on schedule.','On in {n}, by the book.'],
+ fair:['{It} found the fairway, {b} yards out.','{It} went {b} yards down the fairway.','{N} hit the fairway with {it}.','Fairway found with {it}, {b} yards.'],
+ plain:['{It} went {b} yards and left {l}.','{b} yards with {it}, leaving {l}.','{N} hit {it} {b} yards, with {l} left.','{It} covered {b} yards, {l} to go.'],
+ pen:['{n} on the card too.','Add {n2}.','{n} went on as well.'],
+ good:['{p}{S}: {v}. Very good.','{p}{S}, a {v}, and well earned.','{p}{S}: {v}. Drinks are on somebody else.'],
+ par:['{p}Par {v}.','{p}A par, thank you very much.','{p}In for par.','{p}Par, and on to the next.','{p}{V} for a par.'],
+ bogey:['{p}Bogey {v}.','{p}A bogey, no great harm.','{p}{V} for a bogey.','{p}In for a bogey {v}.','{p}One over, bogey.'],
+ dbl:['{p}Double bogey {v}.','{p}{V}, a double.','{p}A double bogey, {v}.','{p}In for a double.','{p}{V} for a double bogey.'],
+ big:['{p}{V} on the card, {o} over.','{p}{O} over, with {v}.','{p}That made {v}, {o} over, and best left here.','{p}{V}. Onwards.','{p}{O} over, {v} in all.'],
+ going:['{G} so far, {l} yards from the pin, {w}.','{G} played, {l} yards still to go, {w}.','Now {w} after {g}, {l} yards out.'],
+ ongreen:['On the green after {g}, putts to come.','{G} to reach the green. Putter next.','Putting next, after {g}.']};
+const storyMemo=new Map();
+function story(h,p){const r=rec(h,p),who=String(S.n[p]||'').trim()||'Player '+(p+1),you=who==='Me';if(!r.s.length)return r.putts==null?'':`${r.putts+r.pen} on the card, with no shots logged.`;
+ const key=JSON.stringify([who,r,r.s.map((_,i)=>[(S.clb||{})[h+'-'+p+'-'+i],(S.plan||{})[h+'-'+p+'-'+i]]),(S.bag||{})[p],(S.hcp||{})[p]]),was=storyMemo.get(h+'-'+p);if(was&&was[0]===key)return was[1];
+ const t=storyWrite(h,p,r,who,you);storyMemo.set(h+'-'+p,[key,t]);return t}
+function storyWrite(h,p,r,who,you){const G=geo(h),par=PAR[h],done=r.putts!=null,F=[],N=['no','one','two','three','four','five','six','seven','eight','nine','ten'],num=n=>N[n]||String(n),cap=s=>s?s[0].toUpperCase()+s.slice(1):s,yd=n=>n===1?'a yard':n+' yards';
+ const th=n=>n+(n%100>10&&n%100<14?'th':['th','st','nd','rd'][n%10]||'th'),ords=['','second','third','fourth','fifth','sixth','seventh','eighth','ninth','tenth'],B=bag(p),lostN=r.s.filter(q=>q[2]).length;
+ // s[i][2] is where a lost ball went; s[i] itself is then the replay spot or the drop
+ const X=r.s.map((q,i)=>{const from=i?r.s[i-1]:G.tee,to=q[2]||q,k=h+'-'+p+'-'+i,club=(S.clb||{})[k],v=shot(h,from,to);return{i,k,from,to,lost:!!q[2],drop:!!q[2]&&dist(q,from)>1,rest:Math.round(dist(q,G.pin)),club,d:v.yd,off:v.off,left:Math.round(dist(to,G.pin)),was:Math.round(dist(from,G.pin)),lie:lie(h,to)}});
+ X.forEach((x,i)=>{const b=X[i-1];x.start=!i?{k:'tee'}:!b.lost?b.lie:b.drop?lie(h,r.s[i-1]):b.start});
+ const last=X.at(-1),side=x=>x.off>0?'right':'left',wood=l=>l.k==='trees'?'trees':'rough',cn=x=>clubName(x.club).toLowerCase(),drops=X.some(x=>x.drop);
+ const it=x=>!x.i?(x.club==='D'&&par>3?'the drive':'the tee shot'):!lostN&&!r.pen&&ords[x.i]&&(x.i%2||!cn(x))?`the ${ords[x.i]} shot`:cn(x)?`the ${cn(x)} from ${x.was}`:`the shot from ${yd(x.was)}`;
+ const add=(rank,i,g,v={},uses=[i])=>F.push({rank,i,g,v:{...(X[i]?{it:it(X[i])}:{}),...v},uses});
+ const sand=l=>l.on?`a bunker on the ${th(l.on)}`:'a bunker',holedOut=done&&r.putts===0&&!last.lost;
+ if(holedOut){if(X.length===1&&!r.pen)add(100,0,'ace');else if(last.start.k!=='green'||last.start.on)add(98,last.i,'holed')}
+ if(lostN>1)add(97,X.findIndex(x=>x.lost),'lostN',{n:cap(num(lostN))},X.filter(x=>x.lost).map(x=>x.i));
+ const past=x=>{const u=[G.pin[0]-x.from[0],G.pin[1]-x.from[1]],n=Math.hypot(...u)||1,al=q=>((q[0]-x.from[0])*u[0]+(q[1]-x.from[1])*u[1])/n,ac=Math.abs((x.to[0]-x.from[0])*u[1]-(x.to[1]-x.from[1])*u[0])/n;return x.was>=25&&al(x.to)>Math.max(...G.green.map(al))&&ac<20&&x.left<70};
+ for(const x of X){const i=x.i,L=x.lie;if(holedOut&&x===last)continue;
+  if(x.lost){if(lostN===1)add(95,i,(L.k==='water'?'wet':'lost')+(x.drop?'drop':''),{l:x.rest});continue}
+  const c=cmp(x.k),s=c&&strike(x.k),usual=x.club?(B.find(b=>b.id===x.club)||{}).yd:0;
+  if(L.k==='water')add(88,i,'water');
+  else if(L.k==='bunker'&&x.start.k!=='bunker'){let j=i+1;while(j<X.length&&!X[j].lost&&X[j].lie.k==='bunker'&&dist(X[j].to,x.to)<45)j++;const out=X[j],n=j-i,uses=[];for(let k=i;k<=Math.min(j,X.length-1);k++)uses.push(k);
+   if(out&&!out.lost&&!(holedOut&&out===last)){if(n===1)add(85,i,'sandout',{b:sand(L),to:out.lie.k==='green'&&!out.lie.on?' and onto the green':''},uses);else add(92,i,'sandstay',{b:sand(L),n:num(n),n2:cap(num(n))},uses)}
+   else if(out||done)add(85,i,'sandend',{b:sand(L)});else if(n===1)add(85,i,'sandnow',{b:sand(L)},uses);else add(90,i,'sandin',{b:sand(L)},uses)}
+  else if(L.on)add(86,i,'other',{o:th(L.on)+' '+L.k});
+  if(s&&['top','duff','chunk','thin','flier'].includes(s.kind)&&Math.abs(c.plan-c.act)>8)add({top:84,duff:83,chunk:79,thin:64,flier:55}[s.kind],i,s.kind,{a:c.plan,b:c.act});
+  else if(c&&c.gap<=Math.max(6,c.plan*.05)&&c.plan>=30)add(54,i,'plan',{a:c.plan,b:c.act,g:c.gap<1?'right on the spot':`within ${yd(c.gap)} of the spot`});
+  if(['rough','trees','fringe'].includes(L.k)&&!L.on&&past(x))add(78,i,'over',{l:x.left});
+  if(L.k==='rough'||L.k==='trees'){const o=Math.abs(x.off),v={o,s:side(x),w:wood(L)};if(x.start.k==='fairway'&&!x.start.on&&o>=20)add(74+Math.min(6,o/12)+(L.k==='trees'?2:0),i,'fairoff',v);else if(!i&&o>=25)add(66+Math.min(8,o/12),i,'teeoff',v);else if(i&&o>=28)add(60+Math.min(6,o/15),i,'wide',v)}
+  if(!c&&usual){if(!i&&par>3&&x.d<usual*.5)add(76,i,'stub',{b:x.d});else if(i&&x.was>70&&x.d<.35*Math.min(usual,x.was))add(63,i,'nudge',{b:x.d})}
+  if(usual&&!i&&par>3&&x.d>=usual*1.12&&x.d-usual>=12)add(69,i,'long',{b:x.d,x:x.d-usual});
+  if(L.k==='green'&&!L.on&&x.was>=40&&x.left<=9)add(x.left<=3?82:x.left<=5?77:52,i,'close',{l:x.left<=1?'a yard':x.left+' yards'});
+  if(L.k==='fairway'&&!L.on&&!i&&par>3)add(26,i,'fair',{b:x.d});
+  add(i?10:15,i,'plain',{b:x.d,l:x.left})}
+ if(done){const P=r.putts,on=last.lie.k==='green'&&!last.lie.on&&!last.lost,chip=on&&last.i>0&&last.was<=45&&!last.start.on&&last.start.k!=='green',strokes=X.length+r.pen;
+  if(P===1&&on&&last.left>=8)add(83,99,'bomb',{d:last.left});
+  else if(P===1&&chip)add(...(last.start.k==='bunker'?[81,99,'sandsave']:[72,99,'updown',{d:last.was}]));
+  else if(P===1)add(46,99,'one');else if(P===3)add(79,99,'three');else if(P>3)add(90,99,'many',{n:cap(num(P)),n2:num(P)});
+  if(on&&strokes===par-2&&P)add(44,98,'gir',{n:num(strokes)})}
+ // a drop can cost one or two, so only call out extra penalties when nothing was dropped
+ const extra=r.pen-lostN;if(extra>0&&!drops){const t=extra===1?'a penalty shot':num(extra)+' penalty shots';add(58,97,'pen',{n:cap(t),n2:t})}
+ F.sort((a,b)=>b.rank-a.rank);
+ let seed=0;for(const q of r.s)seed=(seed*31+Math.round(Math.abs(q[0]*7+q[1]*3)))%9973;
+ let named=false;const say=(g,i,v)=>{let l=STORY[g];const has=t=>t.includes('{N}');if(named&&!you){const q=l.filter(t=>!has(t));if(q.length)l=q}
+  let a=h*7+p*3+Math.min(i,20)+seed%2;for(const ch of g)a+=ch.charCodeAt(0);let t=l[a%l.length];if(has(t))named=true;
+  if(you)t=t.replace('{N} was','{N} were');
+  // "you" is lower case unless it opens a sentence
+  t=t.replace(/(^|[.!?:] )?\{(\w+)\}/g,(m,b,k)=>(b||'')+(k==='N'?(you?(b!==undefined?'You':'you'):who):k==='It'?cap(v.it):v[k]??''));return cap(t)};
+ const pick=[],used=new Set(),groups=new Set();for(const f of F){if(pick.length>=3||f.rank<44&&pick.length>=1||f.uses.some(u=>used.has(u))||groups.has(f.g)||f.g==='gir'&&pick.length>1)continue;pick.push(f);groups.add(f.g);f.uses.forEach(u=>used.add(u))}
+ pick.sort((a,b)=>a.i-b.i);const o=pick.map(f=>[f,say(f.g,f.i,f.v)]);let tail='';
+ if(done){const v=score(r),d=v-par,pt=['one','three','many','bomb','updown','sandsave'].some(g=>groups.has(g))||!r.putts?'':cap(num(r.putts))+` putt${r.putts===1?'':'s'}. `;
+  if(!groups.has('ace'))tail=say(d<0?'good':['par','bogey','dbl'][d]||'big',50,{p:pt,v:num(v),V:cap(num(v)),S:{'-1':'Birdie','-2':'Eagle','-3':'Albatross'}[d]||cap(num(-d))+' under',o:num(d),O:cap(num(d))})}
+ else{const n=X.length+r.pen,g=`${num(n)} stroke${n===1?'':'s'}`,q=r.s.at(-1),l=last.lost?lie(h,q):last.lie,w={green:`on the ${th(l.on||0)} green`,fringe:'on the fringe',fairway:l.on?`on the ${th(l.on)} fairway`:'on the fairway',rough:'in the rough',bunker:'in '+sand(l),water:'in the water',trees:'in the trees',tee:'back on the tee'}[l.k];
+  tail=l.k==='green'&&!l.on?say('ongreen',50,{g,G:cap(g)}):say('going',50,{g,G:cap(g),l:Math.round(dist(q,G.pin)),w})}
+ // keep it short: drop the least interesting sentence first
+ const join=()=>[...o.map(x=>x[1]),tail].filter(Boolean).join(' ');while(join().length>300&&o.length>1){let m=0;o.forEach((x,i)=>{if(x[0].rank<o[m][0].rank)m=i});o.splice(m,1)}
+ return join()}
+// ---- report picture: one hole from above, tee at the bottom, everyone's shots as straight lines ----
+const holeMap=(()=>{
+ const W=370,MAXH=520,n1=v=>+v.toFixed(1),esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
+ // thin out points closer than a pixel: the shapes come as smooth curves with far more points than a small picture needs
+ const thin=(l,T,gap)=>{const o=[];for(const p of l){const q=T(p),z=o.at(-1);if(!z||Math.abs(q[0]-z[0])+Math.abs(q[1]-z[1])>gap)o.push([n1(q[0]),n1(q[1])])}return o};
+ const shape=(l,T,g=2.2)=>{const o=thin(l,T,g);return o.length>2?'M'+o.map(p=>p.join(' ')).join('L')+'Z':''},line=(l,T,g=2.5)=>{const o=thin(l,T,g);return o.length>1?'M'+o.map(p=>p.join(' ')).join('L'):''};
+ const seen=(l,T,w,h,m=12)=>{let a=1e9,b=1e9,c=-1e9,d=-1e9;for(const p of l){const q=T(p);a=Math.min(a,q[0]);b=Math.min(b,q[1]);c=Math.max(c,q[0]);d=Math.max(d,q[1])}return c>-m&&a<w+m&&d>-m&&b<h+m};
+ // the ground: neighbours first and faded, then this hole. T turns map yards into pixels, k is pixels per yard
+ function ground(h,T,k,w,ht,id){const G=geo(h),near=[];for(let o=0;o<18;o++)if(o!==h&&seen([...geo(o).line,...geo(o).green],T,w,ht,40*k))near.push(geo(o));
+  const fill=(ls,c,x='',g)=>{const d=ls.filter(l=>seen(l,T,w,ht)).map(l=>shape(l,T,g)).join('');return d?`<path d="${d}" fill="${c}" ${x}/>`:''},stroke=(ps,c,f,x='')=>{let s='';const by={};for(const p of ps)if(seen(p.pts,T,w,ht)){const v=n1(Math.max(1.2,f(p)*k));by[v]=(by[v]||'')+line(p.pts,T)}for(const v in by)s+=`<path d="${by[v]}" fill="none" stroke="${c}" stroke-width="${v}" stroke-linecap="round" stroke-linejoin="round" ${x}/>`;return s};
+  const layer=(L,own)=>{const a=f=>L.flatMap(f);return stroke(a(g=>g.ditches),'#55767a',()=>2.2)+fill(a(g=>g.fws),own?'#7fae4b':'#6b9544',own?'stroke="#5f8c38" stroke-width="1.5"':'')+(own?fill(a(g=>g.fws),`url(#${id}m)`):'')+fill(a(g=>g.water),'#5d94a8','stroke="#47717f" stroke-width="1.5"')+stroke(a(g=>g.paths),'#c8b195',p=>p.w*.75)
+   +(own?fill(a(g=>g.tees.map(([x,z,tw,l])=>{const c=Math.cos(g.ang),s=Math.sin(g.ang);return[[-1,-1],[1,-1],[1,1],[-1,1]].map(([i,j])=>[x+c*i*tw/2-s*j*l/2,z+s*i*tw/2+c*j*l/2])})),'#93c35c','stroke="#5f8c38" stroke-width="1"',0):'')
+   +fill(L.map(g=>g.green),own?'#a6d870':'#86b656',own?'stroke="#d9efb4" stroke-width="1.6"':'')+fill(a(g=>g.bunk),own?'#f0dcae':'#d9c79c',own?'stroke="#bfa673" stroke-width="1"':'',1)};
+  let s=`<rect width="${w}" height="${n1(ht)}" fill="#54803a"/>`+(near.length?`<g opacity=".62">${layer(near,false)}</g>`:'');s+=layer([G],true);
+  // trees are round-capped dots in three sizes, so hundreds fit in a few short paths
+  const b=[[],[],[]],took=new Set(),keep=p=>!inside(p,G.green)&&edged(p,G.green)>3&&!G.fws.some(f=>inside(p,f))&&!G.bunk.some(f=>inside(p,f))&&dist(p,G.tee)>7;
+  for(const g of[G,...near])for(const t of g.trees){if(t[2]==='f'||t[2]==='s')continue;const q=T(t);if(q[0]<-8||q[0]>w+8||q[1]<-8||q[1]>ht+8)continue;const cell=Math.round(q[0]/Math.max(6,5*k))+','+Math.round(q[1]/Math.max(6,5*k));if(took.has(cell)||g!==G&&!keep(t))continue;took.add(cell);b[t[3]<12?0:t[3]<18?1:2].push(q)}
+  // drawn once, then reused for the shadow and the highlight
+  const kind=b.map((l,i)=>[i,l]).filter(q=>q[1].length),wide=(i,m)=>n1(Math.max(3,[6,9,12][i]*k*m)),use=(dx,dy,m,c,o)=>kind.map(([i])=>`<use href="#${id}t${i}" x="${n1(dx)}" y="${n1(dy)}" stroke="${c}" stroke-width="${wide(i,m)}"${o?` opacity="${o}"`:''}/>`).join('');
+  return s+`<defs>${kind.map(([i,l])=>`<path id="${id}t${i}" d="${l.map(q=>`M${Math.round(q[0])} ${Math.round(q[1])}h0`).join('')}" stroke-linecap="round" fill="none"/>`).join('')}</defs>`+use(1.6+k,2+k,1,'#1d3315',.35)+use(0,0,1,'#2f5a2a')+use(-.8*k-.4,-.9*k-.4,.5,'#4b7d3a',.85)}
+ const flag=(x,y,z)=>`<path d="M${n1(x)} ${n1(y)}v${-z}" stroke="#fff" stroke-width="1.8"/><path d="M${n1(x)} ${n1(y-z)}l${n1(z*.62)} ${n1(z*.22)}l${n1(-z*.62)} ${n1(z*.24)}z" fill="#e4483b" stroke="#7c1d15" stroke-width=".6"/><circle cx="${n1(x)}" cy="${n1(y)}" r="1.8" fill="#10231a"/>`;
+ const txt=(x,y,t,z,c='#fff')=>`<text x="${n1(x)}" y="${n1(y)}" font-size="${z}" font-weight="700" text-anchor="middle" fill="${c}" stroke="#10231a" stroke-width="2.6" stroke-linejoin="round" paint-order="stroke">${t}</text>`;
+ const ball=(x,y,p,n,r=7.5)=>`<circle cx="${n1(x)}" cy="${n1(y)}" r="${r}" fill="${COL[p]}" stroke="#10231a" stroke-width="1.6"/>`+(n?`<text x="${n1(x)}" y="${n1(y+r*.46)}" font-size="${n1(r*1.35)}" font-weight="800" text-anchor="middle" fill="#10231a">${n}</text>`:'');
+ // push numbered balls apart until none overlap; a hair line ties a moved one to its real spot
+ function spread(l,r,w,h,fixed){for(let it=0;it<70;it++){let mv=0;for(let i=0;i<l.length;i++){for(let j=i+1;j<l.length;j++){const a=l[i],b=l[j];let dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy);if(d>=2*r+1)continue;if(d<.01){dx=Math.cos(i*2.4+j);dy=Math.sin(i*2.4+j);d=1}const m=(2*r+1.4-Math.min(d,2*r))/2;a.x-=dx/d*m;a.y-=dy/d*m;b.x+=dx/d*m;b.y+=dy/d*m;mv=1}
+   for(const f of fixed){const a=l[i];let dx=a.x-f[0],dy=a.y-f[1],d=Math.hypot(dx,dy);if(d<r+f[2]){if(d<.01){dx=1;dy=0;d=1}a.x+=dx/d*(r+f[2]-d+.5);a.y+=dy/d*(r+f[2]-d+.5);mv=1}}
+   l[i].x=Math.max(r+1,Math.min(w-r-1,l[i].x));l[i].y=Math.max(r+1,Math.min(h-r-1,l[i].y))}if(!mv)break}}
+ const numbered=(l,r,w,h,fixed)=>{spread(l,r,w,h,fixed);return l.map(q=>Math.hypot(q.x-q.tx,q.y-q.ty)>2.5?`<path d="M${n1(q.x)} ${n1(q.y)}L${n1(q.tx)} ${n1(q.ty)}" stroke="#10231a" stroke-width="1.4"/><circle cx="${n1(q.tx)}" cy="${n1(q.ty)}" r="2.4" fill="${COL[q.p]}" stroke="#10231a" stroke-width="1"/>`:'').join('')+l.map(q=>ball(q.x,q.y,q.p,q.n,r)).join('')};
+ const crosses=(a,b,x0,y0,x1,y1)=>{for(let t=0;t<=1;t+=.02){const x=a[0]+(b[0]-a[0])*t,y=a[1]+(b[1]-a[1])*t;if(x>x0&&x<x1&&y>y0&&y<y1)return true}return false};
+ return function(h){const G=geo(h),id='hm'+h,shots=[];
+  for(let p=0;p<4;p++){let a=G.tee;rec(h,p).s.forEach((s,i)=>{const lost=s[2];shots.push({p,n:i+1,a,b:lost||[s[0],s[1]],lost:!!lost});a=[s[0],s[1]]})}
+  // turn the hole so it plays up the page
+  const t=Math.atan2(G.pin[1]-G.tee[1],G.pin[0]-G.tee[0]),ca=Math.cos(-Math.PI/2-t),sa=Math.sin(-Math.PI/2-t),rot=p=>[p[0]*ca-p[1]*sa,p[0]*sa+p[1]*ca];
+  let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;const grow=(p,m)=>{const q=rot(p);x0=Math.min(x0,q[0]-m);x1=Math.max(x1,q[0]+m);y0=Math.min(y0,q[1]-m);y1=Math.max(y1,q[1]+m)};
+  G.line.forEach(p=>grow(p,16));G.green.forEach(p=>grow(p,20));G.bunk.forEach(b=>b.forEach(p=>dist(p,G.pin)<45&&grow(p,5)));shots.forEach(s=>grow(s.b,12));
+  if(x1-x0<95){const c=(x0+x1)/2;x0=c-47.5;x1=c+47.5}
+  const k=Math.min(W/(x1-x0),MAXH/(y1-y0)),H=Math.max(300,Math.round((y1-y0)*k)),ox=(W-(x0+x1)*k)/2,oy=(H-(y0+y1)*k)/2,T=p=>{const q=rot(p);return[q[0]*k+ox,q[1]*k+oy]};
+  const names=[...new Set(shots.map(s=>S.n[s.p]))],pin=T(G.pin),tee=T(G.tee),used=[],free=(x,y,w,z)=>x-w>2&&x+w<W-2&&y-z>2&&y<H-2&&!used.some(u=>Math.abs(u[0]-x)<u[2]+w&&Math.abs(u[1]-(y-z/2))<u[3]+z/2);
+  const defs=(i,kk)=>{const z=n1(Math.max(9,11*kk));return`<pattern id="${i}m" width="${z*2}" height="${z*2}" patternUnits="userSpaceOnUse"><rect width="${z*2}" height="${z}" fill="#fff" opacity=".1"/></pattern>`};
+  let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Hole ${h+1} from above${names.length?' with shots by '+esc(names.join(', ')):''}" style="width:100%;height:auto;display:block;border-radius:14px"><defs>${defs(id,k)}<clipPath id="${id}c"><rect width="${W}" height="${H}"/></clipPath></defs><g clip-path="url(#${id}c)">`+ground(h,T,k,W,H,id);
+  const px=shots.map(q=>({...q,A:T(q.a),B:T(q.b)}));
+  // yardage arcs to the pin, numbered on whichever side has no ball on it
+  const L=plen(G.line);for(const y of[100,150,200])if(y<L-25){const q=at(G.line,L-y),r=dist(q,G.pin),m=Math.atan2(q[1]-G.pin[1],q[0]-G.pin[0]),d=13/r,P=[-1,-.5,0,.5,1].map(i=>T([G.pin[0]+Math.cos(m+i*d)*r,G.pin[1]+Math.sin(m+i*d)*r]));s+=`<path d="M${P.map(p=>p.map(n1).join(' ')).join('L')}" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="1.3"/>`;
+   const lr=P[0][0]<P[4][0]?[P[0],P[4]]:[P[4],P[0]],bad=x=>px.some(o=>crosses(o.A,o.B,x[0]-9,x[1]-9,x[0]+9,x[1]+9)),l=[Math.max(14,lr[0][0]-13),lr[0][1]],ri=[Math.min(W-14,lr[1][0]+13),lr[1][1]],e=bad(l)&&!bad(ri)?ri:l,x=e[0];s+=`<circle cx="${n1(x)}" cy="${n1(e[1])}" r="10" fill="#fff" fill-opacity=".85"/><text x="${n1(x)}" y="${n1(e[1]+3.4)}" font-size="9.5" font-weight="700" text-anchor="middle" fill="#10231a">${y}</text>`;used.push([x,e[1],11,11])}
+  const ln=(q,w,c,x='')=>`<path d="M${q.A.map(n1).join(' ')}L${q.B.map(n1).join(' ')}" stroke="${c}" stroke-width="${w}" stroke-linecap="round"${q.lost?' stroke-dasharray="1 6"':''}${x}/>`;
+  s+=px.map(q=>ln(q,4.6,'#10231a',' opacity=".75"')).join('')+px.map(q=>ln(q,2.4,COL[q.p])).join('')+flag(pin[0],pin[1],24)+`<circle cx="${n1(tee[0])}" cy="${n1(tee[1])}" r="4" fill="#f4f1e6" stroke="#10231a" stroke-width="1.5"/>`;used.push([pin[0]+5,pin[1]-12,12,14],[tee[0],tee[1],6,6]);
+  // is there a corner with nothing in it for a close-up of the green?
+  const R=30,close=px.filter(q=>!q.lost&&dist(q.b,G.pin)<=R),Z=132;let inset=null;
+  if(close.length>1&&k<2.6)for(const[cx,cy]of[[8,H-Z-8],[W-Z-8,H-Z-8],[8,8],[W-Z-8,8],[8,(H-Z)/2],[W-Z-8,(H-Z)/2]]){const a=cx-6,b=cy-6,c=cx+Z+6,d=cy+Z+6,hit=p=>{const q=T(p);return q[0]>a&&q[0]<c&&q[1]>b&&q[1]<d};
+   if(px.some(q=>crosses(q.A,q.B,a,b,c,d))||G.green.some(hit)||hit(G.tee)||G.line.some((p,i)=>i&&crosses(T(G.line[i-1]),T(p),a,b,c,d))||used.some(u=>u[0]+u[2]>a&&u[0]-u[2]<c&&u[1]+u[3]>b&&u[1]-u[3]<d))continue;inset=[cx,cy];break}
+  const small=inset?new Set(close):new Set();if(inset)used.push([inset[0]+Z/2,inset[1]+Z/2,Z/2+3,Z/2+3]);
+  s+=[...small].map(q=>ball(q.B[0],q.B[1],q.p,'',3.4)).join('');
+  const big=px.filter(q=>!small.has(q)).map(q=>({...q,x:q.B[0],y:q.B[1],tx:q.B[0],ty:q.B[1]}));s+=numbered(big,7.5,W,H,[[pin[0],pin[1],2]]);
+  px.filter(q=>q.lost).forEach(q=>{const b=big.find(z=>z.p===q.p&&z.n===q.n);if(b)s+=`<path d="M${n1(b.x-5)} ${n1(b.y-5)}l10 10m0 -10l-10 10" stroke="#d3261a" stroke-width="2.2" stroke-linecap="round"/>`});
+  big.forEach(q=>used.push([q.x,q.y,9,9]));
+  // yards beside each line, only where there is room
+  for(const q of px){const y=Math.round(dist(q.a,q.b)),len=Math.hypot(q.B[0]-q.A[0],q.B[1]-q.A[1]);if(len<46)continue;const nx=-(q.B[1]-q.A[1])/len,ny=(q.B[0]-q.A[0])/len;let done=false;for(const f of[.5,.62,.38,.74,.26]){for(const g of[1,-1]){const x=q.A[0]+(q.B[0]-q.A[0])*f+nx*g*14,yy=q.A[1]+(q.B[1]-q.A[1])*f+ny*g*11+3.5,w=String(y).length*3.2+2;
+    if(!free(x,yy,w,10)||px.some(o=>o!==q&&crosses(o.A,o.B,x-w,yy-10,x+w,yy+2)))continue;s+=txt(x,yy,y,10.5,COL[q.p]);used.push([x,yy-4,w,9]);done=true;break}if(done)break}}
+  if(inset){const reach=Math.max(20,...G.green.map(p=>dist(p,G.pin)),...close.map(q=>dist(q.b,G.pin)))+5,kk=Z/2/reach,c=rot(G.pin),I=p=>{const q=rot(p);return[(q[0]-c[0])*kk+Z/2,(q[1]-c[1])*kk+Z/2]},l=close.map(q=>{const B=I(q.b);return{...q,x:B[0],y:B[1],tx:B[0],ty:B[1]}});
+   s+=`<defs>${defs(id+'i',kk)}<clipPath id="${id}ic"><rect width="${Z}" height="${Z}" rx="12"/></clipPath></defs><g transform="translate(${inset[0]} ${n1(inset[1])})"><rect x="-1" y="2" width="${Z+2}" height="${Z+2}" rx="13" opacity=".35"/><g clip-path="url(#${id}ic)">`+ground(h,I,kk,Z,Z,id+'i')
+    +px.map(q=>({...q,A:I(q.a),B:I(q.b)})).filter(q=>crosses(q.A,q.B,0,0,Z,Z)).map(q=>ln(q,3.8,'#10231a',' opacity=".6"')+ln(q,2,COL[q.p])).join('')+flag(Z/2,Z/2,20)+numbered(l,7.5,Z,Z,[[Z/2,Z/2,2]])+`</g><rect width="${Z}" height="${Z}" rx="12" fill="none" stroke="#f4f1e6" stroke-width="2"/></g>`}
+  return s+'</g></svg>'}})();
+// ---- report: one card per hole, oldest at the top, newest at the bottom ----
+const relPar=n=>n===0?'level':n>0?'+'+n:String(n),scoreWord=(s,par)=>s===1?'hole in one':({'-3':'albatross','-2':'eagle','-1':'birdie',0:'par',1:'bogey',2:'double bogey',3:'triple bogey'})[s-par]||relPar(s-par);
+const playedBy=h=>[0,1,2,3].filter(p=>{const r=rec(h,p);return r.s.length||r.putts!=null});
+// in the order they were played: a round that starts on the 10th ends on the 9th
+function playedHoles(){const st=((S.hist||[])[0]||[0])[0];return[...Array(18).keys()].filter(h=>playedBy(h).length).sort((a,b)=>(a-st+18)%18-(b-st+18)%18)}
+const allShots=(h,p)=>{let from=geo(h).tee;return rec(h,p).s.map((to,i)=>{const q=shot(h,from,to[2]||to),c=clubOf(h,p,i);from=to;return`${c?c.name+' ':''}${q.yd} yd (${side(q.off)}${to[2]?', lost':''})`}).join(', ')};
+function totals(holes){return IN().concat((S.out||[]).filter(p=>holes.some(h=>rec(h,p).s.length))).map(p=>{const d=holes.filter(h=>rec(h,p).putts!=null);return{p,n:d.length,s:d.reduce((t,h)=>t+score(rec(h,p)),0),par:d.reduce((t,h)=>t+PAR[h],0),putts:d.reduce((t,h)=>t+rec(h,p).putts,0)}}).filter(t=>t.n)}
+let repSig='';
+function report(){const out=$('out'),holes=playedHoles(),sig=JSON.stringify([S.d,S.n,S.clb,S.plan,S.out,S.bag,S.hcp]);if(sig===repSig&&out.children.length)return;repSig=sig;
+ const open=out.querySelector('details[open]')!=null;out.innerHTML='';text='Downshire report\n';
+ if(!holes.length){out.textContent='No shots logged yet. Each hole will show up here once someone has hit a shot.';return}
+ const add=(par,tag,t,css)=>{const e=document.createElement(tag);if(t!=null)e.textContent=t;if(css)e.style.cssText=css;par.append(e);return e};
+ // the numbers, out of the way at the top
+ const det=add(out,'details');det.open=open;add(det,'summary','Clubs, plans and every shot','padding:12px 0');
+ S.n.forEach((n,p)=>{const mine=holes.filter(h=>playedBy(h).includes(p));if(!mine.length)return;add(det,'h2',n,'color:'+COL[p]);
+  const tee=mine.filter(h=>PAR[h]>3&&rec(h,p).s.length).map(h=>{const q=rec(h,p).s[0];return shot(h,geo(h).tee,q[2]||q)});
+  if(tee.length)add(det,'p',`Tee shots on par 4s and 5s: average ${Math.round(tee.reduce((t,q)=>t+q.yd,0)/tee.length)} yd, ${tee.filter(q=>q.off>=5).length} right, ${tee.filter(q=>q.off<=-5).length} left, ${tee.filter(q=>Math.abs(q.off)<5).length} on line.`);
+  const box=add(det,'div');box.innerHTML=clubTable(p)+planTable(p);
+  mine.forEach(h=>add(det,'p',`${h+1}: ${allShots(h,p)}${rec(h,p).pen?', +'+rec(h,p).pen+' penalty':''}`,'margin:4px 0;font-size:14px'))});
+ // full scorecard: score on each hole, running total beside it
+ const pl=totals(holes).map(t=>t.p).sort();if(pl.length){add(out,'h2','Scorecard','margin:14px 0 4px');const tb=add(out,'table'),hd=add(tb,'tr');add(hd,'th','Hole');add(hd,'th','Par');pl.forEach(p=>add(hd,'th',S.n[p],'overflow-wrap:anywhere;color:'+COL[p]));
+  const run={};let par=0;holes.forEach(h=>{const r=add(tb,'tr');add(r,'td',h+1);add(r,'td',PAR[h]);par+=PAR[h];pl.forEach(p=>{const sc=score(rec(h,p)),c=add(r,'td');if(sc==null){c.textContent='–';return}run[p]=(run[p]||0)+sc;add(c,'b',sc);add(c,'span',' '+run[p],'color:#9fc5ad;font-size:12px')})});
+  const T=totals(holes),f=add(tb,'tr');add(f,'th','Total');add(f,'th',par);pl.forEach(p=>{const t=T.find(x=>x.p===p);add(f,'th',`${t.s} (${relPar(t.s-t.par)})`)});add(out,'small','Bold is the hole, small is the running total.')}
+ holes.forEach((h,i)=>{const a=add(out,'article',null,'border-top:1px solid #2f6b4f;padding:18px 0 10px;margin-top:14px'),ps=playedBy(h);
+  add(a,'h2',`Hole ${h+1}`,'margin:0;font-size:24px');add(a,'small',`Par ${PAR[h]} · ${Y[h]} yd`);
+  add(a,'div',null,'margin:10px 0').innerHTML=holeMap(h);text+=`\nHole ${h+1}, par ${PAR[h]}, ${Y[h]} yd\n`;
+  ps.forEach(p=>{const sc=score(rec(h,p)),d=add(a,'section',null,`border-left:4px solid ${COL[p]};padding:2px 0 2px 12px;margin:14px 0`),top=add(d,'div',null,'display:flex;justify-content:space-between;gap:10px;font-weight:700;font-size:17px');
+   add(top,'span',S.n[p]);add(top,'span',sc==null?'still playing':`${sc} · ${scoreWord(sc,PAR[h])}`,'white-space:nowrap');const st=story(h,p);add(d,'p',st,'margin:4px 0;line-height:1.45');text+=`${S.n[p]}${sc==null?'':', '+sc+' ('+scoreWord(sc,PAR[h])+')'}: ${st}\n`});
+  // putts and the running total, best first; the hole score is already above
+  const t=totals(holes.slice(0,i+1)).sort((x,y)=>(x.s-x.par)-(y.s-y.par)||x.s-y.s);if(t.length){const tb=add(a,'table'),row=(l,tag)=>{const r=add(tb,'tr');l.forEach((v,k)=>add(r,tag,v,(k?'text-align:right;':'')+'font-size:15px'));return r};row(['','Putts','Total','To par'],'th');
+   t.forEach(x=>{const r=rec(h,x.p),sc=score(r);const e=row([S.n[x.p]+(x.n<i+1?` (${x.n} hole${x.n>1?'s':''})`:''),sc==null?'–':r.putts,x.s,relPar(x.s-x.par)],'td');e.firstChild.style.color=COL[x.p];e.children[2].style.fontWeight=700});
+   text+=`Running total: ${t.map(x=>`${S.n[x.p]} ${x.s} (${relPar(x.s-x.par)})`).join(', ')}\n`}});
+ S.n.forEach((n,p)=>{const cl=clubLines(p);if(cl)text+=`\n${n} by club (yards)\n${cl}\n${planText(p)}`})}
+const repEnd=()=>requestAnimationFrame(()=>requestAnimationFrame(()=>scrollTo(0,document.documentElement.scrollHeight)));
 // ---- shared rounds: every phone keeps its own copy and swaps changes through Supabase ----
 const NKEY='downshire-net';let NET=null,rounds=[];
 try{const o=JSON.parse(localStorage.getItem(NKEY))||{};NET=o.net||null;rounds=o.rounds||[]}catch(e){}
@@ -873,7 +1084,7 @@ function fly(){flying=true;const G=geo(S.h),P=G.line,L=plen(P),a0=P[0],a1=P[1],z
   anim=requestAnimationFrame(chase)}
  // from behind the ball the ground bunches up near the horizon, so finger travel sets the yards evenly; top view stays under the finger
  function pull(e){const from=st.base||ballAt(),d=st.back[1].clone().sub(st.back[0]).setY(0).normalize(),k=st.full/st.span,f=(st.y0-e.clientY)*k,s=(e.clientX-st.x0)*k;return[+(from[0]+d.x*f-d.z*s).toFixed(1),+(from[1]+d.z*f+d.x*s).toFixed(1)]}
- const aimAt=e=>{const up=Math.min(74,Math.hypot(e.clientX-st.x0,e.clientY-st.y0));st.a=top3?hit(e,st.cam,st.plan&&st.base!==ballAt()?0:up)||st.a:pull(e);live.aim=st.a;if(st.plan&&st.a)live.mid=st.a;scene(st.a)};
+ const aimAt=e=>{const up=Math.min(74,Math.hypot(e.clientX-st.x0,e.clientY-st.y0));st.a=top3?hit(e,st.cam,st.plan&&st.base!==ballAt()?0:up)||st.a:pull(e);if(st.drop){if(st.a)live.drop.q=st.a;dropBar();return}live.aim=st.a;if(st.plan&&st.a)live.mid=st.a;scene(st.a)};
  const end=()=>{st=null;live.aim=null;$('tag').hidden=true;cancel()};
  const pts=new Map();let gesture=false,free=false;
  function orbit(yaw,tilt,zoomBy,px,py){const o=cam.position.clone().sub(camT),len=Math.max(12,Math.min(2200,o.length()*zoomBy));let a=Math.atan2(o.z,o.x)+yaw,el=Math.asin(o.y/o.length())+tilt;el=Math.max(.08,Math.min(1.569,el));
@@ -887,10 +1098,11 @@ function fly(){flying=true;const G=geo(S.h),P=G.line,L=plen(P),a0=P[0],a1=P[1],z
   if(free)return;
   if(rec().putts!=null){$('tag').hidden=true;S.last=S.n[S.p]+' has finished this hole. Undo to change it';status();return}
   // planning: take hold of the yellow ball or your own ball; letting go counts nothing
-  let base=null;if(live.tri){const rc=cv.getBoundingClientRect(),far=p=>{const v=V(p,.5).project(cam);return v.z<1?Math.hypot(e.clientX-rc.left-(v.x+1)/2*rc.width,e.clientY-rc.top-(1-v.y)/2*rc.height):1e9},m=far(triPoint()),b=far(ballAt());if(Math.min(m,b)>60)return;base=m<=b?live.mid.slice():ballAt();club.pick=null}
+  let base=null;const dp=live.drop;if(dp){if(!dp.q)return;const rc=cv.getBoundingClientRect(),v=V(dp.q,.5).project(cam);if(Math.hypot(e.clientX-rc.left-(v.x+1)/2*rc.width,e.clientY-rc.top-(1-v.y)/2*rc.height)>60)return;base=dp.q.slice()}
+  else if(live.tri){const rc=cv.getBoundingClientRect(),far=p=>{const v=V(p,.5).project(cam);return v.z<1?Math.hypot(e.clientX-rc.left-(v.x+1)/2*rc.width,e.clientY-rc.top-(1-v.y)/2*rc.height):1e9},m=far(triPoint()),b=far(ballAt());if(Math.min(m,b)>60)return;base=m<=b?live.mid.slice():ballAt();club.pick=null}
   // only a drag that starts on the player's ball counts, so a stray touch or swipe logs nothing
-  if(!live.tri){const rc=cv.getBoundingClientRect(),v=balls[S.p].position.clone().project(cam),bx=rc.left+(v.x+1)/2*rc.width,by=rc.top+(1-v.y)/2*rc.height;if(Math.hypot(e.clientX-bx,e.clientY-by)>60)return}
-  const c=cam.clone();c.updateMatrixWorld();if(club.ask)askDone();st={cam:c,plan:live.tri,base,back:[cam.position.clone(),camT.clone()],a:null,r:live.tri?.1:Math.random(),x0:e.clientX,y0:e.clientY,span:Math.max(140,e.clientY-cv.getBoundingClientRect().top-24),full:Math.min(300,dist(rec().s.at(-1)||geo(S.h).tee,geo(S.h).pin)+25)};aimAt(e);chase()};
+  if(!live.tri&&!dp){const rc=cv.getBoundingClientRect(),v=balls[S.p].position.clone().project(cam),bx=rc.left+(v.x+1)/2*rc.width,by=rc.top+(1-v.y)/2*rc.height;if(Math.hypot(e.clientX-bx,e.clientY-by)>60)return}
+  const c=cam.clone();c.updateMatrixWorld();if(club.ask)askDone();st={cam:c,plan:live.tri||!!dp,drop:!!dp,base,back:[cam.position.clone(),camT.clone()],a:null,r:live.tri?.1:Math.random(),x0:e.clientX,y0:e.clientY,span:Math.max(140,e.clientY-cv.getBoundingClientRect().top-24),full:Math.min(300,dist(rec().s.at(-1)||geo(S.h).tee,geo(S.h).pin)+25)};aimAt(e);chase()};
  cv.onpointermove=e=>{const was=pts.get(e.pointerId);if(!was)return;
   if(pts.size>1){const p=pair();pts.set(e.pointerId,[e.clientX,e.clientY]);const q=pair();let da=q.a-p.a;da=Math.atan2(Math.sin(da),Math.cos(da));orbit(da,0,p.d/q.d,q.x-p.x,q.y-p.y);return}
   pts.set(e.pointerId,[e.clientX,e.clientY]);
