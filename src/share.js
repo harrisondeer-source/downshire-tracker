@@ -46,9 +46,9 @@ async function joinRound(t,date){const code=cleanCode(t);if(code.length!==8){say
  if(!NET&&logged()&&sure!==code){sure=code;say(`This phone has ${logged()} shot${logged()===1?'':'s'} from its own round. Tap Join again to replace them`);return}
  say('Joining…');try{const r=await rpc('round_pull',{p_code:code,p_since:0});if(!r){say('No round with that code');return}
   const old=rounds.find(x=>x.code===code);if(!NET)try{localStorage.setItem('downshire-before-join',JSON.stringify(S))}catch(e){}
-  S.d={};S.sty={};S.plan={};S.hist=[];S.out=[];S.h=0;S.last='';NET={code,since:r.seq,base:{},me:old?old.me:null,date:date||old&&old.date||today()};
+  S.d={};S.sty={};S.plan={};S.gw={};S.clb={};S.hist=[];S.out=[];S.h=0;S.last='';NET={code,since:r.seq,base:{},me:old?old.me:null,date:date||old&&old.date||today()};
   r.items.forEach(i=>putPiece(i.k,i.v));NET.base=pieces();note();sure='';S.p=turn();save();keepNet();names();render();say('');netState='ok';lastOk=Date.now();famText()}catch(e){say('Could not reach the server. Check your signal and try again')}}
-function leave(){const n=waiting().length;if(n&&sure!=='leave'){sure='leave';say(`${n} change${n===1?'':'s'} not sent yet. Tap Leave again to go anyway`);return}sure='';note();NET=null;S.d={};S.sty={};S.plan={};S.hist=[];S.last='';S.h=0;S.p=turn();save();keepNet();render();say('You have left. The round is still in the list below');famText()}
+function leave(){const n=waiting().length;if(n&&sure!=='leave'){sure='leave';say(`${n} change${n===1?'':'s'} not sent yet. Tap Leave again to go anyway`);return}sure='';note();NET=null;S.gw={};S.clb={};S.d={};S.sty={};S.plan={};S.hist=[];S.last='';S.h=0;S.p=turn();save();keepNet();render();say('You have left. The round is still in the list below');famText()}
 const link=()=>location.origin+location.pathname+'#join-'+NET.code;
 const btn=(t,f,on)=>{const b=document.createElement('button');b.textContent=t;b.onclick=f;if(on)b.className='on';return b};
 function famText(){if(!CANSHARE)return;const w=waiting().length;$('famoff').hidden=!!NET;$('famon').hidden=!NET;$('reset').hidden=!!NET;

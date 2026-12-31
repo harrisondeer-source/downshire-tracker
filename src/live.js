@@ -29,7 +29,7 @@ setInterval(()=>{if(!live.on)return;if(live.fix&&Date.now()-live.fix.t>8000)navi
 $('gps').hidden=!CANGPS;$('gps').onclick=()=>gpsOn(!live.on);
 // log the shot where you are standing, instead of dragging
 $('here').onclick=()=>{const f=live.fix;if(!f||rec().putts!=null)return;if(Date.now()-f.t>30000){live.err='';live.shown='';$('gpsinfo').textContent='That position is old. Wait a moment';return}
- if(dist(f.q,ballAt())<=2){live.shown='';$('gpsinfo').textContent='That is where the last shot was logged';return}commit(f.q.map(v=>+v.toFixed(1)));club.gps=club.ask;render()};
+ if(dist(f.q,ballAt())<=2){live.shown='';$('gpsinfo').textContent='That is where the last shot was logged';return}commit(f.q.map(v=>+v.toFixed(1)));club.gps=club.ask;club.show=0;render()};
 // where a ball finished: the finger spot, or where you stand once you reach it. S.gw lists shots waiting for GPS
 const spot=k=>{const[h,p,i]=k.split('-').map(Number),r=rec(h,p);return{h,p,i,r,q:r.s[i],from:i?r.s[i-1]:geo(h).tee}};
 const gpsGood=()=>live.fix&&live.fix.acc<=20&&Date.now()-live.fix.t<30000&&offHole(live.fix.q)<150;
